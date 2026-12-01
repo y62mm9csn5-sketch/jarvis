@@ -7,8 +7,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>J.A.R.V.I.S.</title>
   <style>
-    :root { --c: #00f0ff; }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    :root {
+      --c: #00f0ff;
+      --c-soft: rgba(0, 240, 255, 0.14);
+      --c-glow: rgba(0, 240, 255, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
       background: #000000;
       color: var(--c);
@@ -18,151 +22,334 @@
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      padding: 20px;
+      padding: 18px 20px 24px;
     }
+
+    /* Micro-HUD angoli */
     .hud-top {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 11px;
-      opacity: 0.75;
-      letter-spacing: 1.5px;
-      padding-top: 28px;
+      opacity: 0.8;
+      letter-spacing: 1.6px;
+      padding-top: 26px;
+      z-index: 2;
     }
-    .core-wrap {
+    .hud-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      opacity: 0.5;
+      letter-spacing: 1.2px;
+      margin-top: 4px;
+    }
+
+    /* Orb realistico stile JARVIS */
+    .orb-stage {
       position: relative;
-      width: 270px;
-      height: 270px;
+      width: 300px;
+      height: 300px;
       margin: auto;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
     }
+    .ambient-halo {
+      position: absolute;
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--c-glow) 0%, var(--c-soft) 38%, transparent 72%);
+      filter: blur(16px);
+      transition: transform 0.1s ease-out, background 0.35s ease;
+      pointer-events: none;
+    }
     .ring {
       position: absolute;
       border-radius: 50%;
-      transition: border-color 0.4s, box-shadow 0.4s;
+      pointer-events: none;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
     }
-    .r1 {
-      width: 260px;
-      height: 260px;
-      border: 2px dashed var(--c);
-      opacity: 0.5;
-      animation: spin 18s linear infinite;
+    .ring-outer {
+      width: 276px;
+      height: 276px;
+      border: 1.5px dashed var(--c);
+      opacity: 0.42;
+      animation: spinCW 24s linear infinite;
     }
-    .r2 {
-      width: 205px;
-      height: 205px;
-      border: 3px solid transparent;
+    .ring-ticks {
+      width: 244px;
+      height: 244px;
+      border: 2px dotted var(--c);
+      opacity: 0.65;
+      animation: spinCCW 15s linear infinite;
+    }
+    .ring-arc {
+      width: 210px;
+      height: 210px;
+      border: 2.5px solid transparent;
       border-top-color: var(--c);
+      border-right-color: var(--c);
+      box-shadow: 0 0 16px var(--c-glow), inset 0 0 12px var(--c-soft);
+      animation: spinCW 7.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    }
+    .ring-inner-arc {
+      width: 172px;
+      height: 172px;
+      border: 1.5px solid transparent;
       border-bottom-color: var(--c);
-      box-shadow: 0 0 18px var(--c);
-      animation: spinRev 9s linear infinite;
-    }
-    .r3 {
-      width: 150px;
-      height: 150px;
-      border: 1.5px solid var(--c);
+      border-left-color: var(--c);
       opacity: 0.85;
-      transition: transform 0.08s ease-out;
+      animation: spinCCW 5s linear infinite;
     }
-    .core {
-      width: 95px;
-      height: 95px;
+    .ring-pulse {
+      width: 142px;
+      height: 142px;
+      border: 1.5px solid var(--c);
+      box-shadow: 0 0 20px var(--c-glow);
+      transition: transform 0.07s ease-out;
+    }
+    .orb-core {
+      position: relative;
+      width: 112px;
+      height: 112px;
       border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 5%, var(--c) 55%, transparent 75%);
-      box-shadow: 0 0 35px var(--c);
-      transition: transform 0.08s ease-out;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 14%, var(--c) 46%, rgba(4, 24, 38, 0.95) 88%, #000 100%);
+      box-shadow:
+        0 0 28px var(--c-glow),
+        0 0 55px var(--c-soft),
+        inset 0 0 18px rgba(255, 255, 255, 0.45);
+      transition: transform 0.07s ease-out, background 0.35s ease, box-shadow 0.35s ease;
+      overflow: hidden;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes spinRev { to { transform: rotate(-360deg); } }
+    .orb-core::after {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0.28) 55deg, transparent 120deg, rgba(255, 255, 255, 0.14) 240deg, transparent 360deg);
+      animation: spinCW 4.5s linear infinite;
+    }
+
+    @keyframes spinCW { to { transform: rotate(360deg); } }
+    @keyframes spinCCW { to { transform: rotate(-360deg); } }
+
+    /* Pannello risposta e azioni */
     .hud-bottom {
       text-align: center;
-      padding-bottom: 24px;
+      z-index: 2;
+    }
+    .action-card {
+      display: none;
+      border: 1px solid var(--c);
+      background: rgba(0, 240, 255, 0.07);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      text-align: left;
+      box-shadow: 0 0 16px var(--c-soft);
     }
     #status {
       font-size: 13px;
-      color: #e6fbff;
+      color: #e9fcff;
       line-height: 1.5;
-      min-height: 64px;
+      min-height: 66px;
+      max-height: 125px;
+      overflow-y: auto;
       margin-bottom: 14px;
       white-space: pre-line;
       word-break: break-word;
-    }
-    .card {
-      display: none;
-      border: 1px solid var(--c);
-      background: rgba(0, 240, 255, 0.08);
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      margin-bottom: 12px;
+      padding: 0 4px;
     }
     .controls {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
     }
     button {
-      background: rgba(0, 240, 255, 0.12);
+      background: rgba(0, 240, 255, 0.09);
       border: 1px solid var(--c);
       color: var(--c);
-      padding: 10px 14px;
+      padding: 10px 6px;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 11px;
-      letter-spacing: 1px;
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    button:active {
+      background: rgba(0, 240, 255, 0.25);
     }
   </style>
 </head>
 <body>
-  <div class="hud-top">
-    <span>J.A.R.V.I.S. // OS-15</span>
-    <span id="clock">--:--:--</span>
+  <div>
+    <div class="hud-top">
+      <span>J.A.R.V.I.S. // MK-IV</span>
+      <span id="clock">--:--:--</span>
+    </div>
+    <div class="hud-sub">
+      <span id="stateLabel">STANDBY</span>
+      <span id="memCounter">MEM: 0</span>
+    </div>
   </div>
 
-  <div class="core-wrap" id="orb" onclick="toggleListen()">
-    <div class="ring r1"></div>
-    <div class="ring r2"></div>
-    <div class="ring r3" id="waveRing"></div>
-    <div class="core" id="core"></div>
+  <div class="orb-stage" id="orb" onclick="toggleListen()">
+    <div class="ambient-halo" id="halo"></div>
+    <div class="ring ring-outer"></div>
+    <div class="ring ring-ticks"></div>
+    <div class="ring ring-arc"></div>
+    <div class="ring ring-inner-arc"></div>
+    <div class="ring ring-pulse" id="pulseRing"></div>
+    <div class="orb-core" id="core"></div>
   </div>
 
   <div class="hud-bottom">
-    <div class="card" id="actionCard"></div>
-    <div id="status">TOCCA IL NUCLEO PER PARLARE</div>
+    <div class="action-card" id="actionCard"></div>
+    <div id="status">A sua disposizione, Signore. Tocchi il nucleo per parlare.</div>
     <div class="controls">
       <button onclick="toggleListen()">PARLA</button>
       <button onclick="writeCommand()">SCRIVI</button>
+      <button onclick="manageMemory()">MEMORIA</button>
       <button onclick="setApiKey()">API KEY</button>
     </div>
   </div>
 
   <script>
-    const setColor = (hex) => document.documentElement.style.setProperty('--c', hex);
-    const statusEl = document.getElementById('status');
-    const cardEl = document.getElementById('actionCard');
+    const STORAGE_KEY = "jarvis_gemini_key";
+    const STORAGE_FACTS = "jarvis_long_memory";
+    const STORAGE_CHAT = "jarvis_chat_history";
+
+    const statusEl = document.getElementById("status");
+    const cardEl = document.getElementById("actionCard");
+    const stateLabelEl = document.getElementById("stateLabel");
+    const memCounterEl = document.getElementById("memCounter");
+    const haloEl = document.getElementById("halo");
+    const pulseRingEl = document.getElementById("pulseRing");
+    const coreEl = document.getElementById("core");
+
+    function setTheme(hex, rgbStr, label) {
+      document.documentElement.style.setProperty("--c", hex);
+      document.documentElement.style.setProperty("--c-soft", `rgba(${rgbStr}, 0.14)`);
+      document.documentElement.style.setProperty("--c-glow", `rgba(${rgbStr}, 0.48)`);
+      if (label) stateLabelEl.textContent = label;
+    }
+
+    function setIdleTheme() {
+      setTheme("#00f0ff", "0, 240, 255", "READY");
+    }
+
+    function getFacts() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_FACTS) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveFacts(facts) {
+      const unique = [...new Set(facts.map(f => String(f).trim()).filter(Boolean))].slice(-40);
+      localStorage.setItem(STORAGE_FACTS, JSON.stringify(unique));
+      updateMemBadge();
+    }
+
+    function getChatHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CHAT) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function appendChatTurn(role, text) {
+      const history = getChatHistory();
+      history.push({ role, text: String(text).slice(0, 400) });
+      const trimmed = history.slice(-14);
+      localStorage.setItem(STORAGE_CHAT, JSON.stringify(trimmed));
+      updateMemBadge();
+    }
+
+    function updateMemBadge() {
+      const facts = getFacts();
+      const chat = getChatHistory();
+      memCounterEl.textContent = `MEM: ${facts.length} FATTI / ${chat.length} TURNI`;
+    }
+
+    function manageMemory() {
+      const facts = getFacts();
+      const preview = facts.length
+        ? facts.map((f, i) => `${i + 1}. ${f}`).join("\n")
+        : "Nessun fatto personale salvato finora.";
+      const choice = prompt(
+        `MEMORIA A LUNGO TERMINE:\n${preview}\n\nScrivi un nuovo fatto da ricordare, oppure digita CANCELLA per svuotare tutta la memoria:`,
+        ""
+      );
+      if (choice === null) return;
+      const trimmed = choice.trim();
+      if (!trimmed) return;
+      if (trimmed.toUpperCase() === "CANCELLA") {
+        localStorage.removeItem(STORAGE_FACTS);
+        localStorage.removeItem(STORAGE_CHAT);
+        updateMemBadge();
+        statusEl.textContent = "Memoria azzerata. Riparto da zero, come desidera.";
+      } else {
+        saveFacts([...facts, trimmed]);
+        statusEl.textContent = `Annotato in memoria: "${trimmed}".`;
+      }
+    }
 
     setInterval(() => {
-      document.getElementById('clock').textContent = new Date().toLocaleTimeString('it-IT');
+      document.getElementById("clock").textContent = new Date().toLocaleTimeString("it-IT");
     }, 1000);
+    updateMemBadge();
 
     function setApiKey() {
-      const current = localStorage.getItem("jarvis_key") || "";
+      const current = localStorage.getItem(STORAGE_KEY) || "";
       const k = prompt("Incolla la tua Google AI Studio API Key:", current);
       if (k !== null) {
         const clean = k.trim();
-        localStorage.setItem("jarvis_key", clean);
+        localStorage.setItem(STORAGE_KEY, clean);
         statusEl.textContent = clean
-          ? "API KEY SALVATA SU QUESTO DISPOSITIVO."
-          : "API KEY RIMOSSA.";
+          ? "Chiave configurata. I protocolli sono attivi."
+          : "Chiave rimossa.";
       }
     }
 
     function writeCommand() {
-      const t = prompt("Scrivi un comando per JARVIS:");
+      const t = prompt("Che ordine impartiamo oggi?");
       if (t && t.trim()) askJarvis(t.trim());
+    }
+
+    // Animazione reattiva all'audio (microfono o simulazione durante la voce)
+    let pulseTimer = null;
+    function setOrbAmplitude(amp) {
+      const clamped = Math.max(0, Math.min(1, amp));
+      const coreScale = 1 + clamped * 0.24;
+      const ringScale = 1 + clamped * 0.36;
+      const haloScale = 1 + clamped * 0.28;
+      coreEl.style.transform = `scale(${coreScale.toFixed(3)})`;
+      pulseRingEl.style.transform = `scale(${ringScale.toFixed(3)})`;
+      haloEl.style.transform = `scale(${haloScale.toFixed(3)})`;
+    }
+
+    function startSpeechPulse() {
+      stopSpeechPulse();
+      pulseTimer = setInterval(() => {
+        setOrbAmplitude(0.25 + Math.random() * 0.75);
+      }, 95);
+    }
+
+    function stopSpeechPulse() {
+      if (pulseTimer) {
+        clearInterval(pulseTimer);
+        pulseTimer = null;
+      }
+      setOrbAmplitude(0.05);
     }
 
     let micInitialized = false;
@@ -179,11 +366,11 @@
         src.connect(analyser);
         const data = new Uint8Array(analyser.frequencyBinCount);
         function loop() {
-          analyser.getByteFrequencyData(data);
-          const avg = data.reduce((a, b) => a + b, 0) / data.length;
-          const scale = 1 + Math.min(avg / 140, 0.45);
-          document.getElementById('waveRing').style.transform = `scale(${scale})`;
-          document.getElementById('core').style.transform = `scale(${1 + avg / 260})`;
+          if (!pulseTimer && stateLabelEl.textContent === "LISTENING") {
+            analyser.getByteFrequencyData(data);
+            const avg = data.reduce((a, b) => a + b, 0) / data.length;
+            setOrbAmplitude(avg / 120);
+          }
           requestAnimationFrame(loop);
         }
         loop();
@@ -193,29 +380,30 @@
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const rec = SpeechRec ? new SpeechRec() : null;
     if (rec) {
-      rec.lang = 'it-IT';
+      rec.lang = "it-IT";
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onstart = () => {
-        setColor('#00f0ff');
-        statusEl.textContent = "IN ASCOLTO...";
+        stopSpeechPulse();
+        setTheme("#00f0ff", "0, 240, 255", "LISTENING");
+        statusEl.textContent = "La sto ascoltando...";
       };
       rec.onresult = (e) => {
         const spoken = e.results?.[0]?.[0]?.transcript || "";
         if (spoken) askJarvis(spoken);
         else {
-          setColor('#ff3b30');
-          statusEl.textContent = "NON HO SENTITO NESSUNA PAROLA.";
+          setTheme("#ff3b30", "255, 59, 48", "NO_AUDIO");
+          statusEl.textContent = "Non ho percepito alcuna parola. Un altro tentativo?";
         }
       };
       rec.onerror = (e) => {
-        setColor('#ff3b30');
-        statusEl.textContent = "ERRORE MICROFONO: " + (e.error || "RIPROVA");
+        setTheme("#ff3b30", "255, 59, 48", "MIC_ERR");
+        statusEl.textContent = `Microfono non disponibile (${e.error || "errore"}). Può usare SCRIVI.`;
       };
     }
 
     function toggleListen() {
-      const key = (localStorage.getItem("jarvis_key") || "").trim();
+      const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
       if (!key) {
         setApiKey();
         return;
@@ -232,20 +420,49 @@
       }
     }
 
+    function chooseJarvisVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const itVoices = voices.filter(v => (v.lang || "").toLowerCase().startsWith("it"));
+      return itVoices.find(v => /luca|cosimo|paolo|matte|male|premium|enhanced/i.test(v.name))
+        || itVoices[0]
+        || null;
+    }
+
     function speak(text) {
-      setColor('#2d8cff');
       statusEl.textContent = text;
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'it-IT';
-          u.rate = 1.03;
-          u.onend = () => setColor('#00f0ff');
-          window.speechSynthesis.speak(u);
-        } catch (e) {
-          setColor('#00f0ff');
-        }
+      setTheme("#3898ff", "56, 152, 255", "SPEAKING");
+      startSpeechPulse();
+
+      if (!("speechSynthesis" in window)) {
+        setTimeout(() => {
+          stopSpeechPulse();
+          setIdleTheme();
+        }, 1800);
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "it-IT";
+        utter.pitch = 0.92;
+        utter.rate = 1.02;
+        const v = chooseJarvisVoice();
+        if (v) utter.voice = v;
+
+        utter.onend = () => {
+          stopSpeechPulse();
+          setIdleTheme();
+        };
+        utter.onerror = () => {
+          stopSpeechPulse();
+          setIdleTheme();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        stopSpeechPulse();
+        setIdleTheme();
       }
     }
 
@@ -281,29 +498,88 @@
       return rawText;
     }
 
+    function runShortcutAction(azione, dati) {
+      const d = dati || {};
+      if (azione === "sveglia") {
+        cardEl.style.display = "block";
+        cardEl.textContent = `PROTOCOL // SVEGLIA ${d.ora || "--:--"} — ${d.etichetta || "Sveglia"}`;
+        const payload = encodeURIComponent(JSON.stringify(d));
+        setTimeout(() => {
+          window.location.href = `shortcuts://run-shortcut?name=JarvisSveglia&input=text&text=${payload}`;
+        }, 1250);
+      } else if (azione === "promemoria") {
+        cardEl.style.display = "block";
+        cardEl.textContent = `PROTOCOL // PROMEMORIA "${d.titolo || ""}" (${d.quando || ""})`;
+        const payload = encodeURIComponent(JSON.stringify(d));
+        setTimeout(() => {
+          window.location.href = `shortcuts://run-shortcut?name=JarvisPromemoria&input=text&text=${payload}`;
+        }, 1250);
+      } else if (azione === "chiama") {
+        const dest = d.contatto || d.numero || "";
+        cardEl.style.display = "block";
+        cardEl.textContent = `PROTOCOL // CHIAMATA → ${dest}`;
+        const payload = encodeURIComponent(JSON.stringify(d));
+        setTimeout(() => {
+          window.location.href = `shortcuts://run-shortcut?name=JarvisChiama&input=text&text=${payload}`;
+        }, 1250);
+      } else if (azione === "whatsapp") {
+        const dest = d.destinatario || d.numero || "";
+        const msg = d.messaggio || "";
+        cardEl.style.display = "block";
+        cardEl.textContent = `PROTOCOL // WHATSAPP → ${dest}\n"${msg}"`;
+        const payload = encodeURIComponent(JSON.stringify(d));
+        setTimeout(() => {
+          window.location.href = `shortcuts://run-shortcut?name=JarvisWhatsApp&input=text&text=${payload}`;
+        }, 1250);
+      }
+    }
+
     async function askJarvis(userText) {
-      setColor('#ffb800');
-      statusEl.textContent = `"${userText}"\nELABORAZIONE...`;
+      stopSpeechPulse();
+      setTheme("#ffb800", "255, 184, 0", "PROCESSING");
+      statusEl.textContent = `"${userText}"\nAnalisi in corso...`;
       cardEl.style.display = "none";
 
-      const key = (localStorage.getItem("jarvis_key") || "").trim();
+      const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
       if (!key) {
-        setColor('#ff3b30');
-        statusEl.textContent = "API KEY MANCANTE.\nTOCCA IL TASTO API KEY.";
+        setTheme("#ff3b30", "255, 59, 48", "NO_KEY");
+        statusEl.textContent = "Manca la chiave API. Imposti pure API KEY in basso.";
         return;
       }
 
-      const now = new Date().toLocaleString('it-IT');
-      const promptSys = `Sei JARVIS, un assistente personale intelligente, calmo ed elegante su iPhone.
-Data e ora attuale: ${now}.
-Rispondi SEMPRE e SOLO con un oggetto JSON valido con questa struttura esatta:
-{"risposta":"frase breve in italiano da leggere a voce","azione":"none","dati":{}}
-Regole per "azione":
-- Se l'utente chiede una sveglia: "azione":"sveglia", "dati":{"ora":"HH:MM","etichetta":"Sveglia"}
-- Se l'utente chiede un promemoria: "azione":"promemoria", "dati":{"titolo":"testo","quando":"YYYY-MM-DD HH:MM"}
-- Altrimenti: "azione":"none", "dati":{}`;
+      const now = new Date().toLocaleString("it-IT");
+      const facts = getFacts();
+      const history = getChatHistory();
 
-      const fullPrompt = `${promptSys}\nUtente: ${userText}`;
+      const promptSys = `Sei J.A.R.V.I.S., l'assistente personale intelligente dell'utente.
+Tono: elegante, composto, preciso, con una sottile e garbata ironia britannica/tecnologica, ma sempre efficiente e mai maleducato. Rispondi in italiano naturale e conciso, adatto alla lettura vocale.
+Data e ora attuale: ${now}.
+
+Memoria a lungo termine dell'utente:
+${facts.length ? facts.map(f => `- ${f}`).join("\n") : "- Nessun dato personale salvato ancora."}
+
+Cronologia recente:
+${history.length ? history.map(h => `${h.role === "user" ? "Utente" : "JARVIS"}: ${h.text}`).join("\n") : "- Nessun turno precedente."}
+
+Rispondi SEMPRE e SOLO con un JSON valido con questa struttura esatta:
+{
+  "risposta": "frase breve, elegante e leggermente ironica da leggere a voce",
+  "azione": "none | sveglia | promemoria | chiama | whatsapp",
+  "dati": {},
+  "nuovi_fatti": []
+}
+
+Regole per "azione" e "dati":
+- "sveglia": {"ora": "HH:MM", "etichetta": "Sveglia"}
+- "promemoria": {"titolo": "testo", "quando": "YYYY-MM-DD HH:MM"}
+- "chiama": {"contatto": "nome o numero", "numero": "numero se presente o vuoto"}
+- "whatsapp": {"destinatario": "nome o numero", "numero": "numero se presente o vuoto", "messaggio": "testo del messaggio"}
+- "none": {}
+
+Regole per "nuovi_fatti":
+- Se l'utente condivide informazioni personali, preferenze, nomi, abitudini o chiede esplicitamente di ricordare qualcosa, inserisci brevi frasi in "nuovi_fatti". Altrimenti [].`;
+
+      const fullPrompt = `${promptSys}\n\nNuovo messaggio dell'utente: ${userText}`;
 
       try {
         let rawText;
@@ -321,25 +597,19 @@ Regole per "azione":
         if (!rawText) throw (lastErr || new Error("Nessun modello disponibile per questa API Key"));
 
         const out = parseModelJson(rawText);
-        speak(out.risposta || "Comando eseguito.");
+        const replyText = out.risposta || "Fatto, Signore. Immagino che non vorrà rimandare oltre.";
 
-        if (out.azione === "sveglia") {
-          cardEl.style.display = "block";
-          cardEl.textContent = `SVEGLIA // ${out.dati?.ora || "--:--"} — ${out.dati?.etichetta || "Sveglia"}`;
-          const payload = encodeURIComponent(JSON.stringify(out.dati || {}));
-          setTimeout(() => {
-            window.location.href = `shortcuts://run-shortcut?name=JarvisSveglia&input=text&text=${payload}`;
-          }, 1200);
-        } else if (out.azione === "promemoria") {
-          cardEl.style.display = "block";
-          cardEl.textContent = `PROMEMORIA // ${out.dati?.titolo || "Promemoria"} (${out.dati?.quando || ""})`;
-          const payload = encodeURIComponent(JSON.stringify(out.dati || {}));
-          setTimeout(() => {
-            window.location.href = `shortcuts://run-shortcut?name=JarvisPromemoria&input=text&text=${payload}`;
-          }, 1200);
+        if (Array.isArray(out.nuovi_fatti) && out.nuovi_fatti.length > 0) {
+          saveFacts([...facts, ...out.nuovi_fatti]);
         }
+
+        appendChatTurn("user", userText);
+        appendChatTurn("assistant", replyText);
+
+        speak(replyText);
+        runShortcutAction(out.azione || "none", out.dati || {});
       } catch (err) {
-        setColor('#ff3b30');
+        setTheme("#ff3b30", "255, 59, 48", "ERR");
         statusEl.textContent = "ERRORE: " + (err.message || err);
       }
     }
