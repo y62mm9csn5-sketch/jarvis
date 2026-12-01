@@ -25,7 +25,6 @@
       padding: 18px 20px 24px;
     }
 
-    /* Micro-HUD angoli */
     .hud-top {
       display: flex;
       justify-content: space-between;
@@ -40,12 +39,11 @@
       display: flex;
       justify-content: space-between;
       font-size: 10px;
-      opacity: 0.55;
+      opacity: 0.58;
       letter-spacing: 1.2px;
       margin-top: 4px;
     }
 
-    /* Orb fluido stile JARVIS */
     .orb-stage {
       position: relative;
       width: 300px;
@@ -137,7 +135,6 @@
     @keyframes spinCW { to { transform: rotate(360deg); } }
     @keyframes spinCCW { to { transform: rotate(-360deg); } }
 
-    /* Pannello risposta e azioni */
     .hud-bottom {
       text-align: center;
       z-index: 2;
@@ -169,19 +166,24 @@
     }
     .controls {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
     }
     button {
       background: rgba(0, 240, 255, 0.09);
       border: 1px solid var(--c);
       color: var(--c);
-      padding: 10px 6px;
+      padding: 10px 4px;
       border-radius: 8px;
       font-family: inherit;
-      font-size: 10px;
-      letter-spacing: 0.8px;
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
+    }
+    button.active-mode {
+      background: rgba(0, 240, 255, 0.28);
+      box-shadow: 0 0 14px var(--c-glow);
+      font-weight: 700;
     }
     button:active {
       background: rgba(0, 240, 255, 0.25);
@@ -200,7 +202,7 @@
     </div>
   </div>
 
-  <div class="orb-stage" id="orb" onclick="toggleListen()">
+  <div class="orb-stage" id="orb" onclick="handleOrbTap()">
     <div class="ambient-halo" id="halo"></div>
     <div class="ring ring-outer"></div>
     <div class="ring ring-ticks"></div>
@@ -212,8 +214,9 @@
 
   <div class="hud-bottom">
     <div class="action-card" id="actionCard"></div>
-    <div id="status">A sua disposizione, Signore. Tocchi il nucleo per parlare.</div>
+    <div id="status">A sua disposizione, Signore. Tocchi il nucleo o attivi HANDS FREE.</div>
     <div class="controls">
+      <button id="handsFreeBtn" onclick="toggleHandsFree()">HANDS FREE</button>
       <button onclick="toggleListen()">PARLA</button>
       <button onclick="writeCommand()">SCRIVI</button>
       <button onclick="manageMemory()">MEMORIA</button>
@@ -230,11 +233,20 @@
     const cardEl = document.getElementById("actionCard");
     const stateLabelEl = document.getElementById("stateLabel");
     const memCounterEl = document.getElementById("memCounter");
+    const handsFreeBtn = document.getElementById("handsFreeBtn");
     const haloEl = document.getElementById("halo");
     const pulseRingEl = document.getElementById("pulseRing");
     const coreEl = document.getElementById("core");
 
-    let currentMode = "STANDBY"; // STANDBY | LISTENING | PROCESSING | SPEAKING | ERROR
+    let currentMode = "STANDBY"; // STANDBY | LISTENING | HANDS_FREE | PROCESSING | SPEAKING | ERROR
+    let handsFreeEnabled = false;
+    let isListeningNow = false;
+    let restartTimer = null;
+
+    function syncHandsFreeButton() {
+      handsFreeBtn.classList.toggle("active-mode", handsFreeEnabled);
+      handsFreeBtn.textContent = handsFreeEnabled ? "HF: ON" : "HANDS FREE";
+    }
 
     function setTheme(hex, rgbStr, label) {
       currentMode = label || "STANDBY";
@@ -255,7 +267,12 @@
         clearInterval(speechWaveTimer);
         speechWaveTimer = null;
       }
-      setTheme("#00f0ff", "0, 240, 255", "STANDBY");
+      if (handsFreeEnabled) {
+        setTheme("#00f0ff", "0, 240, 255", "HANDS_FREE");
+        scheduleContinuousListen(450);
+      } else {
+        setTheme("#00f0ff", "0, 240, 255", "STANDBY");
+      }
     }
 
     function getFacts() {
@@ -339,7 +356,7 @@
       if (t && t.trim()) askJarvis(t.trim());
     }
 
-    // Loop di animazione continuo e smorzato (60fps)
+    // Loop di animazione continuo e smorzato
     let targetAmplitude = 0;
     let smoothAmplitude = 0;
     let isSpeakingActive = false;
@@ -347,9 +364,11 @@
     let speechFallbackTimer = null;
 
     function animateOrbLoop(nowMs) {
-      if (currentMode === "STANDBY") {
-        const breathe = (Math.sin(nowMs * 0.0022) + 1) * 0.5;
-        targetAmplitude = breathe * 0.14;
+      if (currentMode === "STANDBY" || currentMode === "HANDS_FREE") {
+        const speed = currentMode === "HANDS_FREE" ? 0.004 : 0.0022;
+        const amp = currentMode === "HANDS_FREE" ? 0.2 : 0.14;
+        const breathe = (Math.sin(nowMs * speed) + 1) * 0.5;
+        targetAmplitude = breathe * amp;
       } else if (currentMode === "PROCESSING") {
         const scan = (Math.sin(nowMs * 0.0075) + 1) * 0.5;
         targetAmplitude = 0.16 + scan * 0.24;
@@ -386,7 +405,6 @@
         targetAmplitude = Math.min(1, 0.22 + syllable * 0.58 + jitter);
       }, 85);
 
-      // Sicurezza di ritorno allo stato iniziale se iOS non invia l'evento onend
       const estimatedMs = Math.max(2200, Math.min(16000, (textLength || 40) * 75 + 1200));
       speechFallbackTimer = setTimeout(() => {
         if (currentMode === "SPEAKING") {
@@ -409,7 +427,7 @@
         src.connect(analyser);
         const data = new Uint8Array(analyser.frequencyBinCount);
         function readMic() {
-          if (!isSpeakingActive && currentMode === "LISTENING") {
+          if (!isSpeakingActive && (currentMode === "LISTENING" || currentMode === "HANDS_FREE")) {
             analyser.getByteFrequencyData(data);
             const avg = data.reduce((a, b) => a + b, 0) / data.length;
             targetAmplitude = Math.min(1, avg / 115);
@@ -420,47 +438,128 @@
       } catch (e) {}
     }
 
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = SpeechRec ? new SpeechRec() : null;
-    if (rec) {
-      rec.lang = "it-IT";
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      rec.onstart = () => {
-        isSpeakingActive = false;
-        setTheme("#00f0ff", "0, 240, 255", "LISTENING");
-        statusEl.textContent = "La sto ascoltando...";
-      };
-      rec.onresult = (e) => {
-        const spoken = e.results?.[0]?.[0]?.transcript || "";
-        if (spoken) askJarvis(spoken);
-        else {
-          setTheme("#ff3b30", "255, 59, 48", "ERROR");
-          statusEl.textContent = "Non ho percepito alcuna parola. Un altro tentativo?";
-        }
-      };
-      rec.onerror = (e) => {
-        setTheme("#ff3b30", "255, 59, 48", "ERROR");
-        statusEl.textContent = `Microfono non disponibile (${e.error || "errore"}). Può usare SCRIVI.`;
-      };
+    function clearRestartTimer() {
+      if (restartTimer) {
+        clearTimeout(restartTimer);
+        restartTimer = null;
+      }
     }
 
-    function toggleListen() {
+    function scheduleContinuousListen(delayMs = 350) {
+      clearRestartTimer();
+      if (!handsFreeEnabled || isSpeakingActive || currentMode === "PROCESSING") return;
+      restartTimer = setTimeout(() => {
+        if (!handsFreeEnabled || isSpeakingActive || currentMode === "PROCESSING") return;
+        startRecognitionSafe(true);
+      }, delayMs);
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = SpeechRec ? new SpeechRec() : null;
+
+    function startRecognitionSafe(isHandsFreeCall = false) {
       const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
       if (!key) {
+        handsFreeEnabled = false;
+        syncHandsFreeButton();
         setApiKey();
         return;
       }
       initMicVisualizer();
-      if (rec) {
-        try {
-          rec.start();
-        } catch (e) {
-          writeCommand();
-        }
-      } else {
-        writeCommand();
+
+      if (!rec) {
+        if (!isHandsFreeCall) writeCommand();
+        return;
       }
+
+      if (isListeningNow || isSpeakingActive) return;
+
+      try {
+        rec.lang = "it-IT";
+        rec.continuous = false;
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.start();
+      } catch (e) {
+        if (handsFreeEnabled) scheduleContinuousListen(600);
+        else if (!isHandsFreeCall) writeCommand();
+      }
+    }
+
+    if (rec) {
+      rec.onstart = () => {
+        isListeningNow = true;
+        isSpeakingActive = false;
+        setTheme("#00f0ff", "0, 240, 255", handsFreeEnabled ? "HANDS_FREE" : "LISTENING");
+        statusEl.textContent = handsFreeEnabled
+          ? "Modalità Hands Free attiva. Parli pure..."
+          : "La sto ascoltando...";
+      };
+
+      rec.onresult = (e) => {
+        isListeningNow = false;
+        const spokenRaw = (e.results?.[0]?.[0]?.transcript || "").trim();
+        if (!spokenRaw) {
+          if (handsFreeEnabled) scheduleContinuousListen(300);
+          return;
+        }
+
+        // In Hands Free ignora rumori o parole singole troppo corte
+        const cleanedForCheck = spokenRaw.replace(/^(ehi\s+|ciao\s+|jarvis|giarvis)[,:\s-]*/i, "").trim();
+        if (handsFreeEnabled && cleanedForCheck.length < 2) {
+          scheduleContinuousListen(250);
+          return;
+        }
+
+        const finalQuery = cleanedForCheck.length >= 2 ? cleanedForCheck : spokenRaw;
+        askJarvis(finalQuery);
+      };
+
+      rec.onerror = (e) => {
+        isListeningNow = false;
+        const errCode = e.error || "";
+        if (handsFreeEnabled && (errCode === "no-speech" || errCode === "aborted" || errCode === "network")) {
+          scheduleContinuousListen(450);
+          return;
+        }
+        setTheme("#ff3b30", "255, 59, 48", "ERROR");
+        statusEl.textContent = `Microfono non disponibile (${errCode || "errore"}). Può usare SCRIVI.`;
+      };
+
+      rec.onend = () => {
+        isListeningNow = false;
+        if (handsFreeEnabled && !isSpeakingActive && currentMode !== "PROCESSING") {
+          scheduleContinuousListen(350);
+        }
+      };
+    }
+
+    function toggleHandsFree() {
+      handsFreeEnabled = !handsFreeEnabled;
+      syncHandsFreeButton();
+      clearRestartTimer();
+
+      if (handsFreeEnabled) {
+        setTheme("#00f0ff", "0, 240, 255", "HANDS_FREE");
+        statusEl.textContent = "Hands Free attivato. Può parlare senza toccare lo schermo.";
+        startRecognitionSafe(true);
+      } else {
+        try { if (rec && isListeningNow) rec.stop(); } catch (e) {}
+        resetToInitialState();
+        statusEl.textContent = "Hands Free disattivato. Tornato in standby.";
+      }
+    }
+
+    function handleOrbTap() {
+      if (handsFreeEnabled) {
+        toggleHandsFree();
+      } else {
+        toggleListen();
+      }
+    }
+
+    function toggleListen() {
+      startRecognitionSafe(false);
     }
 
     function chooseJarvisVoice() {
@@ -473,6 +572,9 @@
     }
 
     function speak(text) {
+      clearRestartTimer();
+      try { if (rec && isListeningNow) rec.stop(); } catch (e) {}
+
       statusEl.textContent = text;
       setTheme("#3898ff", "56, 152, 255", "SPEAKING");
       startSpeechPulse(text.length);
@@ -576,6 +678,7 @@
     }
 
     async function askJarvis(userText) {
+      clearRestartTimer();
       isSpeakingActive = false;
       setTheme("#ffb800", "255, 184, 0", "PROCESSING");
       statusEl.textContent = `"${userText}"\nAnalisi in corso...`;
@@ -652,8 +755,21 @@ Regole per "nuovi_fatti":
       } catch (err) {
         setTheme("#ff3b30", "255, 59, 48", "ERROR");
         statusEl.textContent = "ERRORE: " + (err.message || err);
+        if (handsFreeEnabled) scheduleContinuousListen(1200);
       }
     }
+
+    // Attivazione automatica Hands Free se aperto con ?handsfree=1
+    window.addEventListener("load", () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("handsfree") === "1") {
+        handsFreeEnabled = true;
+        syncHandsFreeButton();
+        statusEl.textContent = "Hands Free avviato tramite comando vocale. Tocchi il nucleo o parli.";
+        setTheme("#00f0ff", "0, 240, 255", "HANDS_FREE");
+        startRecognitionSafe(true);
+      }
+    });
   </script>
 </body>
 </html>
