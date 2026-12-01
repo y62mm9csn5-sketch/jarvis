@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>J.A.R.V.I.S.</title>
+  <style>
+    :root { --c: #00f0ff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: #000000;
+      color: var(--c);
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      opacity: 0.75;
+      letter-spacing: 1.5px;
+      padding-top: 28px;
+    }
+    .core-wrap {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      transition: border-color 0.4s, box-shadow 0.4s;
+    }
+    .r1 {
+      width: 260px;
+      height: 260px;
+      border: 2px dashed var(--c);
+      opacity: 0.5;
+      animation: spin 18s linear infinite;
+    }
+    .r2 {
+      width: 205px;
+      height: 205px;
+      border: 3px solid transparent;
+      border-top-color: var(--c);
+      border-bottom-color: var(--c);
+      box-shadow: 0 0 18px var(--c);
+      animation: spinRev 9s linear infinite;
+    }
+    .r3 {
+      width: 150px;
+      height: 150px;
+      border: 1.5px solid var(--c);
+      opacity: 0.85;
+      transition: transform 0.08s ease-out;
+    }
+    .core {
+      width: 95px;
+      height: 95px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 5%, var(--c) 55%, transparent 75%);
+      box-shadow: 0 0 35px var(--c);
+      transition: transform 0.08s ease-out;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinRev { to { transform: rotate(-360deg); } }
+    .hud-bottom {
+      text-align: center;
+      padding-bottom: 24px;
+    }
+    #status {
+      font-size: 13px;
+      color: #e6fbff;
+      line-height: 1.5;
+      min-height: 64px;
+      margin-bottom: 14px;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .card {
+      display: none;
+      border: 1px solid var(--c);
+      background: rgba(0, 240, 255, 0.08);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid var(--c);
+      color: var(--c);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <span>J.A.R.V.I.S. // OS-15</span>
+    <span id="clock">--:--:--</span>
+  </div>
+
+  <div class="core-wrap" id="orb" onclick="toggleListen()">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3" id="waveRing"></div>
+    <div class="core" id="core"></div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="card" id="actionCard"></div>
+    <div id="status">TOCCA IL NUCLEO PER PARLARE</div>
+    <div class="controls">
+      <button onclick="toggleListen()">PARLA</button>
+      <button onclick="writeCommand()">SCRIVI</button>
+      <button onclick="setApiKey()">API KEY</button>
+    </div>
+  </div>
+
+  <script>
+    const setColor = (hex) => document.documentElement.style.setProperty('--c', hex);
+    const statusEl = document.getElementById('status');
+    const cardEl = document.getElementById('actionCard');
+
+    setInterval(() => {
+      document.getElementById('clock').textContent = new Date().toLocaleTimeString('it-IT');
+    }, 1000);
+
+    function setApiKey() {
+      const current = localStorage.getItem("jarvis_key") || "";
+      const k = prompt("Incolla la tua Google AI Studio API Key:", current);
+      if (k !== null) {
+        const clean = k.trim();
+        localStorage.setItem("jarvis_key", clean);
+        statusEl.textContent = clean
+          ? "API KEY SALVATA SU QUESTO DISPOSITIVO."
+          : "API KEY RIMOSSA.";
+      }
+    }
+
+    function writeCommand() {
+      const t = prompt("Scrivi un comando per JARVIS:");
+      if (t && t.trim()) askJarvis(t.trim());
+    }
+
+    let micInitialized = false;
+    async function initMicVisualizer() {
+      if (micInitialized) return;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micInitialized = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const src = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        function loop() {
+          analyser.getByteFrequencyData(data);
+          const avg = data.reduce((a, b) => a + b, 0) / data.length;
+          const scale = 1 + Math.min(avg / 140, 0.45);
+          document.getElementById('waveRing').style.transform = `scale(${scale})`;
+          document.getElementById('core').style.transform = `scale(${1 + avg / 260})`;
+          requestAnimationFrame(loop);
+        }
+        loop();
+      } catch (e) {}
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const rec = SpeechRec ? new SpeechRec() : null;
+    if (rec) {
+      rec.lang = 'it-IT';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onstart = () => {
+        setColor('#00f0ff');
+        statusEl.textContent = "IN ASCOLTO...";
+      };
+      rec.onresult = (e) => {
+        const spoken = e.results?.[0]?.[0]?.transcript || "";
+        if (spoken) askJarvis(spoken);
+        else {
+          setColor('#ff3b30');
+          statusEl.textContent = "NON HO SENTITO NESSUNA PAROLA.";
+        }
+      };
+      rec.onerror = (e) => {
+        setColor('#ff3b30');
+        statusEl.textContent = "ERRORE MICROFONO: " + (e.error || "RIPROVA");
+      };
+    }
+
+    function toggleListen() {
+      const key = (localStorage.getItem("jarvis_key") || "").trim();
+      if (!key) {
+        setApiKey();
+        return;
+      }
+      initMicVisualizer();
+      if (rec) {
+        try {
+          rec.start();
+        } catch (e) {
+          writeCommand();
+        }
+      } else {
+        writeCommand();
+      }
+    }
+
+    function speak(text) {
+      setColor('#2d8cff');
+      statusEl.textContent = text;
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'it-IT';
+          u.rate = 1.03;
+          u.onend = () => setColor('#00f0ff');
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          setColor('#00f0ff');
+        }
+      }
+    }
+
+    function parseModelJson(rawText) {
+      const cleaned = rawText.replace(/```json|```/gi, "").trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) return JSON.parse(match[0]);
+        throw new Error("Formato risposta non JSON");
+      }
+    }
+
+    async function callGeminiModel(modelName, key, promptText) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        const err = new Error(json.error?.message || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error("Risposta vuota dal modello");
+      return rawText;
+    }
+
+    async function askJarvis(userText) {
+      setColor('#ffb800');
+      statusEl.textContent = `"${userText}"\nELABORAZIONE...`;
+      cardEl.style.display = "none";
+
+      const key = (localStorage.getItem("jarvis_key") || "").trim();
+      if (!key) {
+        setColor('#ff3b30');
+        statusEl.textContent = "API KEY MANCANTE.\nTOCCA IL TASTO API KEY.";
+        return;
+      }
+
+      const now = new Date().toLocaleString('it-IT');
+      const promptSys = `Sei JARVIS, un assistente personale intelligente, calmo ed elegante su iPhone.
+Data e ora attuale: ${now}.
+Rispondi SEMPRE e SOLO con un oggetto JSON valido con questa struttura esatta:
+{"risposta":"frase breve in italiano da leggere a voce","azione":"none","dati":{}}
+Regole per "azione":
+- Se l'utente chiede una sveglia: "azione":"sveglia", "dati":{"ora":"HH:MM","etichetta":"Sveglia"}
+- Se l'utente chiede un promemoria: "azione":"promemoria", "dati":{"titolo":"testo","quando":"YYYY-MM-DD HH:MM"}
+- Altrimenti: "azione":"none", "dati":{}`;
+
+      const fullPrompt = `${promptSys}\nUtente: ${userText}`;
+
+      try {
+        let rawText;
+        try {
+          rawText = await callGeminiModel("gemini-2.5-flash", key, fullPrompt);
+        } catch (firstErr) {
+          rawText = await callGeminiModel("gemini-2.0-flash", key, fullPrompt);
+        }
+
+        const out = parseModelJson(rawText);
+        speak(out.risposta || "Comando eseguito.");
+
+        if (out.azione === "sveglia") {
+          cardEl.style.display = "block";
+          cardEl.textContent = `SVEGLIA // ${out.dati?.ora || "--:--"} — ${out.dati?.etichetta || "Sveglia"}`;
+          const payload = encodeURIComponent(JSON.stringify(out.dati || {}));
+          setTimeout(() => {
+            window.location.href = `shortcuts://run-shortcut?name=JarvisSveglia&input=text&text=${payload}`;
+          }, 1200);
+        } else if (out.azione === "promemoria") {
+          cardEl.style.display = "block";
+          cardEl.textContent = `PROMEMORIA // ${out.dati?.titolo || "Promemoria"} (${out.dati?.quando || ""})`;
+          const payload = encodeURIComponent(JSON.stringify(out.dati || {}));
+          setTimeout(() => {
+            window.location.href = `shortcuts://run-shortcut?name=JarvisPromemoria&input=text&text=${payload}`;
+          }, 1200);
+        }
+      } catch (err) {
+        setColor('#ff3b30');
+        statusEl.textContent = "ERRORE: " + (err.message || err);
+      }
+    }
+  </script>
+</body>
+</html>
