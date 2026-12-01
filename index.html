@@ -10,7 +10,7 @@
     :root {
       --c: #00f0ff;
       --c-soft: rgba(0, 240, 255, 0.14);
-      --c-glow: rgba(0, 240, 255, 0.45);
+      --c-glow: rgba(0, 240, 255, 0.46);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
@@ -40,12 +40,12 @@
       display: flex;
       justify-content: space-between;
       font-size: 10px;
-      opacity: 0.5;
+      opacity: 0.55;
       letter-spacing: 1.2px;
       margin-top: 4px;
     }
 
-    /* Orb realistico stile JARVIS */
+    /* Orb fluido stile JARVIS */
     .orb-stage {
       position: relative;
       width: 300px;
@@ -62,29 +62,30 @@
       height: 290px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--c-glow) 0%, var(--c-soft) 38%, transparent 72%);
-      filter: blur(16px);
-      transition: transform 0.1s ease-out, background 0.35s ease;
+      filter: blur(18px);
+      will-change: transform, opacity;
       pointer-events: none;
     }
     .ring {
       position: absolute;
       border-radius: 50%;
       pointer-events: none;
-      transition: border-color 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease;
+      will-change: transform;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease, opacity 0.45s ease;
     }
     .ring-outer {
       width: 276px;
       height: 276px;
       border: 1.5px dashed var(--c);
-      opacity: 0.42;
-      animation: spinCW 24s linear infinite;
+      opacity: 0.4;
+      animation: spinCW 28s linear infinite;
     }
     .ring-ticks {
       width: 244px;
       height: 244px;
       border: 2px dotted var(--c);
       opacity: 0.65;
-      animation: spinCCW 15s linear infinite;
+      animation: spinCCW 18s linear infinite;
     }
     .ring-arc {
       width: 210px;
@@ -93,7 +94,7 @@
       border-top-color: var(--c);
       border-right-color: var(--c);
       box-shadow: 0 0 16px var(--c-glow), inset 0 0 12px var(--c-soft);
-      animation: spinCW 7.5s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      animation: spinCW 9s linear infinite;
     }
     .ring-inner-arc {
       width: 172px;
@@ -102,14 +103,13 @@
       border-bottom-color: var(--c);
       border-left-color: var(--c);
       opacity: 0.85;
-      animation: spinCCW 5s linear infinite;
+      animation: spinCCW 6s linear infinite;
     }
     .ring-pulse {
       width: 142px;
       height: 142px;
       border: 1.5px solid var(--c);
       box-shadow: 0 0 20px var(--c-glow);
-      transition: transform 0.07s ease-out;
     }
     .orb-core {
       position: relative;
@@ -122,7 +122,8 @@
         0 0 28px var(--c-glow),
         0 0 55px var(--c-soft),
         inset 0 0 18px rgba(255, 255, 255, 0.45);
-      transition: transform 0.07s ease-out, background 0.35s ease, box-shadow 0.35s ease;
+      will-change: transform;
+      transition: background 0.45s ease, box-shadow 0.45s ease;
       overflow: hidden;
     }
     .orb-core::after {
@@ -130,7 +131,7 @@
       position: absolute;
       inset: -30%;
       background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0.28) 55deg, transparent 120deg, rgba(255, 255, 255, 0.14) 240deg, transparent 360deg);
-      animation: spinCW 4.5s linear infinite;
+      animation: spinCW 5.5s linear infinite;
     }
 
     @keyframes spinCW { to { transform: rotate(360deg); } }
@@ -233,15 +234,28 @@
     const pulseRingEl = document.getElementById("pulseRing");
     const coreEl = document.getElementById("core");
 
+    let currentMode = "STANDBY"; // STANDBY | LISTENING | PROCESSING | SPEAKING | ERROR
+
     function setTheme(hex, rgbStr, label) {
+      currentMode = label || "STANDBY";
       document.documentElement.style.setProperty("--c", hex);
       document.documentElement.style.setProperty("--c-soft", `rgba(${rgbStr}, 0.14)`);
-      document.documentElement.style.setProperty("--c-glow", `rgba(${rgbStr}, 0.48)`);
-      if (label) stateLabelEl.textContent = label;
+      document.documentElement.style.setProperty("--c-glow", `rgba(${rgbStr}, 0.46)`);
+      stateLabelEl.textContent = currentMode;
     }
 
-    function setIdleTheme() {
-      setTheme("#00f0ff", "0, 240, 255", "READY");
+    function resetToInitialState() {
+      isSpeakingActive = false;
+      targetAmplitude = 0;
+      if (speechFallbackTimer) {
+        clearTimeout(speechFallbackTimer);
+        speechFallbackTimer = null;
+      }
+      if (speechWaveTimer) {
+        clearInterval(speechWaveTimer);
+        speechWaveTimer = null;
+      }
+      setTheme("#00f0ff", "0, 240, 255", "STANDBY");
     }
 
     function getFacts() {
@@ -325,31 +339,60 @@
       if (t && t.trim()) askJarvis(t.trim());
     }
 
-    // Animazione reattiva all'audio (microfono o simulazione durante la voce)
-    let pulseTimer = null;
-    function setOrbAmplitude(amp) {
-      const clamped = Math.max(0, Math.min(1, amp));
-      const coreScale = 1 + clamped * 0.24;
-      const ringScale = 1 + clamped * 0.36;
-      const haloScale = 1 + clamped * 0.28;
-      coreEl.style.transform = `scale(${coreScale.toFixed(3)})`;
-      pulseRingEl.style.transform = `scale(${ringScale.toFixed(3)})`;
-      haloEl.style.transform = `scale(${haloScale.toFixed(3)})`;
-    }
+    // Loop di animazione continuo e smorzato (60fps)
+    let targetAmplitude = 0;
+    let smoothAmplitude = 0;
+    let isSpeakingActive = false;
+    let speechWaveTimer = null;
+    let speechFallbackTimer = null;
 
-    function startSpeechPulse() {
-      stopSpeechPulse();
-      pulseTimer = setInterval(() => {
-        setOrbAmplitude(0.25 + Math.random() * 0.75);
-      }, 95);
-    }
-
-    function stopSpeechPulse() {
-      if (pulseTimer) {
-        clearInterval(pulseTimer);
-        pulseTimer = null;
+    function animateOrbLoop(nowMs) {
+      if (currentMode === "STANDBY") {
+        const breathe = (Math.sin(nowMs * 0.0022) + 1) * 0.5;
+        targetAmplitude = breathe * 0.14;
+      } else if (currentMode === "PROCESSING") {
+        const scan = (Math.sin(nowMs * 0.0075) + 1) * 0.5;
+        targetAmplitude = 0.16 + scan * 0.24;
+      } else if (currentMode === "ERROR") {
+        targetAmplitude = 0.04;
       }
-      setOrbAmplitude(0.05);
+
+      const easing = isSpeakingActive ? 0.22 : 0.09;
+      smoothAmplitude += (targetAmplitude - smoothAmplitude) * easing;
+
+      const coreScale = 1 + smoothAmplitude * 0.24;
+      const ringScale = 1 + smoothAmplitude * 0.38;
+      const haloScale = 1 + smoothAmplitude * 0.3;
+
+      coreEl.style.transform = `scale(${coreScale.toFixed(4)})`;
+      pulseRingEl.style.transform = `scale(${ringScale.toFixed(4)})`;
+      haloEl.style.transform = `scale(${haloScale.toFixed(4)})`;
+
+      requestAnimationFrame(animateOrbLoop);
+    }
+    requestAnimationFrame(animateOrbLoop);
+
+    function startSpeechPulse(textLength) {
+      isSpeakingActive = true;
+      if (speechWaveTimer) clearInterval(speechWaveTimer);
+      if (speechFallbackTimer) clearTimeout(speechFallbackTimer);
+
+      let phase = 0;
+      speechWaveTimer = setInterval(() => {
+        if (!isSpeakingActive) return;
+        phase += 0.65;
+        const syllable = Math.abs(Math.sin(phase) * Math.cos(phase * 0.45));
+        const jitter = Math.random() * 0.22;
+        targetAmplitude = Math.min(1, 0.22 + syllable * 0.58 + jitter);
+      }, 85);
+
+      // Sicurezza di ritorno allo stato iniziale se iOS non invia l'evento onend
+      const estimatedMs = Math.max(2200, Math.min(16000, (textLength || 40) * 75 + 1200));
+      speechFallbackTimer = setTimeout(() => {
+        if (currentMode === "SPEAKING") {
+          resetToInitialState();
+        }
+      }, estimatedMs);
     }
 
     let micInitialized = false;
@@ -365,15 +408,15 @@
         analyser.fftSize = 64;
         src.connect(analyser);
         const data = new Uint8Array(analyser.frequencyBinCount);
-        function loop() {
-          if (!pulseTimer && stateLabelEl.textContent === "LISTENING") {
+        function readMic() {
+          if (!isSpeakingActive && currentMode === "LISTENING") {
             analyser.getByteFrequencyData(data);
             const avg = data.reduce((a, b) => a + b, 0) / data.length;
-            setOrbAmplitude(avg / 120);
+            targetAmplitude = Math.min(1, avg / 115);
           }
-          requestAnimationFrame(loop);
+          requestAnimationFrame(readMic);
         }
-        loop();
+        readMic();
       } catch (e) {}
     }
 
@@ -384,7 +427,7 @@
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onstart = () => {
-        stopSpeechPulse();
+        isSpeakingActive = false;
         setTheme("#00f0ff", "0, 240, 255", "LISTENING");
         statusEl.textContent = "La sto ascoltando...";
       };
@@ -392,12 +435,12 @@
         const spoken = e.results?.[0]?.[0]?.transcript || "";
         if (spoken) askJarvis(spoken);
         else {
-          setTheme("#ff3b30", "255, 59, 48", "NO_AUDIO");
+          setTheme("#ff3b30", "255, 59, 48", "ERROR");
           statusEl.textContent = "Non ho percepito alcuna parola. Un altro tentativo?";
         }
       };
       rec.onerror = (e) => {
-        setTheme("#ff3b30", "255, 59, 48", "MIC_ERR");
+        setTheme("#ff3b30", "255, 59, 48", "ERROR");
         statusEl.textContent = `Microfono non disponibile (${e.error || "errore"}). Può usare SCRIVI.`;
       };
     }
@@ -432,13 +475,9 @@
     function speak(text) {
       statusEl.textContent = text;
       setTheme("#3898ff", "56, 152, 255", "SPEAKING");
-      startSpeechPulse();
+      startSpeechPulse(text.length);
 
       if (!("speechSynthesis" in window)) {
-        setTimeout(() => {
-          stopSpeechPulse();
-          setIdleTheme();
-        }, 1800);
         return;
       }
 
@@ -451,18 +490,20 @@
         const v = chooseJarvisVoice();
         if (v) utter.voice = v;
 
+        utter.onboundary = () => {
+          if (isSpeakingActive) {
+            targetAmplitude = Math.min(1, 0.45 + Math.random() * 0.5);
+          }
+        };
         utter.onend = () => {
-          stopSpeechPulse();
-          setIdleTheme();
+          resetToInitialState();
         };
         utter.onerror = () => {
-          stopSpeechPulse();
-          setIdleTheme();
+          resetToInitialState();
         };
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        stopSpeechPulse();
-        setIdleTheme();
+        resetToInitialState();
       }
     }
 
@@ -535,14 +576,14 @@
     }
 
     async function askJarvis(userText) {
-      stopSpeechPulse();
+      isSpeakingActive = false;
       setTheme("#ffb800", "255, 184, 0", "PROCESSING");
       statusEl.textContent = `"${userText}"\nAnalisi in corso...`;
       cardEl.style.display = "none";
 
       const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
       if (!key) {
-        setTheme("#ff3b30", "255, 59, 48", "NO_KEY");
+        setTheme("#ff3b30", "255, 59, 48", "ERROR");
         statusEl.textContent = "Manca la chiave API. Imposti pure API KEY in basso.";
         return;
       }
@@ -609,7 +650,7 @@ Regole per "nuovi_fatti":
         speak(replyText);
         runShortcutAction(out.azione || "none", out.dati || {});
       } catch (err) {
-        setTheme("#ff3b30", "255, 59, 48", "ERR");
+        setTheme("#ff3b30", "255, 59, 48", "ERROR");
         statusEl.textContent = "ERRORE: " + (err.message || err);
       }
     }
