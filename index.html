@@ -1025,13 +1025,81 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             return `${hh}:${mm}`;
         }
 
+        function formatLocalDateYMD(dateObj) {
+            const yyyy = String(dateObj.getFullYear());
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatLocalDateTimeISO(dateObj) {
+            const yyyy = String(dateObj.getFullYear());
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            const hh = String(dateObj.getHours()).padStart(2, '0');
+            const min = String(dateObj.getMinutes()).padStart(2, '0');
+            const ss = String(dateObj.getSeconds()).padStart(2, '0');
+
+            const offsetMin = -dateObj.getTimezoneOffset();
+            const sign = offsetMin >= 0 ? '+' : '-';
+            const absMin = Math.abs(offsetMin);
+            const offH = String(Math.floor(absMin / 60)).padStart(2, '0');
+            const offM = String(absMin % 60).padStart(2, '0');
+
+            return `${yyyy}-${mm}-${dd}T${hh}:${min}:${ss}${sign}${offH}:${offM}`;
+        }
+
+        function computeReminderSchedule({ time, minutesFromNow, isTomorrow }) {
+            const now = new Date();
+            let target = new Date(now.getTime());
+
+            if (typeof minutesFromNow === 'number' && Number.isFinite(minutesFromNow) && minutesFromNow > 0) {
+                target = new Date(now.getTime() + minutesFromNow * 60 * 1000);
+            } else if (time && /^\d{2}:\d{2}$/.test(time)) {
+                const [hStr, mStr] = time.split(':');
+                const hours = Math.min(23, Math.max(0, parseInt(hStr, 10)));
+                const minutes = Math.min(59, Math.max(0, parseInt(mStr, 10)));
+
+                target.setHours(hours, minutes, 0, 0);
+                if (isTomorrow) {
+                    target.setDate(target.getDate() + 1);
+                } else if (target.getTime() <= now.getTime()) {
+                    // Se l'orario odierno è già trascorso e non è stato indicato "domani",
+                    // imposta automaticamente la scadenza al giorno successivo per evitare date passate.
+                    target.setDate(target.getDate() + 1);
+                }
+            } else if (isTomorrow) {
+                target.setDate(target.getDate() + 1);
+                target.setHours(9, 0, 0, 0);
+            } else {
+                // Fallback predefinito: tra 30 minuti se non è specificato né orario né scadenza
+                target = new Date(now.getTime() + 30 * 60 * 1000);
+            }
+
+            const scheduledTime = formatClockHM(target);
+            const scheduledDate = formatLocalDateYMD(target);
+            const scheduledDateTime = formatLocalDateTimeISO(target);
+            const scheduledIso = target.toISOString();
+            const resolvedIsTomorrow = scheduledDate > formatLocalDateYMD(now);
+            const computedMinutesFromNow = Math.max(1, Math.round((target.getTime() - now.getTime()) / 60000));
+
+            return {
+                time: scheduledTime,
+                scheduledDate,
+                scheduledDateTime,
+                scheduledIso,
+                isTomorrow: resolvedIsTomorrow,
+                minutesFromNow: computedMinutesFromNow
+            };
+        }
+
         function parseItalianTimeAndLabel(rawFragment) {
             const text = (rawFragment || '').trim();
             const isTomorrow = /\bdomani\b/i.test(text);
             let minutesFromNow = null;
             let formattedTime = '';
 
-            // Caso 1: "tra X minuti" / "tra X ore"
+            // Caso 1: "tra X minuti" / "tra X ore" / "tra mezz'ora" / "tra un'ora"
             const relMatch = text.match(/\btra\s+(\d{1,3})\s*(minuto|minuti|min|ora|ore)\b/i);
             if (relMatch) {
                 const amount = parseInt(relMatch[1], 10);
@@ -1039,17 +1107,23 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 minutesFromNow = unit.startsWith('or') ? amount * 60 : amount;
                 const targetDate = new Date(Date.now() + minutesFromNow * 60 * 1000);
                 formattedTime = formatClockHM(targetDate);
+            } else if (/\btra\s+mezz['’]?ora\b/i.test(text)) {
+                minutesFromNow = 30;
+                formattedTime = formatClockHM(new Date(Date.now() + 30 * 60 * 1000));
+            } else if (/\btra\s+un['’]?ora\b/i.test(text)) {
+                minutesFromNow = 60;
+                formattedTime = formatClockHM(new Date(Date.now() + 60 * 60 * 1000));
             }
 
-            // Caso 2: orario esplicito HH:MM o HH.MM o "alle HH"
+            // Caso 2: orario esplicito "alle HH:MM", "alle HH.MM", "alle ore HH[:MM]", o "alle HH"
             if (!formattedTime) {
-                const hmMatch = text.match(/\b(?:alle\s*)?(\d{1,2})[:.](\d{2})\b/i);
+                const hmMatch = text.match(/\b(?:alle(?:\s+ore)?|ore)\s*(\d{1,2})[:.](\d{2})\b/i);
                 if (hmMatch) {
                     const h = Math.min(23, Math.max(0, parseInt(hmMatch[1], 10)));
                     const m = Math.min(59, Math.max(0, parseInt(hmMatch[2], 10)));
                     formattedTime = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
                 } else {
-                    const hOnlyMatch = text.match(/\balle\s*(\d{1,2})\b/i);
+                    const hOnlyMatch = text.match(/\b(?:alle(?:\s+ore)?|ore)\s*(\d{1,2})\b/i);
                     if (hOnlyMatch) {
                         const h = Math.min(23, Math.max(0, parseInt(hOnlyMatch[1], 10)));
                         formattedTime = `${String(h).padStart(2, '0')}:00`;
@@ -1057,14 +1131,17 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 }
             }
 
-            // Estrae eventuale etichetta / titolo pulito
+            // Estrae eventuale etichetta / titolo pulito rimuovendo comandi, espressioni temporali e residui ("alle ore", "alle", "ore", "di", "che", "per")
             let label = text
                 .replace(/\b(?:imposta|metti|attiva|crea|aggiungi|segna)\s+(?:una\s+|un\s+)?(?:sveglia|promemoria)\b/gi, ' ')
                 .replace(/\b(?:ricordami|ricorda)\s+(?:di\s+|che\s+)?/gi, ' ')
-                .replace(/\b(?:per\s+(?:le\s+|il\s+)?)?(?:domani\s+)?(?:alle\s*)?\d{1,2}(?:[:.]\d{2})?\b/gi, ' ')
+                .replace(/\b(?:per\s+(?:le\s+|il\s+|la\s+|l['’]\s*)?)?(?:domani\s+)?(?:alle(?:\s+ore)?|ore)\s*\d{1,2}(?:[:.]\d{2})?\b/gi, ' ')
                 .replace(/\btra\s+\d{1,3}\s*(?:minuto|minuti|min|ora|ore)\b/gi, ' ')
+                .replace(/\btra\s+(?:mezz['’]?ora|un['’]?ora)\b/gi, ' ')
                 .replace(/\bdomani\b/gi, ' ')
+                .replace(/\b(?:alle(?:\s+ore)?|ore)\b/gi, ' ')
                 .replace(/\b(?:mattina|pomeriggio|sera|notte)\b/gi, ' ')
+                .replace(/^(?:\s*(?:di|che|per|a|ad|al|alla|alle|il|lo|la|i|gli|le|un|una)\b)+/gi, ' ')
                 .replace(/^[\s:,-]+|[\s.!?,;]+$/g, '')
                 .replace(/\s+/g, ' ')
                 .trim();
@@ -1100,25 +1177,33 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 const parsed = parseItalianTimeAndLabel(text);
                 const resolvedTime = parsed.time || '07:00';
                 const resolvedLabel = parsed.label || 'Sveglia';
+                const schedule = computeReminderSchedule({
+                    time: resolvedTime,
+                    minutesFromNow: parsed.minutesFromNow,
+                    isTomorrow: parsed.isTomorrow
+                });
                 const payload = {
                     source: 'jarvis_hud',
                     action: 'alarm',
-                    time: resolvedTime,
+                    time: schedule.time,
+                    scheduledDate: schedule.scheduledDate,
+                    scheduledDateTime: schedule.scheduledDateTime,
+                    scheduledIso: schedule.scheduledIso,
                     label: resolvedLabel,
                     title: resolvedLabel,
-                    minutesFromNow: parsed.minutesFromNow,
-                    isTomorrow: parsed.isTomorrow,
+                    minutesFromNow: schedule.minutesFromNow,
+                    isTomorrow: schedule.isTomorrow,
                     shortcut: alarmShortcutName,
                     timestamp: new Date().toISOString()
                 };
                 const url = buildAppleShortcutUrl(alarmShortcutName, payload, useXCallback);
-                const daySuffix = parsed.isTomorrow ? ' di domani' : '';
+                const daySuffix = schedule.isTomorrow ? ' di domani' : '';
                 const labelSuffix = parsed.label ? ` con etichetta ${parsed.label}` : '';
-                const reply = `Imposto la sveglia per le ${resolvedTime}${daySuffix}${labelSuffix} tramite ${alarmShortcutName}, Signore.`;
+                const reply = `Imposto la sveglia per le ${schedule.time}${daySuffix}${labelSuffix} tramite ${alarmShortcutName}, Signore.`;
 
-                const memoryNote = parsed.isTomorrow
-                    ? `Sveglia domani alle ${resolvedTime}${parsed.label ? ': ' + parsed.label : ''}`
-                    : `Sveglia alle ${resolvedTime}${parsed.label ? ': ' + parsed.label : ''}`;
+                const memoryNote = schedule.isTomorrow
+                    ? `Sveglia domani alle ${schedule.time}${parsed.label ? ': ' + parsed.label : ''}`
+                    : `Sveglia alle ${schedule.time}${parsed.label ? ': ' + parsed.label : ''}`;
 
                 addMessageToMemory('user', text);
                 addMessageToMemory('model', reply);
@@ -1130,8 +1215,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 playHudTone('activate');
                 launchAppleShortcutUrl(
                     url,
-                    `SVEGLIA VIA SHORTCUT: ${resolvedTime}${parsed.isTomorrow ? ' (DOMANI)' : ''}`,
-                    `${alarmShortcutName} • ${resolvedLabel}`,
+                    `SVEGLIA VIA SHORTCUT: ${schedule.time}${schedule.isTomorrow ? ' (DOMANI)' : ''}`,
+                    `${alarmShortcutName} • ${schedule.scheduledDate} • ${resolvedLabel}`,
                     'fa-bell'
                 );
                 speakResponse(reply);
@@ -1143,25 +1228,33 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             if (reminderMatch) {
                 const parsed = parseItalianTimeAndLabel(text);
                 const resolvedTitle = parsed.label || text;
+                const schedule = computeReminderSchedule({
+                    time: parsed.time,
+                    minutesFromNow: parsed.minutesFromNow,
+                    isTomorrow: parsed.isTomorrow
+                });
                 const payload = {
                     source: 'jarvis_hud',
                     action: 'reminder',
-                    time: parsed.time || '',
+                    time: schedule.time,
+                    scheduledDate: schedule.scheduledDate,
+                    scheduledDateTime: schedule.scheduledDateTime,
+                    scheduledIso: schedule.scheduledIso,
                     label: resolvedTitle,
                     title: resolvedTitle,
-                    minutesFromNow: parsed.minutesFromNow,
-                    isTomorrow: parsed.isTomorrow,
+                    minutesFromNow: schedule.minutesFromNow,
+                    isTomorrow: schedule.isTomorrow,
                     shortcut: reminderShortcutName,
                     timestamp: new Date().toISOString()
                 };
                 const url = buildAppleShortcutUrl(reminderShortcutName, payload, useXCallback);
-                const daySuffix = parsed.isTomorrow ? ' di domani' : '';
-                const timePhrase = parsed.time ? ` alle ${parsed.time}${daySuffix}` : (parsed.isTomorrow ? ' per domani' : '');
+                const daySuffix = schedule.isTomorrow ? ' di domani' : '';
+                const timePhrase = ` per il ${schedule.scheduledDate} alle ${schedule.time}${daySuffix}`;
                 const reply = `Registro il promemoria${timePhrase} per ${resolvedTitle} tramite ${reminderShortcutName}, Signore.`;
 
-                const memoryNote = parsed.time
-                    ? `Promemoria${parsed.isTomorrow ? ' domani' : ''} alle ${parsed.time}: ${resolvedTitle}`
-                    : `Promemoria${parsed.isTomorrow ? ' domani' : ''}: ${resolvedTitle}`;
+                const memoryNote = schedule.isTomorrow
+                    ? `Promemoria domani (${schedule.scheduledDate}) alle ${schedule.time}: ${resolvedTitle}`
+                    : `Promemoria (${schedule.scheduledDate}) alle ${schedule.time}: ${resolvedTitle}`;
 
                 addMessageToMemory('user', text);
                 addMessageToMemory('model', reply);
@@ -1174,7 +1267,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 launchAppleShortcutUrl(
                     url,
                     `PROMEMORIA VIA SHORTCUT: ${resolvedTitle.toUpperCase()}`,
-                    `${reminderShortcutName}${parsed.time ? ' • Ore ' + parsed.time : ''}${parsed.isTomorrow ? ' (Domani)' : ''}`,
+                    `${reminderShortcutName} • ${schedule.scheduledDate} ${schedule.time}${schedule.isTomorrow ? ' (Domani)' : ''}`,
                     'fa-clock'
                 );
                 speakResponse(reply);
