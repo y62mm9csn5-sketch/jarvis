@@ -16,6 +16,9 @@
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+    <!-- TypeScript Compiler in-browser -->
+    <script src="https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.min.js"></script>
+
     <style>
         :root {
             --hud-cyan: #00f0ff;
@@ -78,6 +81,7 @@
         body.splash-mode,
         body.splash-mode *,
         body.splash-mode #appShell,
+        body.splash-mode #splashScreen,
         body.splash-mode #orbStage,
         body.splash-mode #orbCanvas {
             overflow: hidden !important;
@@ -118,6 +122,7 @@
             left: 0;
             width: 100%;
             height: 100%;
+            max-width: 100vw;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -158,6 +163,7 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid var(--hud-border);
             box-shadow: 0 0 25px rgba(0, 240, 255, 0.08), inset 0 0 15px rgba(0, 240, 255, 0.05);
+            max-width: 100%;
         }
 
         /* Angoli tagliati stile sci-fi */
@@ -193,6 +199,8 @@
             border: 1px solid rgba(0, 240, 255, 0.35);
             background: rgba(0, 35, 65, 0.55);
             cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .hud-btn:hover {
             background: rgba(0, 240, 255, 0.18);
@@ -209,21 +217,21 @@
         <!-- =====================================================================
              1. FASCIA SUPERIORE (STATO, TELEMETRIA, NEURONI, LEGENDA, MEMORY, SISTEMA)
              ===================================================================== -->
-        <header id="hudHeader" class="hidden relative z-20 shrink-0 w-full px-3 sm:px-5 py-1.5 sm:py-2 border-b border-cyan-500/15 bg-slate-950/45 backdrop-blur-sm flex items-center justify-between gap-2">
+        <header id="hudHeader" class="hidden relative z-20 shrink-0 w-full max-w-full px-2 sm:px-4 py-1.5 sm:py-2 border-b border-cyan-500/15 bg-slate-950/45 backdrop-blur-sm flex items-center justify-between gap-1 sm:gap-2 overflow-hidden">
 
-            <!-- Sinistra: Logo Sistema & Stato -->
-            <div class="hud-panel hud-clip px-3 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-2.5">
-                <div class="relative flex items-center justify-center">
+            <!-- Sinistra: Logo Sistema & Stato (senza pulsante col pallino) -->
+            <div class="hud-panel hud-clip px-2 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1.5 shrink-0">
+                <div class="relative flex items-center justify-center shrink-0">
                     <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_12px_#00f0ff] transition-colors duration-300"></span>
                     <span id="statusPing" class="absolute w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping opacity-75"></span>
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-orbitron font-bold text-xs sm:text-base tracking-widest text-cyan-300">J.A.R.V.I.S.</h1>
-                        <span id="activeModelBadge" class="hidden sm:inline-block text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/40 text-cyan-300">gemini-3.5-flash-lite</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-orbitron font-bold text-[11px] sm:text-sm tracking-wider text-cyan-300">J.A.R.V.I.S.</h1>
+                        <span id="activeModelBadge" class="hidden xl:inline-block text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-950/90 border border-cyan-500/40 text-cyan-300">gemini-3.5-flash-lite</span>
                     </div>
-                    <div class="flex items-center gap-2 text-[10px] sm:text-xs font-mono-tech text-cyan-400/80">
-                        <span id="systemStateLabel">STANDBY // PRONTO</span>
+                    <div class="flex items-center gap-1 text-[9px] sm:text-[11px] font-mono-tech text-cyan-400/80 truncate max-w-[100px] sm:max-w-[180px]">
+                        <span id="systemStateLabel" class="truncate">STANDBY // PRONTO</span>
                         <span class="hidden md:inline text-cyan-600">|</span>
                         <span id="neuronCounterLabel" class="hidden md:inline text-cyan-300/70">400 NEURONI</span>
                     </div>
@@ -231,7 +239,7 @@
             </div>
 
             <!-- Centro: Telemetria Live (Desktop XL) -->
-            <div class="hidden xl:flex hud-panel rounded-xl px-4 py-1.5 items-center gap-5 font-mono-tech text-xs">
+            <div class="hidden xl:flex hud-panel rounded-xl px-3.5 py-1.5 items-center gap-4 font-mono-tech text-xs shrink-0">
                 <div>
                     <div class="text-cyan-500/70 text-[10px]">CORE SYNAPSE</div>
                     <div id="telemetryHz" class="text-cyan-200 font-bold">98.4 THz</div>
@@ -245,7 +253,7 @@
                 <div>
                     <div class="text-cyan-500/70 text-[10px]">AUDIO INPUT</div>
                     <div class="flex items-center gap-1.5 mt-0.5">
-                        <div class="w-14 h-1.5 bg-cyan-950 rounded-full overflow-hidden">
+                        <div class="w-12 h-1.5 bg-cyan-950 rounded-full overflow-hidden">
                             <div id="micLevelBar" class="h-full bg-cyan-400 w-0 transition-all duration-75"></div>
                         </div>
                         <span id="micDbLabel" class="text-[10px] text-cyan-300">0%</span>
@@ -258,39 +266,34 @@
                 </div>
             </div>
 
-            <!-- Destra: Pre-Schermata Orb, Neuroni Salvati, Legenda Anelli, Audio FX, Memory Core & Sistema -->
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="btnReturnSplashOrb" type="button" title="Torna alla schermata nera iniziale dell'Orb" class="hud-btn rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-cyan-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle text-xs sm:text-sm"></i>
-                    <span class="hidden xl:inline text-xs font-orbitron tracking-wider">ORB NERO</span>
+            <!-- Destra: Neuroni Salvati, Legenda Anelli, Audio FX, Memory Core & Sistema -->
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 justify-end">
+                <button id="btnOpenCustomNeurons" type="button" title="Schermata Neuroni Personalizzati Salvati" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                    <i class="fa-solid fa-diagram-project text-xs"></i>
+                    <span class="hidden lg:inline text-[10px] font-orbitron tracking-wider">NEURONI</span>
+                    <span id="customNeuronsBadge" class="px-1 py-0.2 text-[9px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
                 </button>
 
-                <button id="btnOpenCustomNeurons" type="button" title="Schermata Neuroni Personalizzati Salvati" class="hud-btn rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-cyan-300 flex items-center gap-1.5 relative">
-                    <i class="fa-solid fa-diagram-project text-xs sm:text-sm"></i>
-                    <span class="hidden md:inline text-xs font-orbitron tracking-wider">NEURONI SALVATI</span>
-                    <span id="customNeuronsBadge" class="px-1.5 py-0.5 text-[10px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
+                <button id="btnOpenRingsLegend" type="button" title="Spiegazione dei 4 Anelli Interattivi" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-dot text-xs"></i>
+                    <span class="hidden xl:inline text-[10px] font-orbitron tracking-wider">ANELLI</span>
                 </button>
 
-                <button id="btnOpenRingsLegend" type="button" title="Spiegazione dei 4 Anelli Interattivi" class="hud-btn rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-cyan-300 flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-dot text-xs sm:text-sm"></i>
-                    <span class="hidden lg:inline text-xs font-orbitron tracking-wider">LEGENDA ANELLI</span>
+                <button id="btnToggleSfx" type="button" title="Suoni Interfaccia HUD" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1">
+                    <i id="sfxIcon" class="fa-solid fa-volume-high text-xs"></i>
+                    <span class="hidden 2xl:inline text-[10px] font-orbitron tracking-wider">SFX</span>
                 </button>
 
-                <button id="btnToggleSfx" type="button" title="Suoni Interfaccia HUD" class="hud-btn rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-cyan-300 flex items-center gap-1.5">
-                    <i id="sfxIcon" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
-                    <span class="hidden xl:inline text-xs font-orbitron tracking-wider">SFX</span>
+                <button id="btnOpenMemory" type="button" title="Memory Core & Cronologia" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                    <i class="fa-solid fa-brain text-xs"></i>
+                    <span class="hidden md:inline text-[10px] font-orbitron tracking-wider">MEMORY</span>
+                    <span id="memoryBadge" class="px-1 py-0.2 text-[9px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
                 </button>
 
-                <button id="btnOpenMemory" type="button" class="hud-btn rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-cyan-300 flex items-center gap-1.5 relative">
-                    <i class="fa-solid fa-brain text-xs sm:text-sm"></i>
-                    <span class="hidden sm:inline text-xs font-orbitron tracking-wider">MEMORY CORE</span>
-                    <span id="memoryBadge" class="px-1.5 py-0.5 text-[10px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
-                </button>
-
-                <button id="btnOpenSettings" type="button" class="hud-btn rounded-xl p-1.5 sm:px-3 sm:py-1.5 text-cyan-300 flex items-center gap-1.5 relative">
-                    <i class="fa-solid fa-sliders text-xs sm:text-sm"></i>
-                    <span class="hidden sm:inline text-xs font-orbitron tracking-wider">SISTEMA</span>
-                    <span id="apiWarningDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-500 animate-bounce shadow-[0_0_8px_#ffaa00]"></span>
+                <button id="btnOpenSettings" type="button" title="Sistema, Gemini & Comandi Rapidi" class="hud-btn rounded-xl p-1.5 sm:px-2.5 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                    <i class="fa-solid fa-sliders text-xs"></i>
+                    <span class="hidden sm:inline text-[10px] font-orbitron tracking-wider">SISTEMA</span>
+                    <span id="apiWarningDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 animate-bounce shadow-[0_0_8px_#ffaa00]"></span>
                 </button>
             </div>
         </header>
@@ -298,51 +301,53 @@
         <!-- =====================================================================
              2. AREA CENTRALE DEDICATA ALL'ORB 3D E AI 4 ANELLI INTERATTIVI
              ===================================================================== -->
-        <main id="orbStage" class="relative flex-1 w-full min-h-0 flex items-center justify-center overflow-hidden">
-            <canvas id="orbCanvas" class="w-full h-full block cursor-pointer z-10"></canvas>
+        <div id="splashScreen" class="relative flex-1 w-full min-h-0 flex flex-col overflow-hidden">
+            <main id="orbStage" class="relative flex-1 w-full min-h-0 flex items-center justify-center overflow-hidden">
+                <canvas id="orbCanvas" class="w-full h-full block cursor-pointer z-10"></canvas>
 
-            <!-- Schede dinamiche in basso durante il briefing iniziale (visibili solo se ci sono elementi reali in memoria) -->
-            <div id="splashBriefingSummary" class="hidden fixed bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-2xl pointer-events-none">
-                <div id="splashBriefingCards" class="flex flex-col sm:flex-row flex-wrap justify-center gap-2.5"></div>
-            </div>
-
-            <!-- Controllo contestuale nell'angolo in alto a destra (mai sopra l'Orb),
-                 visibile SOLO quando il pinch a due dita sull'intero blocco è al massimo (>= 2.385) e non in splash -->
-            <div id="maxPinchFreezeControl" class="hidden fixed top-16 sm:top-20 right-3 sm:right-5 z-30 items-center gap-2">
-                <button id="btnToggleOrbFreeze" type="button" class="hud-panel rounded-xl px-3 py-2 border-amber-400/70 hover:border-amber-300 text-amber-200 font-orbitron text-[10px] sm:text-xs font-bold tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(255,170,0,0.25)] transition cursor-pointer">
-                    <i id="freezeBtnIcon" class="fa-solid fa-snowflake text-amber-300"></i>
-                    <span id="freezeBtnLabel">BLOCCA ANIMAZIONE</span>
-                </button>
-            </div>
-
-            <!-- Overlay discreto per il trascinamento file immagine -->
-            <div id="dropZoneOverlay" class="hidden fixed inset-0 z-30 bg-cyan-950/65 backdrop-blur-sm border-2 border-dashed border-cyan-400 flex-col items-center justify-center pointer-events-none">
-                <div class="hud-panel rounded-2xl px-6 py-4 flex flex-col items-center gap-2 text-cyan-200">
-                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-cyan-400 animate-bounce"></i>
-                    <span class="font-orbitron text-xs sm:text-sm tracking-wider">RILASCIA FOTO PER ALLEGARE A J.A.R.V.I.S.</span>
+                <!-- Schede dinamiche in basso durante il briefing iniziale (visibili solo se ci sono elementi reali in memoria) -->
+                <div id="splashBriefingSummary" class="hidden fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-3xl max-h-[42vh] overflow-y-auto pointer-events-none">
+                    <div id="splashBriefingCards" class="flex flex-col sm:flex-row flex-wrap justify-center gap-2"></div>
                 </div>
-            </div>
-        </main>
+
+                <!-- Controllo contestuale nell'angolo in alto a destra (mai sopra l'Orb),
+                     visibile SOLO quando il pinch a due dita sull'intero blocco è al massimo (>= 2.385) e non in splash -->
+                <div id="maxPinchFreezeControl" class="hidden fixed top-14 sm:top-16 right-2.5 sm:right-4 z-30 items-center gap-2 max-w-[calc(100vw-20px)]">
+                    <button id="btnToggleOrbFreeze" type="button" class="hud-panel rounded-xl px-3 py-2 border-amber-400/70 hover:border-amber-300 text-amber-200 font-orbitron text-[10px] sm:text-xs font-bold tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(255,170,0,0.25)] transition cursor-pointer">
+                        <i id="freezeBtnIcon" class="fa-solid fa-snowflake text-amber-300"></i>
+                        <span id="freezeBtnLabel">BLOCCA ANIMAZIONE</span>
+                    </button>
+                </div>
+
+                <!-- Overlay discreto per il trascinamento file immagine -->
+                <div id="dropZoneOverlay" class="hidden fixed inset-0 z-30 bg-cyan-950/65 backdrop-blur-sm border-2 border-dashed border-cyan-400 flex-col items-center justify-center pointer-events-none">
+                    <div class="hud-panel rounded-2xl px-6 py-4 flex flex-col items-center gap-2 text-cyan-200">
+                        <i class="fa-solid fa-cloud-arrow-up text-3xl text-cyan-400 animate-bounce"></i>
+                        <span class="font-orbitron text-xs sm:text-sm tracking-wider">RILASCIA FOTO PER ALLEGARE A J.A.R.V.I.S.</span>
+                    </div>
+                </div>
+            </main>
+        </div>
 
         <!-- =====================================================================
              3. FASCIA INFERIORE (BARRA COMANDI RAPIDI, SOTTOTITOLI, FOTO & CONTROLLI)
              ===================================================================== -->
-        <footer id="hudFooter" class="hidden relative z-20 shrink-0 w-full px-3 sm:px-5 py-1.5 sm:py-2.5 border-t border-cyan-500/15 bg-slate-950/65 backdrop-blur-md flex flex-col items-center gap-1.5">
+        <footer id="hudFooter" class="hidden relative z-20 shrink-0 w-full max-w-full px-2.5 sm:px-5 py-1.5 sm:py-2.5 border-t border-cyan-500/15 bg-slate-950/65 backdrop-blur-md flex flex-col items-center gap-1.5 overflow-hidden">
 
             <!-- Banner Avviso API Key mancante -->
-            <div id="noApiKeyBanner" class="hidden w-full max-w-4xl hud-panel border-amber-500/60 rounded-xl px-3.5 py-1.5 flex flex-col sm:flex-row items-center justify-between gap-2 shadow-[0_0_20px_rgba(255,170,0,0.18)]">
-                <div class="flex items-center gap-2 text-amber-300 text-xs">
-                    <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
-                    <span>Inserisci la tua <strong>Google Gemini API Key</strong> per attivare J.A.R.V.I.S.</span>
+            <div id="noApiKeyBanner" class="hidden w-full max-w-4xl hud-panel border-amber-500/60 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_20px_rgba(255,170,0,0.18)]">
+                <div class="flex items-center gap-2 text-amber-300 text-xs min-w-0 flex-1">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 shrink-0"></i>
+                    <span class="truncate">Inserisci la tua <strong>Google Gemini API Key</strong> per attivare J.A.R.V.I.S.</span>
                 </div>
-                <button type="button" onclick="openSettingsModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400 text-amber-200 font-orbitron text-[10px] tracking-wider transition cursor-pointer">
+                <button type="button" onclick="openSettingsModal()" class="hud-btn px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400 text-amber-200 font-orbitron text-[10px] tracking-wider transition">
                     CONFIGURA API KEY
                 </button>
             </div>
 
             <!-- Barra Azione Automatica Comandi Rapidi (Chiamate / Messaggi / Azioni) -->
-            <div id="shortcutDispatchBar" class="hidden w-full max-w-4xl hud-panel border-emerald-400/50 rounded-xl px-3.5 py-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-[0_0_20px_rgba(16,185,129,0.14)]">
-                <div class="flex items-center gap-2.5 min-w-0">
+            <div id="shortcutDispatchBar" class="hidden w-full max-w-4xl hud-panel border-emerald-400/50 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_20px_rgba(16,185,129,0.14)]">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
                     <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shrink-0">
                         <i id="shortcutDispatchIcon" class="fa-solid fa-bolt text-xs"></i>
                     </span>
@@ -351,12 +356,12 @@
                         <div id="shortcutDispatchMeta" class="text-[11px] font-mono-tech text-cyan-200/80 truncate">shortcuts://run-shortcut...</div>
                     </div>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
-                    <button id="btnRelaunchShortcut" type="button" class="hud-btn border-emerald-400/50 bg-emerald-950/35 hover:bg-emerald-500/25 text-emerald-200 rounded-lg px-2.5 py-1 text-[10px] font-orbitron flex items-center gap-1">
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                    <button id="btnRelaunchShortcut" type="button" class="hud-btn border-emerald-400/50 bg-emerald-950/35 hover:bg-emerald-500/25 text-emerald-200 rounded-lg px-2 py-1 text-[10px] font-orbitron flex items-center gap-1">
                         <i class="fa-solid fa-play"></i>
                         <span>RILANCIA</span>
                     </button>
-                    <button id="btnCopyShortcutUrl" type="button" class="hud-btn rounded-lg px-2.5 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center gap-1">
+                    <button id="btnCopyShortcutUrl" type="button" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center gap-1">
                         <i class="fa-solid fa-copy"></i>
                         <span>URL</span>
                     </button>
@@ -366,29 +371,57 @@
                 </div>
             </div>
 
-            <!-- Area Sottotitoli / Trascrizione & Risposte -->
-            <div id="liveCaptionContainer" class="w-full max-w-4xl hud-panel rounded-xl px-3.5 py-1.5 sm:px-4 sm:py-2 border-cyan-400/30 transition-colors duration-300">
-                <div class="flex items-center justify-between gap-2 mb-0.5">
-                    <span id="captionSpeaker" class="text-[10px] font-orbitron tracking-widest uppercase text-cyan-400">J.A.R.V.I.S. // CANALE NEURALE</span>
-                    <span id="orbHint" class="text-[10px] font-mono-tech text-cyan-400/80 truncate">Anelli interattivi: [01] Mic • [02] Zoom Orb • [03] Memoria/Foto • [04] Sistema API</span>
+            <!-- Riquadro Compatto Flottante Espandibile per Immagini Cercate o Generate -->
+            <div id="jarvisImageHudCard" class="hidden w-full max-w-4xl hud-panel rounded-xl px-3 py-2 border-cyan-400/50 shadow-[0_0_22px_rgba(0,240,255,0.16)] transition-all duration-200">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                        <span class="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shrink-0">
+                            <i id="jarvisImageCardIcon" class="fa-solid fa-image text-xs"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div id="jarvisImageCardTitle" class="font-orbitron text-[10px] sm:text-xs tracking-wider text-cyan-200 truncate">IMMAGINE NEURALE</div>
+                            <div id="jarvisImageCardSource" class="text-[11px] font-mono-tech text-cyan-400/80 truncate">Fonte</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="btnToggleExpandJarvisImage" type="button" title="Espandi o riduci riquadro immagine" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center gap-1">
+                            <i id="jarvisImageExpandIcon" class="fa-solid fa-up-right-and-down-left-from-center"></i>
+                            <span id="jarvisImageExpandLabel">ESPANDI</span>
+                        </button>
+                        <button id="btnCloseJarvisImageCard" type="button" title="Chiudi riquadro immagine" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-300">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="max-h-11 sm:max-h-14 overflow-y-auto pr-1 selectable">
-                    <p id="captionText" class="text-xs sm:text-sm font-medium text-cyan-50 leading-snug">
+                <div id="jarvisImageBody" class="mt-2 flex flex-col items-center gap-1.5">
+                    <img id="jarvisImagePreviewImg" src="" alt="Immagine J.A.R.V.I.S." class="w-36 h-20 sm:w-44 sm:h-24 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 cursor-pointer max-w-full">
+                    <div id="jarvisImageCaptionText" class="text-[11px] font-mono-tech text-cyan-100/85 text-center truncate w-full selectable"></div>
+                </div>
+            </div>
+
+            <!-- Area Sottotitoli / Trascrizione & Risposte (Ampia e con scorrimento fluido) -->
+            <div id="liveCaptionContainer" class="w-full max-w-4xl hud-panel rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 border-cyan-400/30 transition-colors duration-300">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="captionSpeaker" class="text-[10px] font-orbitron tracking-widest uppercase text-cyan-400 shrink-0">J.A.R.V.I.S. // CANALE NEURALE</span>
+                    <span id="orbHint" class="hidden sm:inline text-[10px] font-mono-tech text-cyan-400/80 truncate">Anelli: [01] Mic • [02] Zoom • [03] Memoria/Foto • [04] Sistema</span>
+                </div>
+                <div class="modal-scroll-body max-h-32 sm:max-h-40 overflow-y-auto pr-1 selectable">
+                    <p id="captionText" class="text-xs sm:text-sm font-medium text-cyan-50 leading-relaxed whitespace-pre-wrap">
                         Sistemi in attesa di comando, Signore.
                     </p>
                 </div>
             </div>
 
             <!-- Anteprima Foto Allegata -->
-            <div id="attachedPhotoPreviewBar" class="hidden w-full max-w-4xl hud-panel rounded-xl px-3 py-1.5 border-cyan-400/50 items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <img id="attachedPhotoThumb" src="" alt="Anteprima foto allegata" class="w-10 h-10 rounded-lg object-cover border border-cyan-400/60 shrink-0 bg-slate-900">
+            <div id="attachedPhotoPreviewBar" class="hidden w-full max-w-4xl hud-panel rounded-xl px-3 py-1.5 border-cyan-400/50 items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <img id="attachedPhotoThumb" src="" alt="Anteprima foto allegata" class="w-9 h-9 rounded-lg object-cover border border-cyan-400/60 shrink-0 bg-slate-900">
                     <div class="min-w-0">
-                        <div class="text-[10px] font-orbitron tracking-wider text-cyan-300">FOTO PRONTA PER L'INVIO</div>
+                        <div class="text-[10px] font-orbitron tracking-wider text-cyan-300 truncate">FOTO PRONTA PER L'INVIO</div>
                         <div id="attachedPhotoMeta" class="text-xs font-mono-tech text-cyan-200/80 truncate">immagine.jpg</div>
                     </div>
                 </div>
-                <button id="btnRemoveAttachedPhoto" type="button" title="Rimuovi foto allegata" class="hud-btn border-red-500/50 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-lg px-2.5 py-1 text-xs font-orbitron flex items-center gap-1.5 shrink-0">
+                <button id="btnRemoveAttachedPhoto" type="button" title="Rimuovi foto allegata" class="hud-btn border-red-500/50 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-lg px-2.5 py-1 text-xs font-orbitron flex items-center gap-1.5">
                     <i class="fa-solid fa-trash-can"></i>
                     <span class="hidden sm:inline">RIMUOVI</span>
                 </button>
@@ -397,40 +430,40 @@
             <!-- Input file nascosto -->
             <input id="photoFileInput" type="file" accept="image/*" class="hidden">
 
-            <!-- Barra Controlli Principali -->
-            <div class="w-full max-w-4xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <!-- Barra Controlli Principali (Sempre ben contenuta nello schermo) -->
+            <div class="w-full max-w-4xl flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2">
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="btnHandsFree" type="button" class="hud-btn rounded-xl px-3.5 py-2 flex items-center justify-center gap-2 font-orbitron text-xs font-bold tracking-wider text-cyan-300 flex-1 sm:flex-initial shadow-lg">
-                        <i id="handsFreeIcon" class="fa-solid fa-microphone-slash text-sm"></i>
-                        <span id="handsFreeLabel">HANDS-FREE: OFF</span>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+                    <button id="btnHandsFree" type="button" class="hud-btn rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider text-cyan-300 flex-1 sm:flex-initial shadow-lg">
+                        <i id="handsFreeIcon" class="fa-solid fa-microphone-slash text-xs sm:text-sm"></i>
+                        <span id="handsFreeLabel" class="truncate">HANDS-FREE: OFF</span>
                     </button>
 
-                    <button id="btnAttachPhoto" type="button" title="Allega una foto (o incolla con Ctrl+V / trascina)" class="hud-btn rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 font-orbitron text-xs font-bold tracking-wider text-cyan-300 shrink-0 relative">
-                        <i class="fa-solid fa-camera text-sm"></i>
+                    <button id="btnAttachPhoto" type="button" title="Allega una foto (o incolla con Ctrl+V / trascina)" class="hud-btn rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider text-cyan-300 relative">
+                        <i class="fa-solid fa-camera text-xs sm:text-sm"></i>
                         <span>FOTO</span>
                         <span id="photoAttachedBadge" class="hidden w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#ffaa00]"></span>
                     </button>
+
+                    <button id="btnStopSpeaking" type="button" class="hidden hud-btn border-red-500/60 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-xl px-2.5 py-2 items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider">
+                        <i class="fa-solid fa-stop"></i>
+                        <span class="hidden md:inline">STOP</span>
+                    </button>
                 </div>
 
-                <form id="textCommandForm" class="flex-1 flex items-center hud-panel rounded-xl px-3 py-0.5 border-cyan-500/40 focus-within:border-cyan-400 transition">
-                    <span class="text-cyan-500 font-mono-tech text-xs mr-2 hidden sm:inline">&gt;_</span>
+                <form id="textCommandForm" class="flex-1 min-w-[160px] w-full sm:w-auto flex items-center hud-panel rounded-xl px-2.5 sm:px-3 py-0.5 border-cyan-500/40 focus-within:border-cyan-400 transition">
+                    <span class="text-cyan-500 font-mono-tech text-xs mr-1.5 hidden sm:inline shrink-0">&gt;_</span>
                     <input
                         id="textCommandInput"
                         type="text"
                         autocomplete="off"
-                        placeholder="Chiedi a voce o scrivi: 'Chiama Marco', 'Scrivi a Luca che arrivo...' o allega foto..."
-                        class="w-full bg-transparent border-none outline-none text-xs sm:text-sm text-cyan-50 placeholder-cyan-500/50 py-1 selectable"
+                        placeholder="Scrivi un comando o 'Mostrami una foto di...'"
+                        class="w-full min-w-0 bg-transparent border-none outline-none text-xs sm:text-sm text-cyan-50 placeholder-cyan-500/50 py-1 selectable"
                     >
-                    <button type="submit" title="Invia comando" class="ml-2 p-1.5 rounded-lg text-cyan-300 hover:text-white hover:bg-cyan-500/20 transition cursor-pointer">
+                    <button type="submit" title="Invia comando" class="ml-1.5 p-1.5 rounded-lg text-cyan-300 hover:text-white hover:bg-cyan-500/20 transition cursor-pointer shrink-0">
                         <i class="fa-solid fa-paper-plane text-xs sm:text-sm"></i>
                     </button>
                 </form>
-
-                <button id="btnStopSpeaking" type="button" class="hidden hud-btn border-red-500/60 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-xl px-3.5 py-2 items-center justify-center gap-2 font-orbitron text-xs font-bold tracking-wider shrink-0">
-                    <i class="fa-solid fa-stop"></i>
-                    <span>INTERROMPI</span>
-                </button>
             </div>
         </footer>
 
@@ -439,19 +472,19 @@
              ===================================================================== -->
         <div id="customNeuronsScreen" class="fixed inset-0 z-40 hidden flex-col bg-slate-950/92 backdrop-blur-md p-3 sm:p-6 overflow-hidden">
             <div class="hud-panel hud-clip w-full max-w-5xl mx-auto flex-1 min-h-0 flex flex-col overflow-hidden p-4 sm:p-6 border-cyan-400/50 shadow-[0_0_50px_rgba(0,240,255,0.16)]">
-                <div class="shrink-0 flex items-center justify-between pb-3 mb-4 border-b border-cyan-500/30 gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shrink-0">
-                            <i class="fa-solid fa-diagram-project text-lg"></i>
+                <div class="shrink-0 flex flex-wrap items-center justify-between pb-3 mb-4 border-b border-cyan-500/30 gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shrink-0">
+                            <i class="fa-solid fa-diagram-project text-base"></i>
                         </div>
                         <div class="min-w-0">
-                            <h2 class="font-orbitron font-bold text-sm sm:text-lg tracking-wider text-cyan-200 truncate">NEURONI SALVATI // NODI PERSONALIZZATI</h2>
-                            <p class="text-[11px] sm:text-xs font-mono-tech text-cyan-400/75 truncate">
-                                Personalizzabili tenendo premuto 3,0s su un neurone con pinch a due dita al massimo (2.40×) • Salvati in memoria
+                            <h2 class="font-orbitron font-bold text-xs sm:text-lg tracking-wider text-cyan-200 truncate">NEURONI SALVATI</h2>
+                            <p class="text-[11px] font-mono-tech text-cyan-400/75 truncate">
+                                Pinch 2.40× + pressione 3,0s su neurone
                             </p>
                         </div>
                     </div>
-                    <button type="button" onclick="closeCustomNeuronsScreen()" class="hud-btn px-3.5 py-2 rounded-xl font-orbitron text-xs font-bold text-cyan-200 flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="closeCustomNeuronsScreen()" class="hud-btn px-3 py-2 rounded-xl font-orbitron text-[11px] sm:text-xs font-bold text-cyan-200 flex items-center gap-1.5">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>TORNA ALL'ORB</span>
                     </button>
@@ -483,8 +516,8 @@
                     <div class="modal-scroll-body flex-1 min-h-0 pr-1 space-y-4 text-xs sm:text-sm">
                         <div>
                             <label class="block font-orbitron text-xs text-cyan-300 mb-1.5">COLORE NEURONE</label>
-                            <div class="flex items-center gap-3">
-                                <input id="neuronColorPicker" type="color" value="#00f0ff" class="w-12 h-10 rounded-lg bg-slate-950 border border-cyan-500/40 cursor-pointer p-0.5">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <input id="neuronColorPicker" type="color" value="#00f0ff" class="w-11 h-9 rounded-lg bg-slate-950 border border-cyan-500/40 cursor-pointer p-0.5 shrink-0">
                                 <div class="flex flex-wrap gap-1.5 flex-1">
                                     <button type="button" data-swatch="#00f0ff" class="neuron-swatch w-7 h-7 rounded-full border border-white/40 cursor-pointer" style="background:#00f0ff" title="Ciano HUD"></button>
                                     <button type="button" data-swatch="#ffaa00" class="neuron-swatch w-7 h-7 rounded-full border border-white/40 cursor-pointer" style="background:#ffaa00" title="Oro Stark"></button>
@@ -508,9 +541,9 @@
                         </div>
 
                         <div>
-                            <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center justify-between mb-1.5 gap-2">
                                 <label class="font-orbitron text-xs text-cyan-300">LINK / URL COLLEGATO</label>
-                                <button id="btnOpenNeuronLinkFromModal" type="button" class="text-[11px] font-mono-tech text-cyan-300 hover:text-white underline flex items-center gap-1 cursor-pointer">
+                                <button id="btnOpenNeuronLinkFromModal" type="button" class="text-[11px] font-mono-tech text-cyan-300 hover:text-white underline flex items-center gap-1 cursor-pointer shrink-0">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                     <span>APRI LINK</span>
                                 </button>
@@ -525,11 +558,11 @@
                     </div>
 
                     <div class="shrink-0 flex flex-wrap gap-2 pt-3 mt-3 border-t border-cyan-500/25">
-                        <button id="btnClearNeuronCustom" type="button" class="hud-btn border-red-500/50 bg-red-950/35 hover:bg-red-500/25 text-red-300 py-2.5 px-3.5 rounded-xl font-orbitron text-xs flex items-center justify-center gap-1.5">
+                        <button id="btnClearNeuronCustom" type="button" class="hud-btn border-red-500/50 bg-red-950/35 hover:bg-red-500/25 text-red-300 py-2.5 px-3 rounded-xl font-orbitron text-xs flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-rotate-left"></i>
                             <span>RIPRISTINA</span>
                         </button>
-                        <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-orbitron text-xs sm:text-sm font-bold text-white tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition cursor-pointer">
+                        <button type="submit" class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-orbitron text-xs sm:text-sm font-bold text-white tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition cursor-pointer">
                             SALVA NEURONE
                         </button>
                     </div>
@@ -612,7 +645,7 @@
         <!-- =====================================================================
              CASSETTO LATERALE: MEMORY CORE & CRONOLOGIA
              ===================================================================== -->
-        <aside id="memoryDrawer" class="fixed inset-y-0 right-0 z-40 w-full sm:w-[440px] max-h-screen max-h-[100dvh] hud-panel border-l border-cyan-400/40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col overflow-hidden">
+        <aside id="memoryDrawer" class="fixed inset-y-0 right-0 z-40 w-full sm:w-[440px] max-w-full max-h-screen max-h-[100dvh] hud-panel border-l border-cyan-400/40 transform translate-x-full transition-transform duration-300 ease-out flex flex-col overflow-hidden">
             <div class="shrink-0 p-4 sm:p-5 border-b border-cyan-500/25 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-microchip text-cyan-400 text-lg"></i>
@@ -644,7 +677,7 @@
                 </div>
 
                 <form id="addFactForm" class="flex gap-2">
-                    <input id="newFactInput" type="text" placeholder="Es. Visita dal dottore giovedì alle 10..." class="flex-1 bg-slate-950/70 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-cyan-500/50 outline-none focus:border-cyan-400 selectable">
+                    <input id="newFactInput" type="text" placeholder="Es. Visita dal dottore giovedì alle 10..." class="flex-1 min-w-0 bg-slate-950/70 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-cyan-500/50 outline-none focus:border-cyan-400 selectable">
                     <button type="submit" class="hud-btn px-3 py-2 rounded-xl text-cyan-300 text-xs font-orbitron">
                         <i class="fa-solid fa-plus"></i>
                     </button>
@@ -658,11 +691,11 @@
                     <i class="fa-solid fa-diagram-project"></i>
                     <span>NEURONI SALVATI (<span id="drawerCustomNeuronsCount">0</span>)</span>
                 </button>
-                <button id="btnExportMemory" type="button" class="hud-btn flex-1 py-2 px-3 rounded-xl text-xs font-orbitron text-cyan-300 flex items-center justify-center gap-2">
+                <button id="btnExportMemory" type="button" class="hud-btn flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-orbitron text-cyan-300 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-download"></i>
                     <span>ESPORTA JSON</span>
                 </button>
-                <button id="btnClearMemory" type="button" class="hud-btn border-red-500/40 hover:border-red-400 hover:bg-red-500/20 flex-1 py-2 px-3 rounded-xl text-xs font-orbitron text-red-300 flex items-center justify-center gap-2">
+                <button id="btnClearMemory" type="button" class="hud-btn border-red-500/40 hover:border-red-400 hover:bg-red-500/20 flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-orbitron text-red-300 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-trash-can"></i>
                     <span>RESET MEMORIA</span>
                 </button>
@@ -678,7 +711,7 @@
                 <div class="shrink-0 flex items-center justify-between pb-3 mb-3 border-b border-cyan-500/30">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-gear text-cyan-400 text-lg"></i>
-                        <h2 class="font-orbitron font-bold text-base sm:text-lg tracking-wider text-cyan-200">SISTEMA, GEMINI &amp; COMANDI RAPIDI</h2>
+                        <h2 class="font-orbitron font-bold text-sm sm:text-lg tracking-wider text-cyan-200">SISTEMA, GEMINI &amp; COMANDI RAPIDI</h2>
                     </div>
                     <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-cyan-400 hover:bg-cyan-500/20 cursor-pointer">
                         <i class="fa-solid fa-xmark text-lg"></i>
@@ -727,17 +760,20 @@
                             <div>
                                 <label class="block font-orbitron text-xs text-cyan-300 mb-1.5">SINTESI VOCALE (ITALIANO)</label>
                                 <select id="selectVoice" class="w-full bg-slate-950/90 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs text-cyan-100 outline-none focus:border-cyan-400">
-                                    <option value="">Voce Italiana Predefinita</option>
+                                    <option value="">Voce Maschile Naturale Dedicata</option>
                                 </select>
+                                <p class="text-[11px] text-cyan-400/70 mt-1.5">
+                                    Attiva per impostazione predefinita una voce maschile naturale distinta (esclusa Alice) e aggancia la voce di Siri quando esposta dal sistema.
+                                </p>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="block font-orbitron text-[11px] text-cyan-300 mb-1">VELOCITÀ: <span id="rateVal">1.05</span></label>
-                                    <input id="inputVoiceRate" type="range" min="0.7" max="1.4" step="0.05" value="1.05" class="w-full accent-cyan-400 mt-2">
+                                    <label class="block font-orbitron text-[11px] text-cyan-300 mb-1">VELOCITÀ: <span id="rateVal">0.94</span></label>
+                                    <input id="inputVoiceRate" type="range" min="0.7" max="1.4" step="0.02" value="0.94" class="w-full accent-cyan-400 mt-2">
                                 </div>
                                 <div>
-                                    <label class="block font-orbitron text-[11px] text-cyan-300 mb-1">TONO: <span id="pitchVal">0.95</span></label>
-                                    <input id="inputVoicePitch" type="range" min="0.6" max="1.3" step="0.05" value="0.95" class="w-full accent-cyan-400 mt-2">
+                                    <label class="block font-orbitron text-[11px] text-cyan-300 mb-1">TONO: <span id="pitchVal">0.72</span></label>
+                                    <input id="inputVoicePitch" type="range" min="0.5" max="1.3" step="0.02" value="0.72" class="w-full accent-cyan-400 mt-2">
                                 </div>
                             </div>
                         </div>
@@ -745,11 +781,11 @@
                         <!-- Sezione Comandi Rapidi Apple (Shortcuts) -->
                         <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/35 space-y-3">
                             <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i>
-                                    <span class="font-orbitron text-xs font-bold text-emerald-200 tracking-wider">COMANDI RAPIDI APPLE (AUTOMAZIONE)</span>
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-400 shrink-0"></i>
+                                    <span class="font-orbitron text-xs font-bold text-emerald-200 tracking-wider truncate">COMANDI RAPIDI APPLE (AUTOMAZIONE)</span>
                                 </div>
-                                <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300">shortcuts://</span>
+                                <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 shrink-0">shortcuts://</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -773,14 +809,14 @@
 
                             <div class="flex items-center justify-between gap-2 text-xs">
                                 <label class="flex items-center gap-2 text-cyan-100 cursor-pointer">
-                                    <input id="inputSaveAlarmsToMemory" type="checkbox" class="accent-emerald-400 w-4 h-4">
+                                    <input id="inputSaveAlarmsToMemory" type="checkbox" class="accent-emerald-400 w-4 h-4 shrink-0">
                                     <span>Salva automaticamente sveglie e promemoria in <strong>Ricordi chiave</strong> (per briefing iniziale)</span>
                                 </label>
                             </div>
 
                             <div class="flex items-center justify-between gap-2 text-xs">
                                 <label class="flex items-center gap-2 text-cyan-100 cursor-pointer">
-                                    <input id="inputUseXCallbackUrl" type="checkbox" class="accent-emerald-400 w-4 h-4">
+                                    <input id="inputUseXCallbackUrl" type="checkbox" class="accent-emerald-400 w-4 h-4 shrink-0">
                                     <span>Usa protocollo <code class="text-emerald-300">x-callback-url</code> per ritorno automatico a J.A.R.V.I.S.</span>
                                 </label>
                             </div>
@@ -833,12 +869,12 @@
                         </div>
                     </div>
 
-                    <div class="shrink-0 flex flex-col sm:flex-row gap-2.5 pt-3 mt-3 border-t border-cyan-500/25">
+                    <div class="shrink-0 flex flex-wrap gap-2 pt-3 mt-3 border-t border-cyan-500/25">
                         <button type="button" id="btnTestVoice" class="hud-btn py-2.5 px-4 rounded-xl font-orbitron text-xs text-cyan-300 flex items-center justify-center gap-2">
                             <i class="fa-solid fa-waveform-lines"></i>
                             <span>TEST VOCE</span>
                         </button>
-                        <button type="submit" class="flex-1 py-2.5 px-5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-orbitron text-xs sm:text-sm font-bold text-white tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition cursor-pointer">
+                        <button type="submit" class="flex-1 min-w-[160px] py-2.5 px-5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-orbitron text-xs sm:text-sm font-bold text-white tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition cursor-pointer">
                             SALVA E INIZIALIZZA
                         </button>
                     </div>
@@ -847,7 +883,7 @@
         </div>
 
         <!-- TOAST NOTIFICHE -->
-        <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
+        <div id="toastContainer" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none max-w-[92vw]"></div>
 
         <!-- MODALE CONFERMA RESET MEMORIA -->
         <div id="confirmResetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -855,9 +891,9 @@
                 <i class="fa-solid fa-triangle-exclamation text-red-400 text-3xl mb-2"></i>
                 <h3 class="font-orbitron font-bold text-base text-white mb-1">CANCELLARE IL MEMORY CORE?</h3>
                 <p class="text-xs sm:text-sm text-cyan-100/80 mb-4">Tutti i messaggi, i ricordi, la rubrica rapida e i neuroni personalizzati salvati verranno eliminati definitivamente.</p>
-                <div class="flex gap-2.5">
-                    <button id="btnCancelReset" type="button" class="hud-btn flex-1 py-2 rounded-xl font-orbitron text-xs text-cyan-200">ANNULLA</button>
-                    <button id="btnConfirmReset" type="button" class="flex-1 py-2 rounded-xl bg-red-500/30 hover:bg-red-500/50 border border-red-400 font-orbitron text-xs font-bold text-white cursor-pointer">ELIMINA TUTTO</button>
+                <div class="flex flex-wrap gap-2.5">
+                    <button id="btnCancelReset" type="button" class="hud-btn flex-1 min-w-[110px] py-2 rounded-xl font-orbitron text-xs text-cyan-200">ANNULLA</button>
+                    <button id="btnConfirmReset" type="button" class="flex-1 min-w-[110px] py-2 rounded-xl bg-red-500/30 hover:bg-red-500/50 border border-red-400 font-orbitron text-xs font-bold text-white cursor-pointer">ELIMINA TUTTO</button>
                 </div>
             </div>
         </div>
@@ -875,12 +911,13 @@
         const PRESET_MODELS = ['gemini-3.5-flash-lite'];
         const FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
         const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+        const MAX_OUTPUT_TOKENS_LIMIT = 4096;
 
         const DEFAULT_SYSTEM_PROMPT = `Sei J.A.R.V.I.S. (Just A Rather Very Intelligent System), l'intelligenza artificiale avanzata creata da Tony Stark.
 Parli sempre in italiano con un tono elegante, colto, estremamente efficiente, leale e con un pizzico di sottile umorismo britannico quando appropriato.
 Chiami l'utente "Signore" (o con il suo nome se te lo ha rivelato).
 Quando l'utente allega una foto o un'immagine, analizzala con precisione, descrivine gli elementi rilevanti e rispondi alla richiesta o alla domanda associata.
-Poiché le tue risposte vengono lette ad alta voce tramite sintesi vocale, rispondi in modo naturale, fluido e conciso (evita liste puntate troppo lunghe, simboli markdown complessi come asterischi o cancelletti, e codice non richiesto, a meno che l'utente non chieda esplicitamente dettagli approfonditi).
+Completa sempre ogni frase e ogni spiegazione fino alla fine senza troncare a metà.
 Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in passato: usa queste informazioni in modo naturale per dimostrare continuità e attenzione.`;
 
         const STORAGE_KEYS = {
@@ -903,13 +940,44 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             QUICK_CONTACTS: 'jarvis_quick_contacts'
         };
 
+        // Accesso sicuro a localStorage per ambienti sandbox/anteprima restrittivi
+        const memoryStorageFallback = {};
+        function safeStorageGet(key) {
+            try {
+                if (window.localStorage) {
+                    const val = window.localStorage.getItem(key);
+                    if (val !== null) return val;
+                }
+            } catch (_) {}
+            return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null;
+        }
+
+        function safeStorageSet(key, value) {
+            const strVal = String(value);
+            memoryStorageFallback[key] = strVal;
+            try {
+                if (window.localStorage) {
+                    window.localStorage.setItem(key, strVal);
+                }
+            } catch (_) {}
+        }
+
+        function safeStorageRemove(key) {
+            delete memoryStorageFallback[key];
+            try {
+                if (window.localStorage) {
+                    window.localStorage.removeItem(key);
+                }
+            } catch (_) {}
+        }
+
         // Stato applicativo globale
         let appState = 'idle'; // 'idle' | 'listening' | 'thinking' | 'speaking'
         let lastApiError = false;
         let handsFreeActive = false;
         let isSpeaking = false;
         let isProcessing = false;
-        let sfxEnabled = localStorage.getItem(STORAGE_KEYS.SFX_ENABLED) !== 'false';
+        let sfxEnabled = safeStorageGet(STORAGE_KEYS.SFX_ENABLED) !== 'false';
 
         // Stato schermata nera iniziale (Splash Orb) e briefing vocale selettivo dinamico
         let splashScreenActive = true;
@@ -931,7 +999,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         const hudFooter = document.getElementById('hudFooter');
         const orbStage = document.getElementById('orbStage');
         const canvas = document.getElementById('orbCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas ? canvas.getContext('2d') : null;
         const statusDot = document.getElementById('statusDot');
         const statusPing = document.getElementById('statusPing');
         const systemStateLabel = document.getElementById('systemStateLabel');
@@ -954,14 +1022,14 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function getShortcutSettings() {
-            const rawSaveMem = localStorage.getItem(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY);
+            const rawSaveMem = safeStorageGet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY);
             return {
-                callShortcutName: (localStorage.getItem(STORAGE_KEYS.SHORTCUT_CALL) || 'JARVIS Chiama').trim() || 'JARVIS Chiama',
-                msgShortcutName: (localStorage.getItem(STORAGE_KEYS.SHORTCUT_MSG) || 'JARVIS Messaggio').trim() || 'JARVIS Messaggio',
-                alarmShortcutName: (localStorage.getItem(STORAGE_KEYS.SHORTCUT_ALARM) || 'JARVIS Sveglia').trim() || 'JARVIS Sveglia',
-                reminderShortcutName: (localStorage.getItem(STORAGE_KEYS.SHORTCUT_REMINDER) || 'JARVIS Promemoria').trim() || 'JARVIS Promemoria',
+                callShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_CALL) || 'JARVIS Chiama').trim() || 'JARVIS Chiama',
+                msgShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_MSG) || 'JARVIS Messaggio').trim() || 'JARVIS Messaggio',
+                alarmShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_ALARM) || 'JARVIS Sveglia').trim() || 'JARVIS Sveglia',
+                reminderShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_REMINDER) || 'JARVIS Promemoria').trim() || 'JARVIS Promemoria',
                 saveAlarmsToMemory: rawSaveMem === null ? true : rawSaveMem === 'true',
-                useXCallback: localStorage.getItem(STORAGE_KEYS.SHORTCUT_XCALLBACK) === 'true'
+                useXCallback: safeStorageGet(STORAGE_KEYS.SHORTCUT_XCALLBACK) === 'true'
             };
         }
 
@@ -1015,7 +1083,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 anchor.click();
                 setTimeout(() => anchor.remove(), 120);
             } catch (_) {
-                window.location.href = url;
+                try { window.location.href = url; } catch (__) {}
             }
         }
 
@@ -1064,15 +1132,12 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 if (isTomorrow) {
                     target.setDate(target.getDate() + 1);
                 } else if (target.getTime() <= now.getTime()) {
-                    // Se l'orario odierno è già trascorso e non è stato indicato "domani",
-                    // imposta automaticamente la scadenza al giorno successivo per evitare date passate.
                     target.setDate(target.getDate() + 1);
                 }
             } else if (isTomorrow) {
                 target.setDate(target.getDate() + 1);
                 target.setHours(9, 0, 0, 0);
             } else {
-                // Fallback predefinito: tra 30 minuti se non è specificato né orario né scadenza
                 target = new Date(now.getTime() + 30 * 60 * 1000);
             }
 
@@ -1099,7 +1164,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             let minutesFromNow = null;
             let formattedTime = '';
 
-            // Caso 1: "tra X minuti" / "tra X ore" / "tra mezz'ora" / "tra un'ora"
             const relMatch = text.match(/\btra\s+(\d{1,3})\s*(minuto|minuti|min|ora|ore)\b/i);
             if (relMatch) {
                 const amount = parseInt(relMatch[1], 10);
@@ -1115,7 +1179,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 formattedTime = formatClockHM(new Date(Date.now() + 60 * 60 * 1000));
             }
 
-            // Caso 2: orario esplicito "alle HH:MM", "alle HH.MM", "alle ore HH[:MM]", o "alle HH"
             if (!formattedTime) {
                 const hmMatch = text.match(/\b(?:alle(?:\s+ore)?|ore)\s*(\d{1,2})[:.](\d{2})\b/i);
                 if (hmMatch) {
@@ -1131,7 +1194,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 }
             }
 
-            // Estrae eventuale etichetta / titolo pulito rimuovendo comandi, espressioni temporali e residui ("alle ore", "alle", "ore", "di", "che", "per")
             let label = text
                 .replace(/\b(?:imposta|metti|attiva|crea|aggiungi|segna)\s+(?:una\s+|un\s+)?(?:sveglia|promemoria)\b/gi, ' ')
                 .replace(/\b(?:ricordami|ricorda)\s+(?:di\s+|che\s+)?/gi, ' ')
@@ -1154,10 +1216,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             };
         }
 
-        /**
-         * Riconosce comandi vocali o scritti in italiano per chiamate, messaggi,
-         * sveglie, promemoria e comandi rapidi, avviandoli tramite Comandi Rapidi Apple.
-         */
         function tryExecuteAutomaticShortcutCommand(rawInput) {
             const text = (rawInput || '').trim();
             if (!text) return false;
@@ -1171,7 +1229,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 useXCallback
             } = getShortcutSettings();
 
-            // 1. SVEGLIA (es. "imposta una sveglia alle 7:30", "sveglia domani alle 8", "sveglia tra 20 minuti")
             const alarmMatch = text.match(/^(?:imposta|metti|attiva|crea|aggiungi)?\s*(?:una\s+)?sveglia\b(.*)$/i);
             if (alarmMatch) {
                 const parsed = parseItalianTimeAndLabel(text);
@@ -1223,7 +1280,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 return true;
             }
 
-            // 2. PROMEMORIA (es. "ricordami di chiamare Marco alle 18", "imposta un promemoria per prendere la pillola tra 20 minuti")
             const reminderMatch = text.match(/^(?:(?:imposta|metti|crea|aggiungi|segna)\s+(?:un\s+)?promemoria\b.*|(?:ricordami|ricorda)\s+(?:di\s+|che\s+).+)$/i);
             if (reminderMatch) {
                 const parsed = parseItalianTimeAndLabel(text);
@@ -1395,7 +1451,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                         <span class="font-mono-tech text-[11px] text-cyan-400/80 ml-2">${escapeHtml(c.phone || '—')}</span>
                         <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-950 text-emerald-300 ml-1.5">${escapeHtml((c.channel || 'whatsapp').toUpperCase())}</span>
                     </div>
-                    <button type="button" onclick="removeQuickContact(${idx})" title="Rimuovi contatto" class="text-red-400/75 hover:text-red-300 px-1.5 py-0.5 cursor-pointer">
+                    <button type="button" onclick="removeQuickContact(${idx})" title="Rimuovi contatto" class="text-red-400/75 hover:text-red-300 px-1.5 py-0.5 cursor-pointer shrink-0">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -1404,7 +1460,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         function saveQuickContactsToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
+                safeStorageSet(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
             } catch (_) {}
             renderQuickContactsUI();
         }
@@ -1461,17 +1517,18 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const cardsEl = document.getElementById('splashBriefingCards');
             if (!summaryWrap || !cardsEl) return;
 
-            const existing = cardsEl.querySelector(`[data-briefing-key="${CSS.escape(segment.key)}"]`);
+            const safeKey = String(segment.key).replace(/[^a-zA-Z0-9_-]/g, '');
+            const existing = cardsEl.querySelector(`[data-briefing-key="${safeKey}"]`);
             if (existing) return;
 
             const isNumericCount = segment.isCount === true;
             const accentClass = segment.accent === 'amber' ? 'text-amber-300/85' : 'text-cyan-400/85';
             const card = document.createElement('div');
-            card.setAttribute('data-briefing-key', segment.key);
-            card.className = 'briefing-card-reveal flex-1 min-w-[165px] max-w-full rounded-xl bg-neutral-950/90 border border-cyan-500/25 px-4 py-2.5 backdrop-blur-sm';
+            card.setAttribute('data-briefing-key', safeKey);
+            card.className = 'briefing-card-reveal flex-1 min-w-[180px] max-w-full rounded-xl bg-neutral-950/90 border border-cyan-500/25 px-4 py-2.5 backdrop-blur-sm';
             card.innerHTML = `
                 <div class="font-orbitron text-[10px] tracking-widest uppercase ${accentClass}">${escapeHtml(segment.label)}</div>
-                <div class="${isNumericCount ? 'font-orbitron text-xl sm:text-2xl font-bold mt-0.5 leading-none' : 'text-xs sm:text-sm font-medium mt-1 leading-snug'} text-cyan-50">${escapeHtml(segment.value)}</div>
+                <div class="${isNumericCount ? 'font-orbitron text-xl sm:text-2xl font-bold mt-0.5 leading-none' : 'text-xs sm:text-sm font-medium mt-1 leading-relaxed'} text-cyan-50">${escapeHtml(segment.value)}</div>
             `;
             cardsEl.appendChild(card);
 
@@ -1514,7 +1571,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const segments = [];
 
             if (neuronsCount > 0) {
-                const labels = neuronEntries.slice(0, 5).map(n => n.name ? n.name : `neurone ${n.id + 1}`);
+                const labels = neuronEntries.slice(0, 6).map(n => n.name ? n.name : `neurone ${n.id + 1}`);
                 segments.push({
                     key: 'neurons',
                     label: 'NEURONI',
@@ -1546,7 +1603,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     .filter(Boolean);
 
                 for (const piece of pieces) {
-                    if (piece.length < 4 || piece.length > 170) continue;
+                    if (piece.length < 4 || piece.length > 260) continue;
                     const normKey = piece.toLowerCase();
                     if (seen.has(normKey)) continue;
 
@@ -1586,10 +1643,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 segments.push({
                     key: 'visits',
                     label: visits.length === 1 ? 'VISITA' : 'VISITE',
-                    value: visits.slice(0, 3).join(' • '),
+                    value: visits.slice(0, 5).join(' • '),
                     isCount: false,
                     accent: 'cyan',
-                    speech: `Per quanto riguarda le visite o appuntamenti: ${visits.slice(0, 3).join(', ')}`
+                    speech: `Per quanto riguarda le visite o appuntamenti: ${visits.slice(0, 5).join(', ')}`
                 });
             }
 
@@ -1597,10 +1654,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 segments.push({
                     key: 'alarms',
                     label: 'SVEGLIE',
-                    value: alarms.slice(0, 3).join(' • '),
+                    value: alarms.slice(0, 5).join(' • '),
                     isCount: false,
                     accent: 'amber',
-                    speech: `Le sveglie rilevate sono: ${alarms.slice(0, 3).join(', ')}`
+                    speech: `Le sveglie rilevate sono: ${alarms.slice(0, 5).join(', ')}`
                 });
             }
 
@@ -1608,10 +1665,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 segments.push({
                     key: 'pills',
                     label: 'PILLOLE',
-                    value: pills.slice(0, 3).join(' • '),
+                    value: pills.slice(0, 5).join(' • '),
                     isCount: false,
                     accent: 'cyan',
-                    speech: `Ricordo anche l'assunzione di: ${pills.slice(0, 3).join(', ')}`
+                    speech: `Ricordo anche l'assunzione di: ${pills.slice(0, 5).join(', ')}`
                 });
             }
 
@@ -1619,10 +1676,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 segments.push({
                     key: 'events',
                     label: 'IMPEGNI IN MEMORIA',
-                    value: otherEvents.slice(0, 3).join(' • '),
+                    value: otherEvents.slice(0, 5).join(' • '),
                     isCount: false,
                     accent: 'cyan',
-                    speech: `Dalla memoria risultano inoltre: ${otherEvents.slice(0, 3).join(', ')}`
+                    speech: `Dalla memoria risultano inoltre: ${otherEvents.slice(0, 5).join(', ')}`
                 });
             }
 
@@ -1637,50 +1694,125 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             return { segments, fullSpeech };
         }
 
+        // Selezione predefinita di una voce maschile naturale distinta (esclusa Alice e diversa dalla predefinita)
+        // con supporto esplicito all'aggancio della voce di Siri quando esposta dal dispositivo.
+        function resolveDefaultDistinctMaleVoice(voices, preferredUri = '') {
+            if (!Array.isArray(voices) || voices.length === 0) return null;
+
+            const itVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('it'));
+            const pool = itVoices.length > 0 ? itVoices : voices;
+
+            if (preferredUri) {
+                const explicitMatch = voices.find(v => v.voiceURI === preferredUri || v.name === preferredUri);
+                if (explicitMatch) return explicitMatch;
+            }
+
+            const isAliceOrFemale = (voice) => {
+                const n = String(voice.name || '').toLowerCase();
+                return (
+                    n.includes('alice') ||
+                    n.includes('elsa') ||
+                    n.includes('federica') ||
+                    n.includes('paola') ||
+                    n.includes('giulia') ||
+                    n.includes('chiara') ||
+                    n.includes('female') ||
+                    n.includes('woman') ||
+                    n.includes('donna')
+                );
+            };
+
+            const isSiriVoice = (voice) => String(voice.name || '').toLowerCase().includes('siri');
+
+            const scoreMaleOrSiri = (voice) => {
+                if (isAliceOrFemale(voice)) return -200;
+                const n = String(voice.name || '').toLowerCase();
+                let score = 0;
+
+                if (['cosimo', 'luca', 'matteo', 'davide', 'marco', 'andrea', 'lorenzo', 'enrico', 'diego', 'fabio', 'male', 'man'].some(k => n.includes(k))) {
+                    score += 35;
+                }
+                if (isSiriVoice(voice)) {
+                    score += 20;
+                }
+                if (['natural', 'neural', 'premium', 'enhanced', 'google'].some(k => n.includes(k))) {
+                    score += 10;
+                }
+                if (voice.default) {
+                    score -= 6;
+                }
+                return score;
+            };
+
+            const ranked = [...pool].sort((a, b) => scoreMaleOrSiri(b) - scoreMaleOrSiri(a));
+            if (ranked.length > 0 && scoreMaleOrSiri(ranked[0]) > -100) {
+                return ranked[0];
+            }
+
+            const nonAliceNonDefault = pool.find(v => !isAliceOrFemale(v) && !v.default);
+            return nonAliceNonDefault || pool.find(v => !isAliceOrFemale(v)) || pool[0] || null;
+        }
+
+        function resolveSpeechProfile(voices, savedUri = '') {
+            const chosenVoice = resolveDefaultDistinctMaleVoice(voices, savedUri);
+            const voiceNameLower = String(chosenVoice?.name || '').toLowerCase();
+            const hasExplicitNativeMale = Boolean(
+                chosenVoice &&
+                !voiceNameLower.includes('alice') &&
+                ['cosimo', 'luca', 'matteo', 'davide', 'marco', 'andrea', 'lorenzo', 'enrico', 'diego', 'fabio', 'male', 'man'].some(k => voiceNameLower.includes(k))
+            );
+            const isSiriSelected = Boolean(chosenVoice && voiceNameLower.includes('siri'));
+
+            const defaultRate = isSiriSelected ? 1.0 : (hasExplicitNativeMale ? 0.98 : 0.94);
+            const defaultPitch = isSiriSelected ? 0.94 : (hasExplicitNativeMale ? 0.88 : 0.72);
+
+            const rawRate = parseFloat(safeStorageGet(STORAGE_KEYS.VOICE_RATE) || String(defaultRate));
+            const rawPitch = parseFloat(safeStorageGet(STORAGE_KEYS.VOICE_PITCH) || String(defaultPitch));
+
+            return {
+                voice: chosenVoice,
+                rate: Number.isFinite(rawRate) ? Math.max(0.7, Math.min(1.35, rawRate)) : defaultRate,
+                pitch: Number.isFinite(rawPitch) ? Math.max(0.5, Math.min(1.2, rawPitch)) : defaultPitch
+            };
+        }
+
         function triggerStartupBriefing(fromUserGesture = false) {
             if (splashBriefingSpoken) return;
             const { segments, fullSpeech } = buildDynamicMemoryBriefing();
             splashBriefingSegments = segments;
 
-            if (!('speechSynthesis' in window)) {
+            const hasSpeech = ('speechSynthesis' in window) && typeof window.SpeechSynthesisUtterance === 'function';
+            if (!hasSpeech) {
                 splashBriefingSpoken = true;
                 splashBriefingPendingGesture = false;
+                setCaption('J.A.R.V.I.S.', fullSpeech);
                 if (segments.length > 0) {
                     scheduleProgressiveBriefingCards(segments, 2600);
                     setTimeout(() => {
                         if (splashScreenActive) setSplashMode(false);
-                    }, 3200);
+                    }, 3000);
                 } else {
                     setTimeout(() => {
                         if (splashScreenActive) setSplashMode(false);
-                    }, 1100);
+                    }, 1200);
                 }
                 return;
             }
 
             try {
-                window.speechSynthesis.cancel();
+                try { window.speechSynthesis.cancel(); } catch (_) {}
                 const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(fullSpeech));
                 utterance.lang = 'it-IT';
-                const rate = parseFloat(localStorage.getItem(STORAGE_KEYS.VOICE_RATE) || '1.05');
-                const pitch = parseFloat(localStorage.getItem(STORAGE_KEYS.VOICE_PITCH) || '0.95');
-                utterance.rate = rate;
-                utterance.pitch = pitch;
-
-                const savedUri = localStorage.getItem(STORAGE_KEYS.VOICE_URI);
-                const voices = window.speechSynthesis.getVoices();
-                if (savedUri) {
-                    const chosen = voices.find(v => v.voiceURI === savedUri);
-                    if (chosen) utterance.voice = chosen;
-                } else {
-                    const bestIt = voices.find(v => v.lang.includes('it') && (v.name.includes('Google') || v.name.includes('Cosimo') || v.name.includes('Luca') || v.name.includes('Male')))
-                                || voices.find(v => v.lang.includes('it'));
-                    if (bestIt) utterance.voice = bestIt;
-                }
+                const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+                const voices = safeGetVoices();
+                const profile = resolveSpeechProfile(voices, savedUri);
+                utterance.rate = profile.rate;
+                utterance.pitch = profile.pitch;
+                if (profile.voice) utterance.voice = profile.voice;
 
                 let started = false;
                 const estimatedMs = segments.length > 0
-                    ? Math.max(2400, (fullSpeech.length / (13.5 * rate)) * 1000)
+                    ? Math.max(2600, (fullSpeech.length / (13.5 * profile.rate)) * 1000)
                     : 0;
 
                 utterance.onstart = () => {
@@ -1766,10 +1898,12 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         function ensureAudioContext() {
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) audioCtx = new AudioContextClass();
+                if (AudioContextClass) {
+                    try { audioCtx = new AudioContextClass(); } catch (_) {}
+                }
             }
             if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
+                try { audioCtx.resume().catch(() => {}); } catch (_) {}
             }
         }
 
@@ -1839,7 +1973,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 const source = audioCtx.createMediaStreamSource(micStream);
                 micAnalyser = audioCtx.createAnalyser();
                 micAnalyser.fftSize = 256;
-                micAnalyser.smoothingTimeConstant = 0.75;
+                micAnalyser.smoothingTimeConstant = 0.88;
                 source.connect(micAnalyser);
                 micDataArray = new Uint8Array(micAnalyser.frequencyBinCount);
                 return true;
@@ -1859,7 +1993,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 sum += micDataArray[i];
             }
             const avg = sum / micDataArray.length;
-            const normalized = Math.min(1, Math.max(0, (avg - 8) / 95));
+            const normalized = Math.min(1, Math.max(0, (avg - 10) / 100));
             updateMicMeterUI(normalized);
             return normalized;
         }
@@ -1896,9 +2030,11 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         function setCaption(speaker, text) {
             captionSpeaker.textContent = speaker;
             captionSpeaker.className = speaker.startsWith('J.A.R.V.I.S.')
-                ? 'text-[10px] font-orbitron tracking-widest uppercase text-cyan-400'
-                : 'text-[10px] font-orbitron tracking-widest uppercase text-amber-400';
+                ? 'text-[10px] font-orbitron tracking-widest uppercase text-cyan-400 shrink-0'
+                : 'text-[10px] font-orbitron tracking-widest uppercase text-amber-400 shrink-0';
             captionText.textContent = text;
+            const scrollContainer = captionText.parentElement;
+            if (scrollContainer) scrollContainer.scrollTop = 0;
         }
 
         function updateAppState(newState) {
@@ -1910,7 +2046,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     statusDot.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-blue-500 shadow-[0_0_10px_#3b82f6] transition-colors';
                     statusPing.className = 'hidden';
                     systemStateLabel.textContent = handsFreeActive ? 'STANDBY // ATTESA VOCE' : 'STANDBY // SILENZIOSO';
-                    systemStateLabel.className = 'text-blue-300/80';
+                    systemStateLabel.className = 'text-blue-300/80 truncate';
                     btnStop.classList.add('hidden');
                     btnStop.classList.remove('flex');
                     break;
@@ -1919,7 +2055,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     statusDot.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-cyan-400 shadow-[0_0_15px_#00f0ff] transition-colors';
                     statusPing.className = 'absolute w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-cyan-400 animate-ping opacity-75';
                     systemStateLabel.textContent = 'IN ASCOLTO // CANALE APERTO';
-                    systemStateLabel.className = 'text-cyan-300 font-bold';
+                    systemStateLabel.className = 'text-cyan-300 font-bold truncate';
                     btnStop.classList.add('hidden');
                     btnStop.classList.remove('flex');
                     break;
@@ -1928,7 +2064,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     statusDot.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400 shadow-[0_0_15px_#ffaa00] transition-colors';
                     statusPing.className = 'absolute w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400 animate-ping opacity-90';
                     systemStateLabel.textContent = 'ELABORAZIONE NEURALE...';
-                    systemStateLabel.className = 'text-amber-300 font-bold text-glow-amber';
+                    systemStateLabel.className = 'text-amber-300 font-bold text-glow-amber truncate';
                     btnStop.classList.add('hidden');
                     btnStop.classList.remove('flex');
                     break;
@@ -1937,7 +2073,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     statusDot.className = 'w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-white shadow-[0_0_18px_#ffffff] transition-colors';
                     statusPing.className = 'absolute w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-cyan-200 animate-ping opacity-90';
                     systemStateLabel.textContent = 'TRASMISSIONE VOCALE ATTIVA';
-                    systemStateLabel.className = 'text-white font-bold text-glow-cyan';
+                    systemStateLabel.className = 'text-white font-bold text-glow-cyan truncate';
                     if (!splashScreenActive) {
                         btnStop.classList.remove('hidden');
                         btnStop.classList.add('flex');
@@ -2070,14 +2206,23 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         let pinchStartDist = 0;
         let pinchStartGroupScale = 1.0;
 
+        // Parametri interpolati con filtro passa-basso ampio per un movimento lento, morbido e privo di tremolii
+        const smoothMotion = {
+            pulseScale: 1.0,
+            linkAlphaBase: 0.16,
+            ringSpeed: 0.004,
+            speechEnvelope: 0,
+            micEnvelope: 0
+        };
+
         const RING_HINTS = {
-            none: 'Anelli interattivi: [01] Mic • [02] Zoom Orb • [03] Memoria/Foto • [04] Sistema API • Pinch 2 dita per allargare tutto',
-            orb: 'ORB NEURALE (400 NODI) // Trascina per ruotare • Pinch 2 dita fino a 2.40× per allargare Orb + anelli e selezionare neuroni (3,0s)',
-            ring1: 'ANELLO 01 [AUDIO / MIC] // Livello voce live • Tocca per attivare o silenziare il Microfono Hands-Free',
-            ring2: 'ANELLO 02 [ZOOM ORB] // Zoom interno (0.78×–1.12×) • Tocca o trascina lungo l\'anello per regolarlo',
-            ring3: 'ANELLO 03 [MEMORIA] // Capacità Memory Core • Tocca per aprire l\'archivio conversazioni e ricordi',
-            ring3_photo: 'ANELLO 03 [FOTO ALLEGATA] // Immagine pronta per Gemini • Tocca questo arco per rimuoverla',
-            ring4: 'ANELLO 04 [SISTEMA / API] // Stato connessione Gemini & Comandi Rapidi • Tocca per configurare'
+            none: 'Anelli: [01] Mic • [02] Zoom • [03] Memoria/Foto • [04] Sistema',
+            orb: 'ORB NEURALE (400 NODI) // Trascina per ruotare • Pinch 2 dita fino a 2.40× per allargare Orb + anelli',
+            ring1: 'ANELLO 01 [AUDIO / MIC] // Tocca per attivare o silenziare Hands-Free',
+            ring2: 'ANELLO 02 [ZOOM ORB] // Tocca o trascina lungo l\'anello per regolare lo zoom interno',
+            ring3: 'ANELLO 03 [MEMORIA] // Tocca per aprire Memory Core',
+            ring3_photo: 'ANELLO 03 [FOTO ALLEGATA] // Tocca questo arco per rimuoverla',
+            ring4: 'ANELLO 04 [SISTEMA / API] // Tocca per configurare API e Comandi Rapidi'
         };
 
         function isAtMaxGroupPinch() {
@@ -2168,7 +2313,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         function setHoveredZone(zone) {
             if (hoveredZone === zone) return;
             hoveredZone = zone;
-            if (!splashScreenActive && hoveredNeuronIndex < 0) {
+            if (!splashScreenActive && hoveredNeuronIndex < 0 && orbHint) {
                 orbHint.textContent = RING_HINTS[zone] || RING_HINTS.none;
             }
             if (splashScreenActive) {
@@ -2227,6 +2372,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function resizeCanvas(force = false) {
+            if (!canvas || !ctx || !orbStage) return { cssW: 1, cssH: 1 };
             const rect = orbStage.getBoundingClientRect();
             const cssW = Math.max(1, Math.round(rect.width));
             const cssH = Math.max(1, Math.round(rect.height));
@@ -2254,7 +2400,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 from: reverse ? conn.b : conn.a,
                 to: reverse ? conn.a : conn.b,
                 progress: 0,
-                speed: appState === 'thinking' ? (0.045 + Math.random() * 0.04) : (0.018 + Math.random() * 0.025)
+                speed: appState === 'thinking' ? (0.024 + Math.random() * 0.018) : (0.012 + Math.random() * 0.014)
             });
         }
 
@@ -2350,11 +2496,11 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function drawFourInteractiveRings(cx, cy, r1, r2, r3, r4, rgbStr, pulseRgbStr, micVol, speechWave, motionScale) {
-            const hasApiKey = Boolean(localStorage.getItem(STORAGE_KEYS.API_KEY));
+            const hasApiKey = Boolean(safeStorageGet(STORAGE_KEYS.API_KEY));
             const totalMemRecords = chatHistory.length + savedFacts.length + Object.keys(customNeurons).length;
             const memRatio = Math.min(1, totalMemRecords / 60);
             const zoomRatio = Math.max(0, Math.min(1, (orbZoom - MIN_ORB_ZOOM) / (MAX_ORB_ZOOM - MIN_ORB_ZOOM)));
-            const audioLevel = appState === 'speaking' ? Math.max(0.25, speechWave) : micVol;
+            const audioLevel = appState === 'speaking' ? Math.max(0.2, speechWave) : micVol;
             const labelFont = Math.max(8, Math.min(13, Math.round(r4 * 0.035))) + 'px "JetBrains Mono", monospace';
             const labelOffset = Math.max(7, Math.min(15, Math.round(r4 * 0.036)));
             const pinchThick = Math.min(1.8, Math.sqrt(groupPinchScale));
@@ -2584,6 +2730,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function renderNeuralOrb(timestamp) {
+            if (!ctx || !canvas) return;
             const { cssW: width, cssH: height } = resizeCanvas(false);
             ctx.clearRect(0, 0, width, height);
 
@@ -2613,67 +2760,94 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             const micVol = (!splashScreenActive && appState === 'listening') ? sampleMicVolume() : (updateMicMeterUI(0), 0);
 
-            let pulseScale = 1.0;
+            let desiredPulseScale = 1.0;
             let targetPrimary = [30, 144, 255];
             let targetSecondary = [0, 70, 180];
             let targetPulse = [100, 200, 255];
-            let linkAlphaBase = 0.16;
-            let ringSpeed = 0.004;
+            let desiredLinkAlpha = 0.16;
+            let desiredRingSpeed = 0.004;
 
             const t = timestamp * 0.001;
-            const speechWave = (Math.sin(t * 14) * 0.5 + 0.5) * (Math.sin(t * 6.3) * 0.5 + 0.5);
+
+            // Ritmo vocale lento e controllato durante il parlato (bassa frequenza, senza scatti o tremolii)
+            const slowPhrasePulse = Math.sin(t * 2.15) * 0.5 + Math.sin(t * 1.1 + 0.5) * 0.35 + 0.15;
+            const rawSpeechWave = Math.min(1, Math.max(0.18, 0.28 + Math.max(0, slowPhrasePulse) * 0.72));
+
+            // Ritmo d'ascolto lento e controllato legato al microfono con ampio filtro passa-basso
+            const slowListenCadence = Math.sin(t * 2.4) * 0.5 + Math.cos(t * 1.15 + 0.3) * 0.35 + 0.15;
+            const effectiveListenSignal = appState === 'listening'
+                ? Math.min(1, Math.max(micVol * 0.75, micVol > 0.05 ? (micVol * 0.65 + Math.max(0, slowListenCadence) * 0.25) : (0.16 + Math.max(0, slowListenCadence) * 0.22)))
+                : 0;
+
+            // Filtro passa-basso ampio (costante di smorzamento lenta) per eliminare ogni tremolio
+            const micLerpRate = effectiveListenSignal > smoothMotion.micEnvelope ? 0.045 : 0.025;
+            smoothMotion.micEnvelope += (effectiveListenSignal - smoothMotion.micEnvelope) * micLerpRate;
+
+            const targetSpeechEnv = appState === 'speaking' ? rawSpeechWave : 0;
+            const speechLerpRate = targetSpeechEnv > smoothMotion.speechEnvelope ? 0.045 : 0.025;
+            smoothMotion.speechEnvelope += (targetSpeechEnv - smoothMotion.speechEnvelope) * speechLerpRate;
 
             if (!splashScreenActive && lastApiError) {
+                desiredPulseScale = 0.985 + Math.sin(t * 1.4) * 0.012;
                 targetPrimary = [255, 55, 85];
                 targetSecondary = [160, 15, 40];
                 targetPulse = [255, 160, 175];
-                linkAlphaBase = 0.2;
-                targetRotSpeedY = 0.003;
-                ringSpeed = 0.0045;
-                if (Math.random() < 0.2) spawnSynapsePulse();
+                desiredLinkAlpha = 0.19;
+                targetRotSpeedY = 0.0024;
+                desiredRingSpeed = 0.0032;
+                if (Math.random() < 0.14) spawnSynapsePulse();
             } else if (appState === 'idle') {
-                pulseScale = 0.96 + Math.sin(t * 1.8) * 0.02;
+                desiredPulseScale = 0.98 + Math.sin(t * 1.15) * 0.015;
                 targetPrimary = [30, 144, 255];
                 targetSecondary = [0, 70, 180];
                 targetPulse = [110, 210, 255];
-                linkAlphaBase = 0.16;
-                targetRotSpeedY = 0.0025;
-                ringSpeed = 0.0035;
-                if (Math.random() < 0.15) spawnSynapsePulse();
+                desiredLinkAlpha = 0.16 + Math.sin(t * 1.15) * 0.015;
+                targetRotSpeedY = 0.0022;
+                desiredRingSpeed = 0.0028;
+                if (Math.random() < 0.12) spawnSynapsePulse();
             } else if (appState === 'listening') {
-                pulseScale = 0.99 + micVol * 0.12 + Math.sin(t * 4) * 0.015;
+                const listenSlowBreath = Math.sin(t * 2.0) * 0.014;
+                desiredPulseScale = 0.985 + smoothMotion.micEnvelope * 0.085 + listenSlowBreath;
                 targetPrimary = [0, 245, 255];
                 targetSecondary = [0, 160, 255];
                 targetPulse = [210, 255, 255];
-                linkAlphaBase = 0.22 + micVol * 0.22;
-                targetRotSpeedY = 0.0045 + micVol * 0.012;
-                ringSpeed = 0.007 + micVol * 0.015;
-                if (Math.random() < (0.35 + micVol * 0.6)) spawnSynapsePulse();
+                desiredLinkAlpha = 0.19 + smoothMotion.micEnvelope * 0.14;
+                targetRotSpeedY = 0.0034 + smoothMotion.micEnvelope * 0.0045;
+                targetRingSpeed = 0.0046 + smoothMotion.micEnvelope * 0.0065;
+                if (Math.random() < (0.22 + smoothMotion.micEnvelope * 0.25)) spawnSynapsePulse();
             } else if (appState === 'thinking') {
-                pulseScale = 1.01 + Math.sin(t * 9) * 0.025;
+                const thinkWave = Math.sin(t * 2.6) * 0.5 + 0.5;
+                desiredPulseScale = 0.992 + Math.sin(t * 2.3) * 0.018 + thinkWave * 0.01;
                 targetPrimary = [255, 175, 0];
                 targetSecondary = [255, 95, 0];
                 targetPulse = [255, 235, 150];
-                linkAlphaBase = 0.28;
-                targetRotSpeedY = 0.016;
-                ringSpeed = 0.018;
-                if (Math.random() < 0.85) {
-                    spawnSynapsePulse();
+                desiredLinkAlpha = 0.22 + thinkWave * 0.04;
+                targetRotSpeedY = Math.min(0.01, 0.0075 + thinkWave * 0.002);
+                desiredRingSpeed = 0.008 + thinkWave * 0.002;
+                if (Math.random() < 0.42) {
                     spawnSynapsePulse();
                 }
             } else if (appState === 'speaking') {
-                pulseScale = 1.0 + speechWave * 0.1;
+                desiredPulseScale = 0.985 + smoothMotion.speechEnvelope * 0.085 + Math.sin(t * 2.1) * 0.01;
                 targetPrimary = [120, 250, 255];
                 targetSecondary = [0, 190, 255];
                 targetPulse = [255, 255, 255];
-                linkAlphaBase = 0.25 + speechWave * 0.16;
-                targetRotSpeedY = 0.007;
-                ringSpeed = 0.009 + speechWave * 0.01;
-                if (Math.random() < 0.65) spawnSynapsePulse();
+                desiredLinkAlpha = 0.19 + smoothMotion.speechEnvelope * 0.13;
+                targetRotSpeedY = Math.min(0.0085, 0.0038 + smoothMotion.speechEnvelope * 0.0028);
+                desiredRingSpeed = 0.0048 + smoothMotion.speechEnvelope * 0.006;
+                if (Math.random() < (0.26 + smoothMotion.speechEnvelope * 0.2)) spawnSynapsePulse();
             }
 
-            lerpColor(currentRGB, targetPrimary, 0.12);
-            lerpColor(currentPulseRGB, targetPulse, 0.12);
+            lerpColor(currentRGB, targetPrimary, 0.045);
+            lerpColor(currentPulseRGB, targetPulse, 0.045);
+            smoothMotion.pulseScale += (desiredPulseScale - smoothMotion.pulseScale) * 0.045;
+            smoothMotion.linkAlphaBase += (desiredLinkAlpha - smoothMotion.linkAlphaBase) * 0.045;
+            smoothMotion.ringSpeed += (desiredRingSpeed - smoothMotion.ringSpeed) * 0.045;
+
+            const pulseScale = smoothMotion.pulseScale;
+            const linkAlphaBase = smoothMotion.linkAlphaBase;
+            const ringSpeed = smoothMotion.ringSpeed;
+            const speechWave = smoothMotion.speechEnvelope;
 
             const primaryRGB = `${Math.round(currentRGB.r)}, ${Math.round(currentRGB.g)}, ${Math.round(currentRGB.b)}`;
             const pulseRGB = `${Math.round(currentPulseRGB.r)}, ${Math.round(currentPulseRGB.g)}, ${Math.round(currentPulseRGB.b)}`;
@@ -2693,21 +2867,21 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             ringRotAngle += ringSpeed * motionScale;
 
-            drawFourInteractiveRings(cx, cy, r1, r2, r3, r4, primaryRGB, pulseRGB, micVol, speechWave, motionScale);
+            drawFourInteractiveRings(cx, cy, r1, r2, r3, r4, primaryRGB, pulseRGB, smoothMotion.micEnvelope, speechWave, motionScale);
 
             if (interactionMode !== 'orb') {
                 if (manualOrientationLocked) {
                     if (Math.abs(inertiaVelX) > 0.00005 || Math.abs(inertiaVelY) > 0.00005) {
                         orbRotX += inertiaVelX * motionScale;
                         orbRotY += inertiaVelY * motionScale;
-                        inertiaVelX *= 0.88;
-                        inertiaVelY *= 0.88;
+                        inertiaVelX *= 0.9;
+                        inertiaVelY *= 0.9;
                     } else {
                         inertiaVelX = 0;
                         inertiaVelY = 0;
                     }
                 } else {
-                    currentRotSpeedY += (targetRotSpeedY - currentRotSpeedY) * 0.08;
+                    currentRotSpeedY += (targetRotSpeedY - currentRotSpeedY) * 0.04;
                     orbRotY += currentRotSpeedY * motionScale;
                 }
             }
@@ -2727,12 +2901,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const sinX = Math.sin(orbRotX);
 
             const maxNeuronClampRadius = r1 - 12 * Math.min(1.5, Math.sqrt(groupPinchScale));
-            const wobbleAmp = (0.02 + micVol * 0.04) * motionScale;
+            const wobbleAmp = (0.012 + smoothMotion.micEnvelope * 0.022 + speechWave * 0.02) * motionScale;
             const spacingSpread = 1 + (groupPinchScale - 1) * 0.18;
 
             for (let i = 0; i < NEURON_COUNT; i++) {
                 const n = neurons[i];
-                const wobble = 1 + Math.sin(t * 3 + n.phase) * wobbleAmp;
+                const rhythmBoost = (appState === 'speaking' ? speechWave : (appState === 'listening' ? smoothMotion.micEnvelope : 0));
+                const wobble = 1 + Math.sin(t * (1.5 + rhythmBoost * 1.2) + n.phase) * wobbleAmp;
                 const px = n.ox * wobble * spacingSpread;
                 const py = n.oy * wobble * spacingSpread;
                 const pz = n.oz * wobble * spacingSpread;
@@ -2762,7 +2937,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 n.sy = sy;
                 n.sz = z2;
                 n.sScale = scale;
-                n.energy *= Math.pow(0.92, motionScale);
+                n.energy *= Math.pow(0.94, motionScale);
             }
 
             ctx.lineWidth = 0.75 * Math.min(1.4, Math.sqrt(groupPinchScale));
@@ -2908,7 +3083,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 triggerStartupBriefing(true);
             }
 
-            canvas.setPointerCapture(e.pointerId);
+            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
             if (!splashScreenActive && activePointers.size === 2) {
@@ -2955,11 +3130,11 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 setHoveredZone(hoverZone);
                 if (!splashScreenActive && hoverZone === 'orb' && isAtMaxGroupPinch()) {
                     hoveredNeuronIndex = findNeuronAtPoint(e.clientX, e.clientY);
-                    if (hoveredNeuronIndex >= 0) {
+                    if (hoveredNeuronIndex >= 0 && orbHint) {
                         const c = customNeurons[hoveredNeuronIndex];
                         const tag = c && c.name ? `${c.name} (#${String(hoveredNeuronIndex).padStart(3, '0')})` : `Neurone #${String(hoveredNeuronIndex).padStart(3, '0')}`;
                         orbHint.textContent = `${tag} // Tieni premuto 3,0s per personalizzare`;
-                    } else {
+                    } else if (orbHint) {
                         orbHint.textContent = RING_HINTS.orb;
                     }
                 } else {
@@ -3039,7 +3214,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         function handleCanvasPointerEnd(e) {
             const hadPointer = activePointers.has(e.pointerId);
             activePointers.delete(e.pointerId);
-            if (canvas.hasPointerCapture(e.pointerId)) {
+            if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
                 try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
             }
 
@@ -3124,7 +3299,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         function saveCustomNeuronsToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
+                safeStorageSet(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
             } catch (e) {}
             updateCustomNeuronsBadges();
             renderMemoryUI();
@@ -3232,18 +3407,18 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
                             ${safeLink ? `
-                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-orbitron text-cyan-200 flex items-center gap-1.5">
+                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-cyan-200 flex items-center gap-1.5">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                     <span>LINK</span>
                                 </a>
                             ` : ''}
-                            <button type="button" onclick="focusNeuronOnOrb(${item.id})" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-orbitron text-cyan-300 flex items-center gap-1.5">
+                            <button type="button" onclick="focusNeuronOnOrb(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-cyan-300 flex items-center gap-1.5">
                                 <i class="fa-solid fa-crosshairs"></i>
                                 <span>MOSTRA</span>
                             </button>
-                            <button type="button" onclick="openNeuronCustomizeModal(${item.id})" class="hud-btn px-3 py-1.5 rounded-xl text-xs font-orbitron text-amber-200 border-amber-400/40 flex items-center gap-1.5">
+                            <button type="button" onclick="openNeuronCustomizeModal(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-amber-200 border-amber-400/40 flex items-center gap-1.5">
                                 <i class="fa-solid fa-pen"></i>
                                 <span>MODIFICA</span>
                             </button>
@@ -3343,7 +3518,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         async function toggleHandsFree() {
             ensureAudioContext();
-            const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+            const apiKey = safeStorageGet(STORAGE_KEYS.API_KEY);
             if (!apiKey) {
                 openSettingsModal();
                 showToast('Inserisci prima la tua Gemini API Key.', 'warn');
@@ -3375,41 +3550,56 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             if (handsFreeActive) {
                 btn.classList.add('border-cyan-400', 'bg-cyan-500/25', 'text-white', 'shadow-[0_0_20px_rgba(0,240,255,0.4)]');
-                icon.className = 'fa-solid fa-microphone text-sm text-cyan-300 animate-pulse';
+                icon.className = 'fa-solid fa-microphone text-xs sm:text-sm text-cyan-300 animate-pulse';
                 label.textContent = 'HANDS-FREE: ON';
             } else {
                 btn.classList.remove('border-cyan-400', 'bg-cyan-500/25', 'text-white', 'shadow-[0_0_20px_rgba(0,240,255,0.4)]');
-                icon.className = 'fa-solid fa-microphone-slash text-sm';
+                icon.className = 'fa-solid fa-microphone-slash text-xs sm:text-sm';
                 label.textContent = 'HANDS-FREE: OFF';
             }
         }
 
         // --- SINTESI VOCALE ITALIANA ---
-        function populateItalianVoices() {
-            const voices = window.speechSynthesis.getVoices();
-            const select = document.getElementById('selectVoice');
-            const savedUri = localStorage.getItem(STORAGE_KEYS.VOICE_URI) || '';
+        function safeGetVoices() {
+            if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+                return [];
+            }
+            try {
+                return window.speechSynthesis.getVoices() || [];
+            } catch (_) {
+                return [];
+            }
+        }
 
-            const italianVoices = voices.filter(v => v.lang.toLowerCase().includes('it'));
+        function populateItalianVoices() {
+            const voices = safeGetVoices();
+            const select = document.getElementById('selectVoice');
+            if (!select) return;
+            const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+            const defaultMaleOrSiri = resolveDefaultDistinctMaleVoice(voices, savedUri);
+
+            const italianVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('it'));
             const listToUse = italianVoices.length > 0 ? italianVoices : voices;
 
-            select.innerHTML = '<option value="">Voce Italiana Predefinita</option>';
+            select.innerHTML = `<option value="">Voce Maschile Naturale Dedicata${defaultMaleOrSiri ? ' (' + defaultMaleOrSiri.name + ')' : ''}</option>`;
             listToUse.forEach(voice => {
                 const opt = document.createElement('option');
                 opt.value = voice.voiceURI;
                 opt.textContent = `${voice.name} (${voice.lang})`;
-                if (voice.voiceURI === savedUri) opt.selected = true;
+                if (savedUri && voice.voiceURI === savedUri) opt.selected = true;
                 select.appendChild(opt);
             });
         }
 
         if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = () => {
-                populateItalianVoices();
-                if (splashScreenActive && !splashBriefingSpoken && !splashBriefingPendingGesture && !isSpeaking) {
-                    triggerStartupBriefing(false);
-                }
-            };
+            try {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    populateItalianVoices();
+                    if (splashScreenActive && !splashBriefingSpoken && !splashBriefingPendingGesture && !isSpeaking) {
+                        triggerStartupBriefing(false);
+                    }
+                };
+            } catch (_) {}
             populateItalianVoices();
         }
 
@@ -3422,13 +3612,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function speakResponse(text, onCompleteCallback) {
-            if (!('speechSynthesis' in window)) {
+            if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
                 if (onCompleteCallback) onCompleteCallback();
                 return;
             }
 
             stopListeningSafely();
-            window.speechSynthesis.cancel();
+            try { window.speechSynthesis.cancel(); } catch (_) {}
 
             const cleanSpeech = cleanTextForSpeech(text);
             if (!cleanSpeech) {
@@ -3436,48 +3626,47 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 return;
             }
 
-            const utterance = new SpeechSynthesisUtterance(cleanSpeech);
-            utterance.lang = 'it-IT';
-            utterance.rate = parseFloat(localStorage.getItem(STORAGE_KEYS.VOICE_RATE) || '1.05');
-            utterance.pitch = parseFloat(localStorage.getItem(STORAGE_KEYS.VOICE_PITCH) || '0.95');
+            try {
+                const utterance = new SpeechSynthesisUtterance(cleanSpeech);
+                utterance.lang = 'it-IT';
+                const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+                const voices = safeGetVoices();
+                const profile = resolveSpeechProfile(voices, savedUri);
+                utterance.rate = profile.rate;
+                utterance.pitch = profile.pitch;
+                if (profile.voice) utterance.voice = profile.voice;
 
-            const savedUri = localStorage.getItem(STORAGE_KEYS.VOICE_URI);
-            const voices = window.speechSynthesis.getVoices();
-            if (savedUri) {
-                const chosen = voices.find(v => v.voiceURI === savedUri);
-                if (chosen) utterance.voice = chosen;
-            } else {
-                const bestIt = voices.find(v => v.lang.includes('it') && (v.name.includes('Google') || v.name.includes('Cosimo') || v.name.includes('Luca') || v.name.includes('Male')))
-                            || voices.find(v => v.lang.includes('it'));
-                if (bestIt) utterance.voice = bestIt;
-            }
+                utterance.onstart = () => {
+                    isSpeaking = true;
+                    updateAppState('speaking');
+                };
 
-            utterance.onstart = () => {
-                isSpeaking = true;
-                updateAppState('speaking');
-            };
+                const handleEnd = () => {
+                    isSpeaking = false;
+                    if (handsFreeActive) {
+                        updateAppState('listening');
+                        setTimeout(() => {
+                            if (handsFreeActive && !isSpeaking && !isProcessing) startListeningSafely();
+                        }, 350);
+                    } else {
+                        updateAppState('idle');
+                    }
+                    if (onCompleteCallback) onCompleteCallback();
+                };
 
-            const handleEnd = () => {
-                isSpeaking = false;
-                if (handsFreeActive) {
-                    updateAppState('listening');
-                    setTimeout(() => {
-                        if (handsFreeActive && !isSpeaking && !isProcessing) startListeningSafely();
-                    }, 350);
-                } else {
-                    updateAppState('idle');
-                }
+                utterance.onend = handleEnd;
+                utterance.onerror = handleEnd;
+
+                window.speechSynthesis.speak(utterance);
+            } catch (_) {
                 if (onCompleteCallback) onCompleteCallback();
-            };
-
-            utterance.onend = handleEnd;
-            utterance.onerror = handleEnd;
-
-            window.speechSynthesis.speak(utterance);
+            }
         }
 
         function stopSpeaking() {
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
             isSpeaking = false;
             if (handsFreeActive && !isProcessing) {
                 updateAppState('listening');
@@ -3506,10 +3695,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function getActiveModel() {
-            const stored = (localStorage.getItem(STORAGE_KEYS.MODEL) || '').trim();
+            const stored = (safeStorageGet(STORAGE_KEYS.MODEL) || '').trim();
             const normalized = normalizeModelId(stored);
             if (!stored || normalized !== stored) {
-                localStorage.setItem(STORAGE_KEYS.MODEL, normalized);
+                safeStorageSet(STORAGE_KEYS.MODEL, normalized);
             }
             return normalized;
         }
@@ -3521,10 +3710,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         function loadMemoryFromStorage() {
             try {
-                const rawChat = localStorage.getItem(STORAGE_KEYS.CHAT_HISTORY);
-                const rawFacts = localStorage.getItem(STORAGE_KEYS.SAVED_FACTS);
-                const rawNeurons = localStorage.getItem(STORAGE_KEYS.CUSTOM_NEURONS);
-                const rawContacts = localStorage.getItem(STORAGE_KEYS.QUICK_CONTACTS);
+                const rawChat = safeStorageGet(STORAGE_KEYS.CHAT_HISTORY);
+                const rawFacts = safeStorageGet(STORAGE_KEYS.SAVED_FACTS);
+                const rawNeurons = safeStorageGet(STORAGE_KEYS.CUSTOM_NEURONS);
+                const rawContacts = safeStorageGet(STORAGE_KEYS.QUICK_CONTACTS);
                 chatHistory = rawChat ? JSON.parse(rawChat) : [];
                 savedFacts = rawFacts ? JSON.parse(rawFacts) : [];
                 customNeurons = rawNeurons ? JSON.parse(rawNeurons) : {};
@@ -3542,14 +3731,14 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         function saveMemoryToStorage() {
             try {
-                localStorage.setItem(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory));
-                localStorage.setItem(STORAGE_KEYS.SAVED_FACTS, JSON.stringify(savedFacts));
-                localStorage.setItem(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
-                localStorage.setItem(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
+                safeStorageSet(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory));
+                safeStorageSet(STORAGE_KEYS.SAVED_FACTS, JSON.stringify(savedFacts));
+                safeStorageSet(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
+                safeStorageSet(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
             } catch (e) {
                 if (chatHistory.length > 20) {
                     chatHistory = chatHistory.slice(-20);
-                    try { localStorage.setItem(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory)); } catch (_) {}
+                    try { safeStorageSet(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory)); } catch (_) {}
                 }
             }
             updateCustomNeuronsBadges();
@@ -3672,7 +3861,12 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 return;
             }
 
-            const apiKey = localStorage.getItem(STORAGE_KEYS.API_KEY);
+            if (!photoToSend && cleanText && typeof window.jarvisTryHandleMediaCommand === 'function') {
+                const handledMedia = await window.jarvisTryHandleMediaCommand(cleanText);
+                if (handledMedia) return;
+            }
+
+            const apiKey = safeStorageGet(STORAGE_KEYS.API_KEY);
             if (!apiKey) {
                 openSettingsModal();
                 showToast('Configura prima la tua Gemini API Key.', 'warn');
@@ -3696,7 +3890,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             if (photoToSend) clearAttachedPhoto();
 
             const model = getActiveModel();
-            const baseSystemPrompt = localStorage.getItem(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
+            const baseSystemPrompt = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
 
             const nowStr = new Date().toLocaleString('it-IT', { dateStyle: 'full', timeStyle: 'short' });
             let memoryBlock = `\n\n[CONTESTO TEMPORALE ATTUALE]: ${nowStr}.`;
@@ -3733,7 +3927,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 generationConfig: {
                     temperature: 0.75,
                     topP: 0.95,
-                    maxOutputTokens: 800
+                    maxOutputTokens: MAX_OUTPUT_TOKENS_LIMIT
                 }
             };
 
@@ -3747,7 +3941,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     }
                 );
 
-                const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                const candidate = result?.candidates?.[0];
+                const replyText = candidate?.content?.parts?.map(pt => pt?.text || '').join('\n').trim();
                 if (!replyText) throw new Error('Risposta vuota dal nucleo neurale Gemini.');
 
                 lastApiError = false;
@@ -3822,7 +4017,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                             <i class="fa-solid fa-bolt text-cyan-400 mt-1 text-[10px]"></i>
                             <span>${escapeHtml(fact)}</span>
                         </div>
-                        <button type="button" onclick="removeFactFromMemory(${idx})" title="Elimina ricordo" class="text-red-400/70 hover:text-red-300 p-1 cursor-pointer">
+                        <button type="button" onclick="removeFactFromMemory(${idx})" title="Elimina ricordo" class="text-red-400/70 hover:text-red-300 p-1 cursor-pointer shrink-0">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -3850,7 +4045,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         function openSettingsModal() {
             const modal = document.getElementById('settingsModal');
-            document.getElementById('inputApiKey').value = localStorage.getItem(STORAGE_KEYS.API_KEY) || '';
+            document.getElementById('inputApiKey').value = safeStorageGet(STORAGE_KEYS.API_KEY) || '';
 
             const currentModel = getActiveModel();
             const selectModel = document.getElementById('selectGeminiModel');
@@ -3875,10 +4070,12 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             document.getElementById('inputUseXCallbackUrl').checked = scSettings.useXCallback;
             renderQuickContactsUI();
 
-            document.getElementById('inputSystemPrompt').value = localStorage.getItem(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
+            document.getElementById('inputSystemPrompt').value = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
 
-            const rate = localStorage.getItem(STORAGE_KEYS.VOICE_RATE) || '1.05';
-            const pitch = localStorage.getItem(STORAGE_KEYS.VOICE_PITCH) || '0.95';
+            const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+            const profile = resolveSpeechProfile(safeGetVoices(), savedUri);
+            const rate = (parseFloat(safeStorageGet(STORAGE_KEYS.VOICE_RATE) || profile.rate)).toFixed(2);
+            const pitch = (parseFloat(safeStorageGet(STORAGE_KEYS.VOICE_PITCH) || profile.pitch)).toFixed(2);
             document.getElementById('inputVoiceRate').value = rate;
             document.getElementById('rateVal').textContent = rate;
             document.getElementById('inputVoicePitch').value = pitch;
@@ -3896,7 +4093,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function checkApiKeyStatus() {
-            const hasKey = Boolean(localStorage.getItem(STORAGE_KEYS.API_KEY));
+            const hasKey = Boolean(safeStorageGet(STORAGE_KEYS.API_KEY));
             const banner = document.getElementById('noApiKeyBanner');
             const dot = document.getElementById('apiWarningDot');
             if (!hasKey) {
@@ -3909,11 +4106,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         // --- EVENT LISTENERS ---
-        document.getElementById('btnReturnSplashOrb').addEventListener('click', () => {
-            stopSpeaking();
-            setSplashMode(true);
-        });
-
         document.getElementById('btnOpenCustomNeurons').addEventListener('click', openCustomNeuronsScreen);
         document.getElementById('btnDrawerOpenCustomNeurons').addEventListener('click', openCustomNeuronsScreen);
 
@@ -3931,7 +4123,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 a.click();
                 setTimeout(() => a.remove(), 120);
             } catch (_) {
-                window.location.href = lastDispatchedShortcutUrl;
+                try { window.location.href = lastDispatchedShortcutUrl; } catch (__) {}
             }
             showToast('Comando Rapido rilanciato.', 'info');
         });
@@ -4138,10 +4330,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         document.getElementById('btnToggleSfx').addEventListener('click', () => {
             sfxEnabled = !sfxEnabled;
-            localStorage.setItem(STORAGE_KEYS.SFX_ENABLED, sfxEnabled);
+            safeStorageSet(STORAGE_KEYS.SFX_ENABLED, sfxEnabled);
             document.getElementById('sfxIcon').className = sfxEnabled
-                ? 'fa-solid fa-volume-high text-xs sm:text-sm'
-                : 'fa-solid fa-volume-xmark text-xs sm:text-sm text-cyan-500/50';
+                ? 'fa-solid fa-volume-high text-xs'
+                : 'fa-solid fa-volume-xmark text-xs text-cyan-500/50';
             if (sfxEnabled) playHudTone('activate');
             showToast(sfxEnabled ? 'Effetti sonori HUD attivati.' : 'Effetti sonori HUD disattivati.', 'info');
         });
@@ -4224,10 +4416,10 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         });
 
         document.getElementById('btnTestVoice').addEventListener('click', () => {
-            localStorage.setItem(STORAGE_KEYS.VOICE_URI, document.getElementById('selectVoice').value);
-            localStorage.setItem(STORAGE_KEYS.VOICE_RATE, document.getElementById('inputVoiceRate').value);
-            localStorage.setItem(STORAGE_KEYS.VOICE_PITCH, document.getElementById('inputVoicePitch').value);
-            speakResponse('Sistemi vocali calibrati e operativi. A sua completa disposizione, Signore.');
+            safeStorageSet(STORAGE_KEYS.VOICE_URI, document.getElementById('selectVoice').value);
+            safeStorageSet(STORAGE_KEYS.VOICE_RATE, document.getElementById('inputVoiceRate').value);
+            safeStorageSet(STORAGE_KEYS.VOICE_PITCH, document.getElementById('inputVoicePitch').value);
+            speakResponse('Sistemi vocali calibrati con timbro maschile naturale e operativi. A sua completa disposizione, Signore.');
         });
 
         document.getElementById('settingsForm').addEventListener('submit', (e) => {
@@ -4251,21 +4443,21 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const pitch = document.getElementById('inputVoicePitch').value;
 
             if (key) {
-                localStorage.setItem(STORAGE_KEYS.API_KEY, key);
+                safeStorageSet(STORAGE_KEYS.API_KEY, key);
             } else {
-                localStorage.removeItem(STORAGE_KEYS.API_KEY);
+                safeStorageRemove(STORAGE_KEYS.API_KEY);
             }
-            localStorage.setItem(STORAGE_KEYS.MODEL, finalModel);
-            localStorage.setItem(STORAGE_KEYS.SHORTCUT_CALL, callScName);
-            localStorage.setItem(STORAGE_KEYS.SHORTCUT_MSG, msgScName);
-            localStorage.setItem(STORAGE_KEYS.SHORTCUT_ALARM, alarmScName);
-            localStorage.setItem(STORAGE_KEYS.SHORTCUT_REMINDER, reminderScName);
-            localStorage.setItem(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, String(saveAlarmsToMem));
-            localStorage.setItem(STORAGE_KEYS.SHORTCUT_XCALLBACK, String(useXCallback));
-            localStorage.setItem(STORAGE_KEYS.SYSTEM_PROMPT, prompt);
-            localStorage.setItem(STORAGE_KEYS.VOICE_URI, voiceUri);
-            localStorage.setItem(STORAGE_KEYS.VOICE_RATE, rate);
-            localStorage.setItem(STORAGE_KEYS.VOICE_PITCH, pitch);
+            safeStorageSet(STORAGE_KEYS.MODEL, finalModel);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_CALL, callScName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_MSG, msgScName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_ALARM, alarmScName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_REMINDER, reminderScName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, String(saveAlarmsToMem));
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_XCALLBACK, String(useXCallback));
+            safeStorageSet(STORAGE_KEYS.SYSTEM_PROMPT, prompt);
+            safeStorageSet(STORAGE_KEYS.VOICE_URI, voiceUri);
+            safeStorageSet(STORAGE_KEYS.VOICE_RATE, rate);
+            safeStorageSet(STORAGE_KEYS.VOICE_PITCH, pitch);
 
             lastApiError = false;
             updateModelBadge();
@@ -4301,23 +4493,465 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             window.visualViewport.addEventListener('scroll', syncViewportLayout);
         }
 
-        window.onload = () => {
-            localStorage.setItem(STORAGE_KEYS.MODEL, getActiveModel());
-            updateModelBadge();
-            initNeuralNetwork();
-            loadMemoryFromStorage();
-            checkApiKeyStatus();
-            updateAttachedPhotoUI();
-            updateAppState('idle');
-            setSplashMode(true);
+        function bootJarvisHud() {
+            try {
+                safeStorageSet(STORAGE_KEYS.MODEL, getActiveModel());
+                updateModelBadge();
+                initNeuralNetwork();
+                loadMemoryFromStorage();
+                checkApiKeyStatus();
+                updateAttachedPhotoUI();
+                updateAppState('idle');
+                setSplashMode(true);
 
-            if (!sfxEnabled) {
-                document.getElementById('sfxIcon').className = 'fa-solid fa-volume-xmark text-xs sm:text-sm text-cyan-500/50';
+                if (!sfxEnabled) {
+                    const sfxIcon = document.getElementById('sfxIcon');
+                    if (sfxIcon) sfxIcon.className = 'fa-solid fa-volume-xmark text-xs text-cyan-500/50';
+                }
+
+                requestAnimationFrame(renderNeuralOrb);
+                triggerStartupBriefing(false);
+            } catch (err) {
+                console.error('Errore avvio J.A.R.V.I.S. HUD:', err);
+                setSplashMode(false);
+                if (captionText) {
+                    captionText.textContent = 'Modalità diagnostica attiva. Puoi usare l\'HUD o aprire SISTEMA per configurare la API Key.';
+                }
+            }
+        }
+
+        window.onload = function () {
+            bootJarvisHud();
+        };
+
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            setTimeout(() => {
+                if (neurons.length === 0) bootJarvisHud();
+            }, 0);
+        }
+    </script>
+
+    <!-- Modulo TypeScript Compilato In-Browser: Ricerca & Generazione Immagini -->
+    <script id="jarvisMediaTsSource" type="text/plain">
+        type JarvisMediaMode = 'search' | 'generate';
+
+        interface JarvisMediaResult {
+            mode: JarvisMediaMode;
+            query: string;
+            title: string;
+            source: string;
+            imageUrl: string;
+            fallbackUrl: string;
+            spokenReply: string;
+        }
+
+        interface JarvisMediaBridge {
+            storageGet: (key: string) => string | null;
+            addMessageToMemory: (role: 'user' | 'model', text: string) => void;
+            setCaption: (speaker: string, text: string) => void;
+            updateAppState: (state: 'idle' | 'listening' | 'thinking' | 'speaking') => void;
+            playHudTone: (type: string) => void;
+            speakResponse: (text: string, onComplete?: () => void) => void;
+            showToast: (msg: string, type?: string) => void;
+            stopListeningSafely: () => void;
+            setProcessing: (val: boolean) => void;
+            getActiveModel: () => string;
+            setLastApiError: (val: boolean) => void;
+        }
+
+        declare global {
+            interface Window {
+                jarvisTryHandleMediaCommand?: (rawText: string) => Promise<boolean>;
+                __JARVIS_MEDIA_BRIDGE__?: JarvisMediaBridge;
+            }
+        }
+
+        (() => {
+            let isExpanded = false;
+            let currentResult: JarvisMediaResult | null = null;
+
+            function getEl<T extends HTMLElement>(id: string): T | null {
+                return document.getElementById(id) as T | null;
             }
 
-            requestAnimationFrame(renderNeuralOrb);
-            triggerStartupBriefing(false);
-        };
+            function syncCardExpansionUI(): void {
+                const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
+                const expandIcon = getEl<HTMLElement>('jarvisImageExpandIcon');
+                const expandLabel = getEl<HTMLElement>('jarvisImageExpandLabel');
+                if (!imgEl || !expandIcon || !expandLabel) return;
+
+                if (isExpanded) {
+                    imgEl.className = 'w-full max-w-md h-44 sm:h-56 rounded-xl object-contain border border-cyan-400/60 bg-slate-950/90 transition-all duration-200 cursor-pointer';
+                    expandIcon.className = 'fa-solid fa-down-left-and-up-right-to-center';
+                    expandLabel.textContent = 'RIDUCI';
+                } else {
+                    imgEl.className = 'w-36 h-20 sm:w-44 sm:h-24 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 cursor-pointer max-w-full';
+                    expandIcon.className = 'fa-solid fa-up-right-and-down-left-from-center';
+                    expandLabel.textContent = 'ESPANDI';
+                }
+            }
+
+            function showMediaHudCard(result: JarvisMediaResult): void {
+                currentResult = result;
+                isExpanded = false;
+                const card = getEl<HTMLElement>('jarvisImageHudCard');
+                const icon = getEl<HTMLElement>('jarvisImageCardIcon');
+                const titleEl = getEl<HTMLElement>('jarvisImageCardTitle');
+                const sourceEl = getEl<HTMLElement>('jarvisImageCardSource');
+                const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
+                const captionEl = getEl<HTMLElement>('jarvisImageCaptionText');
+
+                if (!card || !imgEl) return;
+
+                if (icon) {
+                    icon.className = result.mode === 'generate' ? 'fa-solid fa-wand-magic-sparkles text-xs' : 'fa-solid fa-magnifying-glass text-xs';
+                }
+                if (titleEl) {
+                    titleEl.textContent = result.mode === 'generate'
+                        ? `IMMAGINE GENERATA // ${result.query.toUpperCase()}`
+                        : `RICERCA WEB // ${result.query.toUpperCase()}`;
+                }
+                if (sourceEl) {
+                    sourceEl.textContent = result.source;
+                }
+                if (captionEl) {
+                    captionEl.textContent = result.title || result.query;
+                }
+
+                syncCardExpansionUI();
+
+                imgEl.onerror = () => {
+                    if (result.fallbackUrl && imgEl.src !== result.fallbackUrl) {
+                        imgEl.src = result.fallbackUrl;
+                        if (sourceEl) sourceEl.textContent = `${result.source} (Fallback locale)`;
+                    }
+                };
+                imgEl.src = result.imageUrl;
+
+                card.classList.remove('hidden');
+            }
+
+            function hideMediaHudCard(): void {
+                const card = getEl<HTMLElement>('jarvisImageHudCard');
+                if (card) card.classList.add('hidden');
+                isExpanded = false;
+                currentResult = null;
+            }
+
+            function bindCardControlsOnce(): void {
+                const btnExpand = getEl<HTMLButtonElement>('btnToggleExpandJarvisImage');
+                const btnClose = getEl<HTMLButtonElement>('btnCloseJarvisImageCard');
+                const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
+
+                if (btnExpand && !btnExpand.dataset.bound) {
+                    btnExpand.dataset.bound = '1';
+                    btnExpand.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        isExpanded = !isExpanded;
+                        syncCardExpansionUI();
+                    });
+                }
+
+                if (btnClose && !btnClose.dataset.bound) {
+                    btnClose.dataset.bound = '1';
+                    btnClose.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        hideMediaHudCard();
+                    });
+                }
+
+                if (imgEl && !imgEl.dataset.bound) {
+                    imgEl.dataset.bound = '1';
+                    imgEl.addEventListener('click', () => {
+                        if (!currentResult) return;
+                        isExpanded = !isExpanded;
+                        syncCardExpansionUI();
+                    });
+                }
+            }
+
+            function buildLocalFallbackSvgDataUrl(label: string, mode: JarvisMediaMode): string {
+                const safeText = label.replace(/[<>&"]/g, '').slice(0, 38) || 'J.A.R.V.I.S.';
+                const tag = mode === 'generate' ? 'JARVIS SYNTHESIS' : 'JARVIS ARCHIVE';
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+                    <rect width="640" height="360" fill="#030b16"/>
+                    <circle cx="320" cy="170" r="95" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/>
+                    <circle cx="320" cy="170" r="62" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
+                    <text x="320" y="165" text-anchor="middle" fill="#67e8f9" font-family="monospace" font-size="14">${tag}</text>
+                    <text x="320" y="195" text-anchor="middle" fill="#e0f7ff" font-family="sans-serif" font-size="20" font-weight="bold">${safeText}</text>
+                </svg>`;
+                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+            }
+
+            function parseMediaIntent(rawText: string): { mode: JarvisMediaMode; query: string } | null {
+                const text = (rawText || '').trim();
+                if (!text) return null;
+
+                const generateMatch = text.match(/^(?:genera|crea|disegna|sintetizza|immagina|fai\s+generare)\s+(?:un['’]?\s*)?(?:immagine|foto|illustrazione|quadro|concept(?:\s+art)?|render)?\s*(?:di|su|con|raffigurante)?\s*(.+)$/i);
+                if (generateMatch && generateMatch[1] && generateMatch[1].trim().length >= 2) {
+                    const q = generateMatch[1].trim().replace(/[.!?]+$/, '');
+                    if (!/\b(promemoria|sveglia|ricordo|engramma|contatto|shortcut|comando\s+rapido)\b/i.test(q)) {
+                        return { mode: 'generate', query: q };
+                    }
+                }
+
+                const searchMatch = text.match(/^(?:mostrami|cerca|trova|fammi\s+vedere|visualizza|apri)\s+(?:una\s+|un['’]?\s*|le\s+|delle\s+|degli\s+)?(?:foto|immagini|immagine|fotografie)\s+(?:di|su|del|della|dello|dei|degli|delle)?\s*(.+)$/i);
+                if (searchMatch && searchMatch[1] && searchMatch[1].trim().length >= 2) {
+                    return { mode: 'search', query: searchMatch[1].trim().replace(/[.!?]+$/, '') };
+                }
+
+                return null;
+            }
+
+            async function searchWebImage(query: string): Promise<{ imageUrl: string; title: string; source: string }> {
+                const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&format=json&origin=*`;
+                try {
+                    const res = await fetch(commonsUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const pagesObj = data?.query?.pages;
+                        if (pagesObj && typeof pagesObj === 'object') {
+                            const pages = Object.values(pagesObj) as Array<{
+                                title?: string;
+                                imageinfo?: Array<{ thumburl?: string; url?: string }>;
+                            }>;
+                            for (const p of pages) {
+                                const info = p?.imageinfo?.[0];
+                                const candidateUrl = info?.thumburl || info?.url;
+                                if (candidateUrl && /^https?:\/\//i.test(candidateUrl)) {
+                                    const cleanTitle = (p.title || query).replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+                                    return {
+                                        imageUrl: candidateUrl,
+                                        title: cleanTitle,
+                                        source: 'Wikimedia Commons'
+                                    };
+                                }
+                            }
+                        }
+                    }
+                } catch (_) {}
+
+                const openverseUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=5`;
+                try {
+                    const res = await fetch(openverseUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const results = Array.isArray(data?.results) ? data.results : [];
+                        for (const item of results) {
+                            const u = item?.url || item?.thumbnail;
+                            if (u && /^https?:\/\//i.test(u)) {
+                                return {
+                                    imageUrl: u,
+                                    title: item.title || query,
+                                    source: item.provider ? `Openverse (${item.provider})` : 'Openverse'
+                                };
+                            }
+                        }
+                    }
+                } catch (_) {}
+
+                throw new Error('Nessuna immagine trovata sul web per la query richiesta.');
+            }
+
+            async function generateImageWithGemini(prompt: string, apiKey: string, model: string): Promise<{ imageUrl: string; source: string }> {
+                const candidateModels = Array.from(new Set([
+                    model,
+                    'imagen-3.0-generate-002',
+                    'gemini-2.0-flash-preview-image-generation'
+                ].filter(Boolean)));
+
+                for (const m of candidateModels) {
+                    try {
+                        if (m.includes('imagen')) {
+                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:predict?key=${encodeURIComponent(apiKey)}`;
+                            const resp = await fetch(url, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    instances: [{ prompt }],
+                                    parameters: { sampleCount: 1 }
+                                })
+                            });
+                            if (resp.ok) {
+                                const json = await resp.json();
+                                const b64 = json?.predictions?.[0]?.bytesBase64Encoded;
+                                const mime = json?.predictions?.[0]?.mimeType || 'image/png';
+                                if (b64) {
+                                    return {
+                                        imageUrl: `data:${mime};base64,${b64}`,
+                                        source: `Gemini / ${m}`
+                                    };
+                                }
+                            }
+                        } else {
+                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                            const resp = await fetch(url, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    contents: [{
+                                        parts: [{ text: `Genera un'immagine dettagliata e fedele a questa descrizione: ${prompt}` }]
+                                    }],
+                                    generationConfig: {
+                                        responseModalities: ['TEXT', 'IMAGE']
+                                    }
+                                })
+                            });
+                            if (resp.ok) {
+                                const json = await resp.json();
+                                const parts = json?.candidates?.[0]?.content?.parts || [];
+                                for (const pt of parts) {
+                                    if (pt?.inlineData?.data) {
+                                        const mime = pt.inlineData.mimeType || 'image/png';
+                                        return {
+                                            imageUrl: `data:${mime};base64,${pt.inlineData.data}`,
+                                            source: `Gemini / ${m}`
+                                        };
+                                    }
+                                }
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                return {
+                    imageUrl: buildLocalFallbackSvgDataUrl(prompt, 'generate'),
+                    source: 'Sintesi locale HUD (fallback)'
+                };
+            }
+
+            window.jarvisTryHandleMediaCommand = async function (rawText: string): Promise<boolean> {
+                const intent = parseMediaIntent(rawText);
+                if (!intent) return false;
+
+                const bridge = window.__JARVIS_MEDIA_BRIDGE__;
+                if (!bridge) return false;
+
+                bindCardControlsOnce();
+
+                bridge.setProcessing(true);
+                bridge.setLastApiError(false);
+                bridge.stopListeningSafely();
+                bridge.updateAppState('thinking');
+                bridge.playHudTone('thinking');
+                bridge.setCaption('TU', rawText);
+                bridge.addMessageToMemory('user', rawText);
+
+                const fallbackSvg = buildLocalFallbackSvgDataUrl(intent.query, intent.mode);
+
+                try {
+                    if (intent.mode === 'search') {
+                        bridge.setCaption('J.A.R.V.I.S. // RICERCA IMMAGINE', `Ricerca in corso per "${intent.query}"...`);
+                        let found: { imageUrl: string; title: string; source: string };
+                        try {
+                            found = await searchWebImage(intent.query);
+                        } catch (_) {
+                            found = {
+                                imageUrl: fallbackSvg,
+                                title: intent.query,
+                                source: 'Archivio locale HUD'
+                            };
+                        }
+
+                        const reply = `Ecco un'immagine relativa a ${intent.query}, Signore.`;
+                        bridge.addMessageToMemory('model', reply);
+                        showMediaHudCard({
+                            mode: 'search',
+                            query: intent.query,
+                            title: found.title,
+                            source: found.source,
+                            imageUrl: found.imageUrl,
+                            fallbackUrl: fallbackSvg,
+                            spokenReply: reply
+                        });
+                        bridge.playHudTone('reply');
+                        bridge.setCaption('J.A.R.V.I.S.', reply);
+                        bridge.setProcessing(false);
+                        bridge.speakResponse(reply);
+                        return true;
+                    } else {
+                        bridge.setCaption('J.A.R.V.I.S. // GENERAZIONE IMMAGINE', `Sintesi visiva per "${intent.query}" in corso...`);
+                        const apiKey = bridge.storageGet('jarvis_gemini_api_key') || '';
+                        const activeModel = bridge.getActiveModel();
+                        let genResult: { imageUrl: string; source: string };
+
+                        if (apiKey) {
+                            genResult = await generateImageWithGemini(intent.query, apiKey, activeModel);
+                        } else {
+                            genResult = {
+                                imageUrl: fallbackSvg,
+                                source: 'Anteprima HUD (API Key non impostata)'
+                            };
+                        }
+
+                        const reply = `Ho generato l'immagine richiesta su ${intent.query}, Signore.`;
+                        bridge.addMessageToMemory('model', reply);
+                        showMediaHudCard({
+                            mode: 'generate',
+                            query: intent.query,
+                            title: intent.query,
+                            source: genResult.source,
+                            imageUrl: genResult.imageUrl,
+                            fallbackUrl: fallbackSvg,
+                            spokenReply: reply
+                        });
+                        bridge.playHudTone('reply');
+                        bridge.setCaption('J.A.R.V.I.S.', reply);
+                        bridge.setProcessing(false);
+                        bridge.speakResponse(reply);
+                        return true;
+                    }
+                } catch (err) {
+                    console.error('Errore modulo immagini TypeScript:', err);
+                    bridge.setProcessing(false);
+                    bridge.setLastApiError(true);
+                    const errMsg = `Mi scuso Signore, non sono riuscito a completare l'operazione immagine per "${intent.query}".`;
+                    bridge.setCaption('J.A.R.V.I.S. // ERRORE IMMAGINE', errMsg);
+                    bridge.showToast('Errore durante la gestione immagine.', 'error');
+                    bridge.speakResponse(errMsg);
+                    return true;
+                }
+            };
+        })();
+    </script>
+
+    <!-- Compilazione & Avvio del Modulo TypeScript -->
+    <script>
+        (function compileAndMountJarvisMediaModule() {
+            window.__JARVIS_MEDIA_BRIDGE__ = {
+                storageGet: safeStorageGet,
+                addMessageToMemory: (role, text) => addMessageToMemory(role, text, null),
+                setCaption: setCaption,
+                updateAppState: updateAppState,
+                playHudTone: playHudTone,
+                speakResponse: speakResponse,
+                showToast: showToast,
+                stopListeningSafely: stopListeningSafely,
+                setProcessing: (val) => { isProcessing = Boolean(val); },
+                getActiveModel: getActiveModel,
+                setLastApiError: (val) => { lastApiError = Boolean(val); }
+            };
+
+            const tsSourceEl = document.getElementById('jarvisMediaTsSource');
+            if (!tsSourceEl || !window.ts || typeof window.ts.transpileModule !== 'function') {
+                return;
+            }
+
+            try {
+                const transpiled = window.ts.transpileModule(tsSourceEl.textContent || '', {
+                    compilerOptions: {
+                        target: window.ts.ScriptTarget.ES2020,
+                        module: window.ts.ModuleKind.None,
+                        strict: false
+                    }
+                });
+                const runner = document.createElement('script');
+                runner.textContent = transpiled.outputText;
+                document.body.appendChild(runner);
+            } catch (compileErr) {
+                console.error('Errore compilazione modulo TypeScript J.A.R.V.I.S.:', compileErr);
+            }
+        })();
     </script>
 </body>
 </html>
