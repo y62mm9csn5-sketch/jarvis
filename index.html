@@ -219,7 +219,7 @@
              ===================================================================== -->
         <header id="hudHeader" class="hidden relative z-20 shrink-0 w-full max-w-full px-2 sm:px-4 py-1.5 sm:py-2 border-b border-cyan-500/15 bg-slate-950/45 backdrop-blur-sm flex items-center justify-between gap-1 sm:gap-2 overflow-hidden">
 
-            <!-- Sinistra: Logo Sistema & Stato (senza pulsante col pallino) -->
+            <!-- Sinistra: Logo Sistema & Stato -->
             <div class="hud-panel hud-clip px-2 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1.5 shrink-0">
                 <div class="relative flex items-center justify-center shrink-0">
                     <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_12px_#00f0ff] transition-colors duration-300"></span>
@@ -268,29 +268,29 @@
 
             <!-- Destra: Neuroni Salvati, Legenda Anelli, Audio FX, Memory Core & Sistema -->
             <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 justify-end">
-                <button id="btnOpenCustomNeurons" type="button" title="Schermata Neuroni Personalizzati Salvati" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                <button id="btnOpenCustomNeurons" type="button" title="Schermata Neuroni Personalizzati Salvati" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center justify-center gap-1 relative">
                     <i class="fa-solid fa-diagram-project text-xs"></i>
                     <span class="hidden lg:inline text-[10px] font-orbitron tracking-wider">NEURONI</span>
                     <span id="customNeuronsBadge" class="px-1 py-0.2 text-[9px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
                 </button>
 
-                <button id="btnOpenRingsLegend" type="button" title="Spiegazione dei 4 Anelli Interattivi" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1">
+                <button id="btnOpenRingsLegend" type="button" title="Spiegazione dei 4 Anelli Interattivi" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center justify-center gap-1">
                     <i class="fa-solid fa-circle-dot text-xs"></i>
                     <span class="hidden xl:inline text-[10px] font-orbitron tracking-wider">ANELLI</span>
                 </button>
 
-                <button id="btnToggleSfx" type="button" title="Suoni Interfaccia HUD" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1">
+                <button id="btnToggleSfx" type="button" title="Suoni Interfaccia HUD" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center justify-center gap-1">
                     <i id="sfxIcon" class="fa-solid fa-volume-high text-xs"></i>
                     <span class="hidden 2xl:inline text-[10px] font-orbitron tracking-wider">SFX</span>
                 </button>
 
-                <button id="btnOpenMemory" type="button" title="Memory Core & Cronologia" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                <button id="btnOpenMemory" type="button" title="Memory Core & Cronologia" class="hud-btn rounded-xl p-1.5 sm:px-2 sm:py-1.5 text-cyan-300 flex items-center justify-center gap-1 relative">
                     <i class="fa-solid fa-brain text-xs"></i>
                     <span class="hidden md:inline text-[10px] font-orbitron tracking-wider">MEMORY</span>
                     <span id="memoryBadge" class="px-1 py-0.2 text-[9px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
                 </button>
 
-                <button id="btnOpenSettings" type="button" title="Sistema, Gemini & Comandi Rapidi" class="hud-btn rounded-xl p-1.5 sm:px-2.5 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                <button id="btnOpenSettings" type="button" title="Sistema, Gemini & Comandi Rapidi" class="hud-btn rounded-xl p-1.5 sm:px-2.5 sm:py-1.5 text-cyan-300 flex items-center justify-center gap-1 relative">
                     <i class="fa-solid fa-sliders text-xs"></i>
                     <span class="hidden sm:inline text-[10px] font-orbitron tracking-wider">SISTEMA</span>
                     <span id="apiWarningDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 animate-bounce shadow-[0_0_8px_#ffaa00]"></span>
@@ -305,7 +305,7 @@
             <main id="orbStage" class="relative flex-1 w-full min-h-0 flex items-center justify-center overflow-hidden">
                 <canvas id="orbCanvas" class="w-full h-full block cursor-pointer z-10"></canvas>
 
-                <!-- Schede dinamiche in basso durante il briefing iniziale (visibili solo se ci sono elementi reali in memoria) -->
+                <!-- Schede dinamiche in basso durante il briefing iniziale (visibili solo se ci sono elementi reali in memoria o messaggi da leggere) -->
                 <div id="splashBriefingSummary" class="hidden fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-3xl max-h-[42vh] overflow-y-auto pointer-events-none">
                     <div id="splashBriefingCards" class="flex flex-col sm:flex-row flex-wrap justify-center gap-2"></div>
                 </div>
@@ -313,24 +313,24 @@
                 <!-- Controllo contestuale nell'angolo in alto a destra (mai sopra l'Orb),
                      visibile SOLO quando il pinch a due dita sull'intero blocco è al massimo (>= 2.385) e non in splash -->
                 <div id="maxPinchFreezeControl" class="hidden fixed top-14 sm:top-16 right-2.5 sm:right-4 z-30 items-center gap-2 max-w-[calc(100vw-20px)]">
-                    <button id="btnToggleOrbFreeze" type="button" class="hud-panel rounded-xl px-3 py-2 border-amber-400/70 hover:border-amber-300 text-amber-200 font-orbitron text-[10px] sm:text-xs font-bold tracking-wider flex items-center gap-2 shadow-[0_0_24px_rgba(255,170,0,0.25)] transition cursor-pointer">
+                    <button id="btnToggleOrbFreeze" type="button" class="hud-panel rounded-xl px-3 py-2 border-amber-400/70 hover:border-amber-300 text-amber-200 font-orbitron text-[10px] sm:text-xs font-bold tracking-wider flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,170,0,0.25)] transition cursor-pointer">
                         <i id="freezeBtnIcon" class="fa-solid fa-snowflake text-amber-300"></i>
                         <span id="freezeBtnLabel">BLOCCA ANIMAZIONE</span>
                     </button>
                 </div>
 
-                <!-- Overlay discreto per il trascinamento file immagine -->
+                <!-- Overlay discreto per il trascinamento file foto o video -->
                 <div id="dropZoneOverlay" class="hidden fixed inset-0 z-30 bg-cyan-950/65 backdrop-blur-sm border-2 border-dashed border-cyan-400 flex-col items-center justify-center pointer-events-none">
                     <div class="hud-panel rounded-2xl px-6 py-4 flex flex-col items-center gap-2 text-cyan-200">
                         <i class="fa-solid fa-cloud-arrow-up text-3xl text-cyan-400 animate-bounce"></i>
-                        <span class="font-orbitron text-xs sm:text-sm tracking-wider">RILASCIA FOTO PER ALLEGARE A J.A.R.V.I.S.</span>
+                        <span class="font-orbitron text-xs sm:text-sm tracking-wider">RILASCIA FOTO O VIDEO PER ALLEGARE A J.A.R.V.I.S.</span>
                     </div>
                 </div>
             </main>
         </div>
 
         <!-- =====================================================================
-             3. FASCIA INFERIORE (BARRA COMANDI RAPIDI, SOTTOTITOLI, FOTO & CONTROLLI)
+             3. FASCIA INFERIORE (BARRA COMANDI RAPIDI, SOTTOTITOLI, MEDIA & CONTROLLI)
              ===================================================================== -->
         <footer id="hudFooter" class="hidden relative z-20 shrink-0 w-full max-w-full px-2.5 sm:px-5 py-1.5 sm:py-2.5 border-t border-cyan-500/15 bg-slate-950/65 backdrop-blur-md flex flex-col items-center gap-1.5 overflow-hidden">
 
@@ -345,7 +345,7 @@
                 </button>
             </div>
 
-            <!-- Barra Azione Automatica Comandi Rapidi (Chiamate / Messaggi / Azioni) -->
+            <!-- Barra Azione Automatica Comandi Rapidi (Messaggi / Azioni) -->
             <div id="shortcutDispatchBar" class="hidden w-full max-w-4xl hud-panel border-emerald-400/50 rounded-xl px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-[0_0_20px_rgba(16,185,129,0.14)]">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
                     <span class="w-6 h-6 rounded-lg bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shrink-0">
@@ -357,21 +357,21 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                    <button id="btnRelaunchShortcut" type="button" class="hud-btn border-emerald-400/50 bg-emerald-950/35 hover:bg-emerald-500/25 text-emerald-200 rounded-lg px-2 py-1 text-[10px] font-orbitron flex items-center gap-1">
+                    <button id="btnRelaunchShortcut" type="button" class="hud-btn border-emerald-400/50 bg-emerald-950/35 hover:bg-emerald-500/25 text-emerald-200 rounded-lg px-2 py-1 text-[10px] font-orbitron flex items-center justify-center gap-1">
                         <i class="fa-solid fa-play"></i>
                         <span>RILANCIA</span>
                     </button>
-                    <button id="btnCopyShortcutUrl" type="button" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center gap-1">
+                    <button id="btnCopyShortcutUrl" type="button" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center justify-center gap-1">
                         <i class="fa-solid fa-copy"></i>
                         <span>URL</span>
                     </button>
-                    <button id="btnDismissShortcutBar" type="button" title="Chiudi avviso comando rapido" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-300">
+                    <button id="btnDismissShortcutBar" type="button" title="Chiudi avviso comando rapido" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-300 flex items-center justify-center">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Riquadro Compatto Flottante Espandibile per Immagini Cercate o Generate -->
+            <!-- Riquadro Compatto Flottante Espandibile per Immagini / Video -->
             <div id="jarvisImageHudCard" class="hidden w-full max-w-4xl hud-panel rounded-xl px-3 py-2 border-cyan-400/50 shadow-[0_0_22px_rgba(0,240,255,0.16)] transition-all duration-200">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -384,17 +384,18 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button id="btnToggleExpandJarvisImage" type="button" title="Espandi o riduci riquadro immagine" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center gap-1">
+                        <button id="btnToggleExpandJarvisImage" type="button" title="Espandi o riduci riquadro media" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-200 flex items-center justify-center gap-1">
                             <i id="jarvisImageExpandIcon" class="fa-solid fa-up-right-and-down-left-from-center"></i>
                             <span id="jarvisImageExpandLabel">ESPANDI</span>
                         </button>
-                        <button id="btnCloseJarvisImageCard" type="button" title="Chiudi riquadro immagine" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-300">
+                        <button id="btnCloseJarvisImageCard" type="button" title="Chiudi riquadro media" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-orbitron text-cyan-300 flex items-center justify-center">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                 </div>
                 <div id="jarvisImageBody" class="mt-2 flex flex-col items-center gap-1.5">
                     <img id="jarvisImagePreviewImg" src="" alt="Immagine J.A.R.V.I.S." class="w-36 h-20 sm:w-44 sm:h-24 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 cursor-pointer max-w-full">
+                    <video id="jarvisVideoPreviewPlayer" src="" controls playsinline preload="metadata" class="hidden w-44 h-24 sm:w-56 sm:h-32 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 max-w-full"></video>
                     <div id="jarvisImageCaptionText" class="text-[11px] font-mono-tech text-cyan-100/85 text-center truncate w-full selectable"></div>
                 </div>
             </div>
@@ -403,7 +404,7 @@
             <div id="liveCaptionContainer" class="w-full max-w-4xl hud-panel rounded-xl px-3 py-2 sm:px-4 sm:py-2.5 border-cyan-400/30 transition-colors duration-300">
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <span id="captionSpeaker" class="text-[10px] font-orbitron tracking-widest uppercase text-cyan-400 shrink-0">J.A.R.V.I.S. // CANALE NEURALE</span>
-                    <span id="orbHint" class="hidden sm:inline text-[10px] font-mono-tech text-cyan-400/80 truncate">Anelli: [01] Mic • [02] Zoom • [03] Memoria/Foto • [04] Sistema</span>
+                    <span id="orbHint" class="hidden sm:inline text-[10px] font-mono-tech text-cyan-400/80 truncate">Anelli: [01] Mic • [02] Zoom • [03] Memoria/Media • [04] Sistema</span>
                 </div>
                 <div class="modal-scroll-body max-h-32 sm:max-h-40 overflow-y-auto pr-1 selectable">
                     <p id="captionText" class="text-xs sm:text-sm font-medium text-cyan-50 leading-relaxed whitespace-pre-wrap">
@@ -412,23 +413,24 @@
                 </div>
             </div>
 
-            <!-- Anteprima Foto Allegata -->
+            <!-- Anteprima Foto o Video Allegato -->
             <div id="attachedPhotoPreviewBar" class="hidden w-full max-w-4xl hud-panel rounded-xl px-3 py-1.5 border-cyan-400/50 items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
                     <img id="attachedPhotoThumb" src="" alt="Anteprima foto allegata" class="w-9 h-9 rounded-lg object-cover border border-cyan-400/60 shrink-0 bg-slate-900">
+                    <video id="attachedVideoThumb" src="" muted playsinline preload="metadata" class="hidden w-12 h-9 rounded-lg object-cover border border-cyan-400/60 shrink-0 bg-slate-900"></video>
                     <div class="min-w-0">
-                        <div class="text-[10px] font-orbitron tracking-wider text-cyan-300 truncate">FOTO PRONTA PER L'INVIO</div>
+                        <div id="attachedMediaHeaderLabel" class="text-[10px] font-orbitron tracking-wider text-cyan-300 truncate">FOTO PRONTA PER L'INVIO</div>
                         <div id="attachedPhotoMeta" class="text-xs font-mono-tech text-cyan-200/80 truncate">immagine.jpg</div>
                     </div>
                 </div>
-                <button id="btnRemoveAttachedPhoto" type="button" title="Rimuovi foto allegata" class="hud-btn border-red-500/50 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-lg px-2.5 py-1 text-xs font-orbitron flex items-center gap-1.5">
+                <button id="btnRemoveAttachedPhoto" type="button" title="Rimuovi allegato" class="hud-btn border-red-500/50 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-lg px-2.5 py-1 text-xs font-orbitron flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-trash-can"></i>
                     <span class="hidden sm:inline">RIMUOVI</span>
                 </button>
             </div>
 
-            <!-- Input file nascosto -->
-            <input id="photoFileInput" type="file" accept="image/*" class="hidden">
+            <!-- Input file nascosto (accetta foto e video) -->
+            <input id="photoFileInput" type="file" accept="image/*,video/*" class="hidden">
 
             <!-- Barra Controlli Principali (Sempre ben contenuta nello schermo) -->
             <div class="w-full max-w-4xl flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2">
@@ -439,7 +441,7 @@
                         <span id="handsFreeLabel" class="truncate">HANDS-FREE: OFF</span>
                     </button>
 
-                    <button id="btnAttachPhoto" type="button" title="Allega una foto (o incolla con Ctrl+V / trascina)" class="hud-btn rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider text-cyan-300 relative">
+                    <button id="btnAttachPhoto" type="button" title="Allega una foto o un video (o incolla con Ctrl+V / trascina)" class="hud-btn rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider text-cyan-300 relative">
                         <i class="fa-solid fa-camera text-xs sm:text-sm"></i>
                         <span>FOTO</span>
                         <span id="photoAttachedBadge" class="hidden w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#ffaa00]"></span>
@@ -484,7 +486,7 @@
                             </p>
                         </div>
                     </div>
-                    <button type="button" onclick="closeCustomNeuronsScreen()" class="hud-btn px-3 py-2 rounded-xl font-orbitron text-[11px] sm:text-xs font-bold text-cyan-200 flex items-center gap-1.5">
+                    <button type="button" onclick="closeCustomNeuronsScreen()" class="hud-btn px-3 py-2 rounded-xl font-orbitron text-[11px] sm:text-xs font-bold text-cyan-200 flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span>TORNA ALL'ORB</span>
                     </button>
@@ -614,10 +616,10 @@
                     <div class="p-3.5 rounded-xl bg-slate-950/75 border border-cyan-500/30 flex items-start gap-3">
                         <div class="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center font-orbitron font-bold text-cyan-300 shrink-0">03</div>
                         <div>
-                            <div class="font-orbitron text-xs text-cyan-200 font-bold">ANELLO 03 — MEMORIA &amp; FOTO</div>
+                            <div class="font-orbitron text-xs text-cyan-200 font-bold">ANELLO 03 — MEMORIA &amp; MEDIA</div>
                             <p class="text-cyan-100/80 text-xs mt-1 leading-relaxed">
-                                <strong>Funzione visiva:</strong> Le tacche graduate indicano quanti record sono salvati nel <em>Memory Core</em>, mentre l'arco superiore dedicato si accende quando c'è una foto pronta da inviare.<br>
-                                <strong>Azione al tocco:</strong> Clicca sull'anello per consultare il <em>Memory Core</em> (oppure tocca l'arco foto quando attivo per rimuovere l'immagine allegata).
+                                <strong>Funzione visiva:</strong> Le tacche graduate indicano quanti record sono salvati nel <em>Memory Core</em>, mentre l'arco superiore dedicato si accende quando c'è una foto o un video pronto da inviare.<br>
+                                <strong>Azione al tocco:</strong> Clicca sull'anello per consultare il <em>Memory Core</em> (oppure tocca l'arco media quando attivo per rimuovere l'allegato).
                             </p>
                         </div>
                     </div>
@@ -635,7 +637,7 @@
                 </div>
 
                 <div class="shrink-0 mt-3 pt-3 border-t border-cyan-500/25 flex justify-end">
-                    <button type="button" onclick="closeRingsLegendModal()" class="hud-btn px-5 py-2 rounded-xl font-orbitron text-xs font-bold text-cyan-200">
+                    <button type="button" onclick="closeRingsLegendModal()" class="hud-btn px-5 py-2 rounded-xl font-orbitron text-xs font-bold text-cyan-200 flex items-center justify-center">
                         CHIUDI LEGENDA
                     </button>
                 </div>
@@ -678,7 +680,7 @@
 
                 <form id="addFactForm" class="flex gap-2">
                     <input id="newFactInput" type="text" placeholder="Es. Visita dal dottore giovedì alle 10..." class="flex-1 min-w-0 bg-slate-950/70 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-cyan-500/50 outline-none focus:border-cyan-400 selectable">
-                    <button type="submit" class="hud-btn px-3 py-2 rounded-xl text-cyan-300 text-xs font-orbitron">
+                    <button type="submit" class="hud-btn px-3 py-2 rounded-xl text-cyan-300 text-xs font-orbitron flex items-center justify-center">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 </form>
@@ -778,7 +780,7 @@
                             </div>
                         </div>
 
-                        <!-- Sezione Comandi Rapidi Apple (Shortcuts) -->
+                        <!-- Sezione Comandi Rapidi Apple (Shortcuts) & Counter Messaggi -->
                         <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-emerald-500/35 space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <div class="flex items-center gap-2 min-w-0">
@@ -786,6 +788,24 @@
                                     <span class="font-orbitron text-xs font-bold text-emerald-200 tracking-wider truncate">COMANDI RAPIDI APPLE (AUTOMAZIONE)</span>
                                 </div>
                                 <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 shrink-0">shortcuts://</span>
+                            </div>
+
+                            <!-- Counter Messaggi da Leggere + Pulsante Azzera Contatore Centrato -->
+                            <div class="p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/30 flex flex-col items-center text-center gap-2.5">
+                                <div class="w-full">
+                                    <div class="font-orbitron text-[10px] text-emerald-300 tracking-wider">COUNTER MESSAGGI DA LEGGERE</div>
+                                    <div id="unreadMessagesCounterStatus" class="text-xs font-mono-tech text-cyan-100 mt-0.5">0 messaggi da leggere • Reset automatico alla chiusura</div>
+                                </div>
+                                <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <button id="btnResetUnreadCounter" type="button" class="hud-btn w-full border-amber-400/50 bg-amber-950/35 hover:bg-amber-500/25 text-amber-200 rounded-xl px-3 py-2 text-[10px] font-orbitron font-bold flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                        <span>AZZERA CONTATORE</span>
+                                    </button>
+                                    <button id="btnCopyBridgeBaseUrl" type="button" class="hud-btn w-full border-cyan-400/50 bg-cyan-950/40 hover:bg-cyan-500/25 text-cyan-200 rounded-xl px-3 py-2 text-[10px] font-orbitron font-bold flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-link"></i>
+                                        <span>COPIA URL BRIDGE</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -832,7 +852,7 @@
                                         <option value="sms">SMS</option>
                                         <option value="phone">Telefono</option>
                                     </select>
-                                    <button id="btnAddContact" type="button" class="hud-btn rounded-xl px-3 py-1.5 font-orbitron text-[10px] font-bold text-emerald-200 border-emerald-400/50 flex items-center justify-center gap-1">
+                                    <button id="btnAddContact" type="button" class="hud-btn w-full rounded-xl px-3 py-1.5 font-orbitron text-[10px] font-bold text-emerald-200 border-emerald-400/50 flex items-center justify-center gap-1">
                                         <i class="fa-solid fa-user-plus"></i>
                                         <span>AGGIUNGI</span>
                                     </button>
@@ -844,14 +864,12 @@
                             <div class="p-2.5 rounded-xl bg-emerald-950/30 border border-emerald-500/25 text-[11px] text-cyan-100/85 space-y-1.5 selectable">
                                 <div class="font-orbitron text-[10px] text-emerald-300 font-bold">GUIDA RAPIDA COMANDI RAPIDI APPLE (iOS / iPadOS / macOS)</div>
                                 <p class="leading-relaxed">
-                                    Crea in Comandi Rapidi gli shortcut con i nomi configurati sopra (<strong>JARVIS Chiama</strong>, <strong>JARVIS Messaggio</strong>, <strong>JARVIS Sveglia</strong>, <strong>JARVIS Promemoria</strong>) che ricevono il JSON in <strong>Input di Comando Rapido</strong>:
+                                    Per passare i messaggi da leggere a J.A.R.V.I.S., apri l'URL della tua web app con <code class="text-emerald-300">?messaggi=[numero]</code> (es. <code class="text-cyan-200">https://.../jarvis/?messaggi=3</code>). Alla chiusura di J.A.R.V.I.S. il counter torna automaticamente a <code class="text-emerald-300">0</code>.
                                 </p>
                                 <ol class="list-decimal list-inside space-y-0.5 text-[11px] font-mono-tech text-cyan-200/90">
-                                    <li><strong>Ottieni Dizionario da Input</strong> (oppure usa direttamente l'<em>Input di Comando Rapido</em>).</li>
+                                    <li>Crea in Comandi Rapidi gli shortcut (<strong>JARVIS Chiama</strong>, <strong>JARVIS Messaggio</strong>, <strong>JARVIS Sveglia</strong>, <strong>JARVIS Promemoria</strong>) che ricevono il JSON in <strong>Input di Comando Rapido</strong>.</li>
                                     <li>Leggi le chiavi: <code class="text-emerald-300">action</code> (<code class="text-cyan-200">call</code> / <code class="text-cyan-200">message</code> / <code class="text-cyan-200">alarm</code> / <code class="text-cyan-200">reminder</code> / <code class="text-cyan-200">shortcut</code>), <code class="text-emerald-300">phone</code>, <code class="text-emerald-300">contact</code>, <code class="text-emerald-300">channel</code>, <code class="text-emerald-300">message</code>, <code class="text-emerald-300">time</code>, <code class="text-emerald-300">label</code>, <code class="text-emerald-300">title</code>, <code class="text-emerald-300">minutesFromNow</code>, <code class="text-emerald-300">isTomorrow</code>.</li>
-                                    <li>Se <code class="text-emerald-300">action = call</code> → azione <strong>Chiama</strong> su <code class="text-emerald-300">phone</code>. Se <code class="text-emerald-300">action = message</code> → azione <strong>Invia Messaggio</strong> / <strong>Invia messaggio via WhatsApp</strong> a <code class="text-emerald-300">phone</code> con testo <code class="text-emerald-300">message</code>.</li>
-                                    <li>Se <code class="text-emerald-300">action = alarm</code> → azione <strong>Aggiungi sveglia</strong> all'orario <code class="text-emerald-300">time</code> con etichetta <code class="text-emerald-300">label</code>. Se <code class="text-emerald-300">action = reminder</code> → azione <strong>Aggiungi nuovo promemoria</strong> con titolo <code class="text-emerald-300">title</code> all'orario/scadenza <code class="text-emerald-300">time</code>.</li>
-                                    <li><em>Nota:</em> per l'invio o la creazione senza conferma su iOS/macOS, disattiva <em>"Chiedi prima di inviare/eseguire"</em> o configura la conferma nella singola azione del Comando Rapido secondo le regole del sistema operativo.</li>
+                                    <li>Esegui l'azione corrispondente su iOS/macOS e disattiva le conferme superflue nelle singole azioni secondo le impostazioni di sistema.</li>
                                 </ol>
                             </div>
                         </div>
@@ -869,12 +887,12 @@
                         </div>
                     </div>
 
-                    <div class="shrink-0 flex flex-wrap gap-2 pt-3 mt-3 border-t border-cyan-500/25">
-                        <button type="button" id="btnTestVoice" class="hud-btn py-2.5 px-4 rounded-xl font-orbitron text-xs text-cyan-300 flex items-center justify-center gap-2">
+                    <div class="shrink-0 grid grid-cols-1 sm:grid-cols-2 gap-2 pt-3 mt-3 border-t border-cyan-500/25">
+                        <button type="button" id="btnTestVoice" class="hud-btn w-full py-2.5 px-4 rounded-xl font-orbitron text-xs text-cyan-300 flex items-center justify-center gap-2">
                             <i class="fa-solid fa-waveform-lines"></i>
                             <span>TEST VOCE</span>
                         </button>
-                        <button type="submit" class="flex-1 min-w-[160px] py-2.5 px-5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-orbitron text-xs sm:text-sm font-bold text-white tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] transition cursor-pointer">
+                        <button type="submit" class="w-full py-2.5 px-5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 font-orbitron text-xs sm:text-sm font-bold text-white tracking-wider shadow-[0_0_20px_rgba(0,240,255,0.3)] flex items-center justify-center transition cursor-pointer">
                             SALVA E INIZIALIZZA
                         </button>
                     </div>
@@ -891,9 +909,9 @@
                 <i class="fa-solid fa-triangle-exclamation text-red-400 text-3xl mb-2"></i>
                 <h3 class="font-orbitron font-bold text-base text-white mb-1">CANCELLARE IL MEMORY CORE?</h3>
                 <p class="text-xs sm:text-sm text-cyan-100/80 mb-4">Tutti i messaggi, i ricordi, la rubrica rapida e i neuroni personalizzati salvati verranno eliminati definitivamente.</p>
-                <div class="flex flex-wrap gap-2.5">
-                    <button id="btnCancelReset" type="button" class="hud-btn flex-1 min-w-[110px] py-2 rounded-xl font-orbitron text-xs text-cyan-200">ANNULLA</button>
-                    <button id="btnConfirmReset" type="button" class="flex-1 min-w-[110px] py-2 rounded-xl bg-red-500/30 hover:bg-red-500/50 border border-red-400 font-orbitron text-xs font-bold text-white cursor-pointer">ELIMINA TUTTO</button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btnCancelReset" type="button" class="hud-btn w-full py-2 rounded-xl font-orbitron text-xs text-cyan-200 flex items-center justify-center">ANNULLA</button>
+                    <button id="btnConfirmReset" type="button" class="w-full py-2 rounded-xl bg-red-500/30 hover:bg-red-500/50 border border-red-400 font-orbitron text-xs font-bold text-white flex items-center justify-center cursor-pointer">ELIMINA TUTTO</button>
                 </div>
             </div>
         </div>
@@ -911,12 +929,14 @@
         const PRESET_MODELS = ['gemini-3.5-flash-lite'];
         const FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
         const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+        const MAX_VIDEO_BYTES = 35 * 1024 * 1024;
+        const MAX_VIDEO_KEYFRAMES = 6;
         const MAX_OUTPUT_TOKENS_LIMIT = 4096;
 
         const DEFAULT_SYSTEM_PROMPT = `Sei J.A.R.V.I.S. (Just A Rather Very Intelligent System), l'intelligenza artificiale avanzata creata da Tony Stark.
 Parli sempre in italiano con un tono elegante, colto, estremamente efficiente, leale e con un pizzico di sottile umorismo britannico quando appropriato.
 Chiami l'utente "Signore" (o con il suo nome se te lo ha rivelato).
-Quando l'utente allega una foto o un'immagine, analizzala con precisione, descrivine gli elementi rilevanti e rispondi alla richiesta o alla domanda associata.
+Quando l'utente allega una foto, un'immagine o un video (rappresentato da fotogrammi chiave cronologici con timestamp), analizzali con precisione, descrivine gli elementi rilevanti e l'evoluzione della scena e rispondi alla richiesta o alla domanda associata.
 Completa sempre ogni frase e ogni spiegazione fino alla fine senza troncare a metà.
 Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in passato: usa queste informazioni in modo naturale per dimostrare continuità e attenzione.`;
 
@@ -937,7 +957,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             SHORTCUT_REMINDER: 'jarvis_shortcut_reminder_name',
             SHORTCUT_SAVE_MEMORY: 'jarvis_shortcut_save_memory',
             SHORTCUT_XCALLBACK: 'jarvis_shortcut_xcallback',
-            QUICK_CONTACTS: 'jarvis_quick_contacts'
+            QUICK_CONTACTS: 'jarvis_quick_contacts',
+            UNREAD_MSG_COUNTER: 'jarvis_unread_messages_counter',
+            ANNOUNCED_MSG_ITEMS: 'jarvis_announced_messages_items'
         };
 
         // Accesso sicuro a localStorage per ambienti sandbox/anteprima restrittivi
@@ -990,8 +1012,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         let customNeurons = {}; // { [neuronIndex]: { id, color, name, link, updatedAt } }
         let quickContacts = []; // [{ id, name, phone, channel }]
         let attachedPhoto = null;
+        let attachedVideo = null;
         let editingNeuronIndex = null;
         let lastDispatchedShortcutUrl = '';
+
+        // Counter messaggi da leggere (si azzera a 0 alla chiusura di J.A.R.V.I.S.)
+        let unreadMessagesCount = 0;
+        let announcedMessageItems = [];
 
         // Riferimenti DOM principali
         const appShell = document.getElementById('appShell');
@@ -1009,6 +1036,93 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         const maxPinchFreezeControl = document.getElementById('maxPinchFreezeControl');
         const freezeBtnIcon = document.getElementById('freezeBtnIcon');
         const freezeBtnLabel = document.getElementById('freezeBtnLabel');
+
+        function hasAttachedMedia() {
+            return Boolean(attachedPhoto || attachedVideo);
+        }
+
+        // --- COUNTER MESSAGGI DA LEGGERE & RESET ALLA CHIUSURA ---
+        function updateUnreadCounterUI() {
+            const statusEl = document.getElementById('unreadMessagesCounterStatus');
+            if (!statusEl) return;
+            const label = unreadMessagesCount === 1
+                ? '1 messaggio da leggere'
+                : `${unreadMessagesCount} messaggi da leggere`;
+            statusEl.textContent = `${label} • Reset automatico a 0 alla chiusura`;
+        }
+
+        function persistUnreadCounterState() {
+            safeStorageSet(STORAGE_KEYS.UNREAD_MSG_COUNTER, String(Math.max(0, unreadMessagesCount)));
+            safeStorageSet(STORAGE_KEYS.ANNOUNCED_MSG_ITEMS, JSON.stringify(announcedMessageItems));
+            updateUnreadCounterUI();
+        }
+
+        function resetUnreadMessagesCounter(notifyUser = false) {
+            unreadMessagesCount = 0;
+            announcedMessageItems = [];
+            persistUnreadCounterState();
+            if (notifyUser) {
+                showToast('Counter messaggi azzerato a 0.', 'info');
+            }
+        }
+
+        function ingestIncomingMessagesFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search || '');
+                const rawMsg = params.get('messaggi') ?? params.get('messages') ?? params.get('msg');
+
+                const storedCount = parseInt(safeStorageGet(STORAGE_KEYS.UNREAD_MSG_COUNTER) || '0', 10);
+                unreadMessagesCount = Number.isFinite(storedCount) && storedCount > 0 ? storedCount : 0;
+
+                try {
+                    const rawAnn = safeStorageGet(STORAGE_KEYS.ANNOUNCED_MSG_ITEMS);
+                    announcedMessageItems = rawAnn ? JSON.parse(rawAnn) : [];
+                    if (!Array.isArray(announcedMessageItems)) announcedMessageItems = [];
+                } catch (_) {
+                    announcedMessageItems = [];
+                }
+
+                if (rawMsg !== null && String(rawMsg).trim() !== '') {
+                    const trimmed = String(rawMsg).trim();
+                    const numericVal = Number(trimmed);
+                    if (!Number.isNaN(numericVal) && /^-?\d+$/.test(trimmed)) {
+                        const incomingNum = Math.max(0, parseInt(trimmed, 10));
+                        if (incomingNum > 0) {
+                            unreadMessagesCount = Math.max(unreadMessagesCount, incomingNum);
+                        }
+                    } else {
+                        const parts = trimmed
+                            .split(/[,;|]+/)
+                            .map(p => p.trim())
+                            .filter(Boolean);
+                        const newItems = parts.filter(p => !announcedMessageItems.includes(p.toLowerCase()));
+                        if (newItems.length > 0) {
+                            unreadMessagesCount += newItems.length;
+                            newItems.forEach(item => {
+                                if (!announcedMessageItems.includes(item.toLowerCase())) {
+                                    announcedMessageItems.push(item.toLowerCase());
+                                }
+                            });
+                        }
+                    }
+
+                    // Pulisce i parametri dall'URL senza ricaricare la pagina
+                    if (window.history && typeof window.history.replaceState === 'function') {
+                        const cleanUrl = `${window.location.pathname}${window.location.hash || ''}`;
+                        window.history.replaceState({}, document.title, cleanUrl);
+                    }
+                }
+
+                persistUnreadCounterState();
+            } catch (_) {
+                unreadMessagesCount = 0;
+                updateUnreadCounterUI();
+            }
+        }
+
+        function getBridgeBaseUrl() {
+            return `${window.location.origin}${window.location.pathname}`;
+        }
 
         // --- AUTOMAZIONE COMANDI RAPIDI APPLE (SHORTCUTS URL SCHEME) ---
         function normalizePhoneNumber(raw) {
@@ -1570,123 +1684,190 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const neuronsCount = neuronEntries.length;
             const segments = [];
 
+            if (unreadMessagesCount > 0) {
+                const msgLabel = unreadMessagesCount === 1
+                    ? '1 messaggio da leggere'
+                    : `${unreadMessagesCount} messaggi da leggere`;
+                segments.push({
+                    key: 'unread_messages',
+                    label: 'MESSAGGI DA LEGGERE',
+                    value: msgLabel,
+                    isCount: true,
+                    accent: 'amber',
+                    speech: unreadMessagesCount === 1
+                        ? 'Hai 1 messaggio da leggere'
+                        : `Hai ${unreadMessagesCount} messaggi da leggere`
+                });
+            }
+
             if (neuronsCount > 0) {
                 const labels = neuronEntries.slice(0, 6).map(n => n.name ? n.name : `neurone ${n.id + 1}`);
                 segments.push({
                     key: 'neurons',
-                    label: 'NEURONI',
-                    value: String(neuronsCount),
-                    isCount: true,
+                    label: 'NEURONI CHIAVE',
+                    value: `${neuronsCount} (${labels.join(', ')})`,
+                    isCount: false,
                     accent: 'cyan',
-                    speech: `I neuroni personalizzati salvati sono ${neuronsCount}: ${labels.join(', ')}`
+                    speech: `I neuroni chiave salvati sono ${neuronsCount}: ${labels.join(', ')}`
                 });
             }
+
+            const conversationalCommandRegex = /^(?:jarvis|ehi\s+jarvis|ciao\s+jarvis|per\s+favore|gentilmente|potresti|puoi|vorrei|mi\s+(?:dici|ricordi|imposti|metti|attivi|crei|cerchi|mostri|generi|scrivi|chiami)|dimmi|che\s+(?:ore\s+sono|giorno\s+è|tempo\s+fa)|a\s+che\s+ora|quando\s+(?:è|sono|ho)|come\s+(?:stai|funziona|posso)|cosa\s+(?:sai|ricordi|c'è|abbiamo)|imposta\s+(?:una\s+|la\s+)?sveglia|metti\s+(?:una\s+|la\s+)?sveglia|attiva\s+(?:una\s+|la\s+)?sveglia|ricordami|ricorda\s+di)/i;
 
             const alarmRegex = /\b(svegli\w*)\b/i;
             const visitRegex = /\b(dottor\w*|medic\w*|visit\w*|appuntament\w*|specialista|dentist\w*|oculist\w*)\b/i;
             const pillRegex = /\b(pillol\w*|pastigl\w*|farmac\w*|compres\w*|gocci\w*|terapi\w*)\b/i;
-            const timeRegex = /\b(?:alle\s*)?\d{1,2}(?:[:.]\d{2})\b|\b(?:alle\s*\d{1,2})\b/i;
-            const generalEventRegex = /\b(riunion\w*|call|chiamar\w*|pagar\w*|bollett\w*|ritirar\w*|spedir\w*|prenotar\w*|allenament\w*|partit\w*|domani|stamattina|stasera|pomeriggio)\b/i;
+            const importantKeyRegex = /\b(important\w*|chiave|urgent\w*|scadenz\w*|riunion\w*|esame|analisi|volo|treno|pagament\w*|bollett\w*|promemoria)\b/i;
 
-            const seen = new Set();
-            const alarms = [];
+            const timeMatchRegex = /\b(?:alle(?:\s+ore)?|ore)\s*(\d{1,2}(?:[:.]\d{2})?)\b/i;
+
+            const seenKeys = new Set();
+            let hasAlarmSet = false;
+            const alarmTimes = [];
             const visits = [];
             const pills = [];
-            const otherEvents = [];
+            const keyMemories = [];
 
-            const inspectText = (raw) => {
+            const extractCleanImportantPhrase = (raw) => {
+                if (!raw || typeof raw !== 'string') return '';
+                let cleaned = raw
+                    .replace(/^\[(?:Foto|Video)\s+allegat[oa]:[^\]]*\]\s*/i, '')
+                    .replace(/\b(?:sveglia|promemoria)\s+(?:impostat[ao]|registrat[ao]|salvat[ao])\s*:\s*/i, '')
+                    .trim();
+
+                if (/^(?:imposta|metti|attiva|crea|aggiungi)\s+(?:una\s+|la\s+)?sveglia\b/i.test(cleaned)) {
+                    const tMatch = cleaned.match(timeMatchRegex);
+                    const lblMatch = cleaned.replace(/^(?:imposta|metti|attiva|crea|aggiungi)\s+(?:una\s+|la\s+)?sveglia\b/i, '')
+                        .replace(/\b(?:domani|stamattina|stasera|pomeriggio|alle(?:\s+ore)?|ore)\s*\d{1,2}(?:[:.]\d{2})?\b/gi, '')
+                        .replace(/\btra\s+\d{1,3}\s*(?:minuto|minuti|min|ora|ore)\b/gi, '')
+                        .replace(/^[\s:,-]+|[\s.!?,;]+$/g, '')
+                        .trim();
+                    if (tMatch && lblMatch) return `Sveglia alle ${tMatch[1]} (${lblMatch})`;
+                    if (tMatch) return `Sveglia alle ${tMatch[1]}`;
+                    return 'Sveglia impostata';
+                }
+
+                if (conversationalCommandRegex.test(cleaned) || cleaned.endsWith('?')) {
+                    return '';
+                }
+
+                cleaned = cleaned.replace(/^[\s:,-]+|[\s.!?,;]+$/g, '').trim();
+                if (cleaned.length < 3 || cleaned.length > 220) return '';
+                return cleaned;
+            };
+
+            const inspectKeyMemoryRecord = (raw, isExplicitSavedFact = false) => {
                 if (!raw || typeof raw !== 'string') return;
                 const pieces = raw
-                    .replace(/^\[Foto allegata:[^\]]*\]\s*/i, '')
                     .split(/(?<=[.!?;])\s+|\s+-\s+|\s*;\s*/)
                     .map(s => s.trim())
                     .filter(Boolean);
 
                 for (const piece of pieces) {
-                    if (piece.length < 4 || piece.length > 260) continue;
-                    const normKey = piece.toLowerCase();
-                    if (seen.has(normKey)) continue;
+                    const lowerPiece = piece.toLowerCase();
+                    const isAlarm = alarmRegex.test(piece);
 
-                    const hasAlarm = alarmRegex.test(piece);
-                    const hasVisit = visitRegex.test(piece);
-                    const hasPill = pillRegex.test(piece);
-                    const hasTime = timeRegex.test(piece);
-                    const hasEvent = generalEventRegex.test(piece);
+                    if (isAlarm) {
+                        hasAlarmSet = true;
+                        const tm = piece.match(timeMatchRegex);
+                        if (tm && tm[1]) {
+                            const normTime = tm[1].replace('.', ':');
+                            if (!alarmTimes.includes(normTime)) alarmTimes.push(normTime);
+                        }
+                        continue;
+                    }
 
-                    if (hasAlarm) {
-                        seen.add(normKey);
-                        alarms.push(piece);
-                    } else if (hasVisit) {
-                        seen.add(normKey);
-                        visits.push(piece);
-                    } else if (hasPill) {
-                        seen.add(normKey);
-                        pills.push(piece);
-                    } else if (hasEvent || hasTime) {
-                        seen.add(normKey);
-                        otherEvents.push(piece);
+                    if (conversationalCommandRegex.test(piece) || piece.endsWith('?')) {
+                        continue;
+                    }
+
+                    const cleanPhrase = extractCleanImportantPhrase(piece);
+                    if (!cleanPhrase) continue;
+
+                    const dedupKey = cleanPhrase.toLowerCase();
+                    if (seenKeys.has(dedupKey)) continue;
+
+                    if (visitRegex.test(piece)) {
+                        seenKeys.add(dedupKey);
+                        visits.push(cleanPhrase);
+                    } else if (pillRegex.test(piece)) {
+                        seenKeys.add(dedupKey);
+                        pills.push(cleanPhrase);
+                    } else if (isExplicitSavedFact || importantKeyRegex.test(piece)) {
+                        seenKeys.add(dedupKey);
+                        keyMemories.push(cleanPhrase);
+                    } else if (lowerPiece.startsWith('promemoria')) {
+                        seenKeys.add(dedupKey);
+                        keyMemories.push(cleanPhrase);
                     }
                 }
             };
 
             for (let i = 0; i < savedFacts.length; i++) {
-                inspectText(savedFacts[i]);
+                inspectKeyMemoryRecord(savedFacts[i], true);
             }
-            for (let i = Math.max(0, chatHistory.length - 30); i < chatHistory.length; i++) {
+
+            for (let i = Math.max(0, chatHistory.length - 16); i < chatHistory.length; i++) {
                 const msg = chatHistory[i];
-                if (msg && msg.role === 'user') {
-                    inspectText(msg.text);
-                }
+                if (!msg || !msg.text) continue;
+                inspectKeyMemoryRecord(msg.text, false);
+            }
+
+            if (hasAlarmSet) {
+                const alarmSummaryDisplay = alarmTimes.length > 0
+                    ? `C'è una sveglia impostata (${alarmTimes.join(', ')})`
+                    : `C'è una sveglia impostata`;
+                const alarmSpeech = alarmTimes.length > 0
+                    ? `C'è una sveglia impostata alle ${alarmTimes.join(' e alle ')}`
+                    : `C'è una sveglia impostata`;
+
+                segments.push({
+                    key: 'alarms',
+                    label: 'SVEGLIA ATTIVA',
+                    value: alarmSummaryDisplay,
+                    isCount: false,
+                    accent: 'amber',
+                    speech: alarmSpeech
+                });
             }
 
             if (visits.length > 0) {
                 segments.push({
                     key: 'visits',
-                    label: visits.length === 1 ? 'VISITA' : 'VISITE',
-                    value: visits.slice(0, 5).join(' • '),
+                    label: visits.length === 1 ? 'VISITA CHIAVE' : 'VISITE CHIAVE',
+                    value: visits.slice(0, 4).join(' • '),
                     isCount: false,
                     accent: 'cyan',
-                    speech: `Per quanto riguarda le visite o appuntamenti: ${visits.slice(0, 5).join(', ')}`
-                });
-            }
-
-            if (alarms.length > 0) {
-                segments.push({
-                    key: 'alarms',
-                    label: 'SVEGLIE',
-                    value: alarms.slice(0, 5).join(' • '),
-                    isCount: false,
-                    accent: 'amber',
-                    speech: `Le sveglie rilevate sono: ${alarms.slice(0, 5).join(', ')}`
+                    speech: `Ricordo chiave su visite e appuntamenti: ${visits.slice(0, 4).join(', ')}`
                 });
             }
 
             if (pills.length > 0) {
                 segments.push({
                     key: 'pills',
-                    label: 'PILLOLE',
-                    value: pills.slice(0, 5).join(' • '),
+                    label: 'TERAPIA CHIAVE',
+                    value: pills.slice(0, 4).join(' • '),
                     isCount: false,
                     accent: 'cyan',
-                    speech: `Ricordo anche l'assunzione di: ${pills.slice(0, 5).join(', ')}`
+                    speech: `Ricordo chiave su farmaci e pillole: ${pills.slice(0, 4).join(', ')}`
                 });
             }
 
-            if (otherEvents.length > 0) {
+            if (keyMemories.length > 0) {
                 segments.push({
-                    key: 'events',
-                    label: 'IMPEGNI IN MEMORIA',
-                    value: otherEvents.slice(0, 5).join(' • '),
+                    key: 'key_memories',
+                    label: 'RICORDI CHIAVE',
+                    value: keyMemories.slice(0, 5).join(' • '),
                     isCount: false,
                     accent: 'cyan',
-                    speech: `Dalla memoria risultano inoltre: ${otherEvents.slice(0, 5).join(', ')}`
+                    speech: `Ricordi chiave in memoria: ${keyMemories.slice(0, 5).join(', ')}`
                 });
             }
 
             if (segments.length === 0) {
                 return {
                     segments: [],
-                    fullSpeech: 'Buongiorno Signore. Non c\'è niente.'
+                    fullSpeech: 'Buongiorno Signore. Non hai messaggi da leggere né ricordi chiave salvati.'
                 };
             }
 
@@ -2082,22 +2263,66 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             }
         }
 
-        // --- GESTIONE ALLEGATO FOTO ---
+        // --- GESTIONE ALLEGATO FOTO E VIDEO (CON ESTRAZIONE FOTOGRAMMI CHIAVE) ---
+        function formatVideoTimestamp(sec) {
+            const totalSec = Math.max(0, Math.floor(sec || 0));
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
         function updateAttachedPhotoUI() {
             const bar = document.getElementById('attachedPhotoPreviewBar');
-            const thumb = document.getElementById('attachedPhotoThumb');
+            const photoThumb = document.getElementById('attachedPhotoThumb');
+            const videoThumb = document.getElementById('attachedVideoThumb');
+            const headerLabel = document.getElementById('attachedMediaHeaderLabel');
             const meta = document.getElementById('attachedPhotoMeta');
             const badge = document.getElementById('photoAttachedBadge');
 
             if (attachedPhoto) {
-                thumb.src = attachedPhoto.dataUrl;
+                if (videoThumb) {
+                    videoThumb.pause();
+                    videoThumb.removeAttribute('src');
+                    videoThumb.classList.add('hidden');
+                }
+                if (photoThumb) {
+                    photoThumb.src = attachedPhoto.dataUrl;
+                    photoThumb.classList.remove('hidden');
+                }
+                if (headerLabel) headerLabel.textContent = 'FOTO PRONTA PER L\'INVIO';
                 const kb = Math.max(1, Math.round(attachedPhoto.size / 1024));
                 meta.textContent = `${attachedPhoto.name} (${attachedPhoto.mimeType}, ${kb} KB)`;
                 bar.classList.remove('hidden');
                 bar.classList.add('flex');
                 badge.classList.remove('hidden');
+            } else if (attachedVideo) {
+                if (photoThumb) {
+                    photoThumb.src = '';
+                    photoThumb.classList.add('hidden');
+                }
+                if (videoThumb) {
+                    videoThumb.src = attachedVideo.objectUrl;
+                    videoThumb.classList.remove('hidden');
+                }
+                if (headerLabel) headerLabel.textContent = 'VIDEO PRONTO PER L\'ANALISI';
+                const mb = (attachedVideo.size / (1024 * 1024)).toFixed(2);
+                const durStr = formatVideoTimestamp(attachedVideo.durationSec);
+                const frameCount = attachedVideo.keyframes ? attachedVideo.keyframes.length : 0;
+                meta.textContent = `${attachedVideo.name} (${durStr}, ${mb} MB, ${frameCount} fotogrammi chiave)`;
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+                badge.classList.remove('hidden');
             } else {
-                thumb.src = '';
+                if (photoThumb) {
+                    photoThumb.src = '';
+                    photoThumb.classList.remove('hidden');
+                }
+                if (videoThumb) {
+                    videoThumb.pause();
+                    videoThumb.removeAttribute('src');
+                    videoThumb.classList.add('hidden');
+                }
+                if (headerLabel) headerLabel.textContent = 'FOTO PRONTA PER L\'INVIO';
                 meta.textContent = '';
                 bar.classList.add('hidden');
                 bar.classList.remove('flex');
@@ -2117,6 +2342,11 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 showToast('Immagine troppo pesante (limite 6 MB).', 'warn');
                 return;
             }
+
+            if (attachedVideo && attachedVideo.objectUrl) {
+                try { URL.revokeObjectURL(attachedVideo.objectUrl); } catch (_) {}
+            }
+            attachedVideo = null;
 
             const reader = new FileReader();
             reader.onload = (ev) => {
@@ -2141,8 +2371,158 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             reader.readAsDataURL(file);
         }
 
+        function extractVideoKeyframes(videoEl, durationSec, maxFrames = MAX_VIDEO_KEYFRAMES) {
+            return new Promise((resolve) => {
+                const frames = [];
+                const origW = videoEl.videoWidth || 640;
+                const origH = videoEl.videoHeight || 360;
+                const maxSide = 640;
+                const scale = Math.min(1, maxSide / Math.max(origW, origH));
+                const outW = Math.max(160, Math.round(origW * scale));
+                const outH = Math.max(90, Math.round(origH * scale));
+
+                const offCanvas = document.createElement('canvas');
+                offCanvas.width = outW;
+                offCanvas.height = outH;
+                const offCtx = offCanvas.getContext('2d');
+                if (!offCtx) {
+                    resolve([]);
+                    return;
+                }
+
+                const safeDuration = (Number.isFinite(durationSec) && durationSec > 0.2) ? durationSec : 3;
+                const count = Math.min(maxFrames, Math.max(2, Math.ceil(safeDuration / 2.5)));
+                const timestamps = [];
+                for (let i = 0; i < count; i++) {
+                    const ratio = count === 1 ? 0.5 : (i / (count - 1)) * 0.92;
+                    timestamps.push(Number((safeDuration * ratio).toFixed(2)));
+                }
+
+                let idx = 0;
+                const captureCurrentFrame = () => {
+                    try {
+                        offCtx.drawImage(videoEl, 0, 0, outW, outH);
+                        const dataUrl = offCanvas.toDataURL('image/jpeg', 0.72);
+                        const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : '';
+                        if (base64) {
+                            frames.push({
+                                timeSec: timestamps[idx],
+                                timestampLabel: formatVideoTimestamp(timestamps[idx]),
+                                mimeType: 'image/jpeg',
+                                base64Data: base64,
+                                dataUrl: dataUrl
+                            });
+                        }
+                    } catch (_) {}
+
+                    idx++;
+                    if (idx < timestamps.length) {
+                        seekTo(timestamps[idx]);
+                    } else {
+                        resolve(frames);
+                    }
+                };
+
+                const seekTo = (targetSec) => {
+                    let settled = false;
+                    const onSeeked = () => {
+                        if (settled) return;
+                        settled = true;
+                        videoEl.removeEventListener('seeked', onSeeked);
+                        captureCurrentFrame();
+                    };
+                    videoEl.addEventListener('seeked', onSeeked);
+                    try {
+                        videoEl.currentTime = Math.min(Math.max(0, targetSec), Math.max(0, safeDuration - 0.05));
+                    } catch (_) {
+                        videoEl.removeEventListener('seeked', onSeeked);
+                        captureCurrentFrame();
+                    }
+                    setTimeout(() => {
+                        if (!settled) {
+                            settled = true;
+                            videoEl.removeEventListener('seeked', onSeeked);
+                            captureCurrentFrame();
+                        }
+                    }, 900);
+                };
+
+                seekTo(timestamps[0]);
+            });
+        }
+
+        async function attachVideoFile(file) {
+            if (!file) return;
+            const mimeType = file.type || 'video/mp4';
+            if (!mimeType.startsWith('video/')) {
+                showToast('Seleziona un file video valido (MP4, MOV, WebM...).', 'warn');
+                return;
+            }
+            if (file.size > MAX_VIDEO_BYTES) {
+                showToast('Video troppo pesante (limite 35 MB).', 'warn');
+                return;
+            }
+
+            clearAttachedPhoto();
+            if (attachedVideo && attachedVideo.objectUrl) {
+                try { URL.revokeObjectURL(attachedVideo.objectUrl); } catch (_) {}
+            }
+            attachedVideo = null;
+
+            const objectUrl = URL.createObjectURL(file);
+            showToast('Estrazione fotogrammi chiave dal video in corso...', 'info');
+
+            const probeVideo = document.createElement('video');
+            probeVideo.preload = 'metadata';
+            probeVideo.muted = true;
+            probeVideo.playsInline = true;
+            probeVideo.src = objectUrl;
+
+            await new Promise((resolve) => {
+                let done = false;
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    resolve();
+                };
+                probeVideo.addEventListener('loadedmetadata', finish, { once: true });
+                probeVideo.addEventListener('error', finish, { once: true });
+                setTimeout(finish, 2500);
+            });
+
+            const durationSec = Number.isFinite(probeVideo.duration) ? probeVideo.duration : 0;
+            const keyframes = await extractVideoKeyframes(probeVideo, durationSec, MAX_VIDEO_KEYFRAMES);
+
+            attachedVideo = {
+                name: file.name || `video_${Date.now()}.mp4`,
+                mimeType: mimeType,
+                size: file.size,
+                durationSec: durationSec,
+                objectUrl: objectUrl,
+                keyframes: keyframes
+            };
+
+            updateAttachedPhotoUI();
+            playHudTone('activate');
+            showToast(`Video "${attachedVideo.name}" pronto (${keyframes.length} fotogrammi estratti).`, 'success');
+        }
+
+        function attachMediaFile(file) {
+            if (!file) return;
+            const mimeType = (file.type || '').toLowerCase();
+            if (mimeType.startsWith('video/') || /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(file.name || '')) {
+                attachVideoFile(file);
+            } else {
+                attachImageFile(file);
+            }
+        }
+
         function clearAttachedPhoto() {
             attachedPhoto = null;
+            if (attachedVideo && attachedVideo.objectUrl) {
+                try { URL.revokeObjectURL(attachedVideo.objectUrl); } catch (_) {}
+            }
+            attachedVideo = null;
             updateAttachedPhotoUI();
         }
 
@@ -2206,7 +2586,6 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         let pinchStartDist = 0;
         let pinchStartGroupScale = 1.0;
 
-        // Parametri interpolati con filtro passa-basso ampio per un movimento lento, morbido e privo di tremolii
         const smoothMotion = {
             pulseScale: 1.0,
             linkAlphaBase: 0.16,
@@ -2216,12 +2595,12 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         };
 
         const RING_HINTS = {
-            none: 'Anelli: [01] Mic • [02] Zoom • [03] Memoria/Foto • [04] Sistema',
+            none: 'Anelli: [01] Mic • [02] Zoom • [03] Memoria/Media • [04] Sistema',
             orb: 'ORB NEURALE (400 NODI) // Trascina per ruotare • Pinch 2 dita fino a 2.40× per allargare Orb + anelli',
             ring1: 'ANELLO 01 [AUDIO / MIC] // Tocca per attivare o silenziare Hands-Free',
             ring2: 'ANELLO 02 [ZOOM ORB] // Tocca o trascina lungo l\'anello per regolare lo zoom interno',
             ring3: 'ANELLO 03 [MEMORIA] // Tocca per aprire Memory Core',
-            ring3_photo: 'ANELLO 03 [FOTO ALLEGATA] // Tocca questo arco per rimuoverla',
+            ring3_photo: 'ANELLO 03 [MEDIA ALLEGATO] // Tocca questo arco per rimuoverlo',
             ring4: 'ANELLO 04 [SISTEMA / API] // Tocca per configurare API e Comandi Rapidi'
         };
 
@@ -2488,7 +2867,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             if (dist >= ringMetrics.r1 - 10 * groupPinchScale && dist < m12) return 'ring1';
             if (dist >= m12 && dist < m23) return 'ring2';
             if (dist >= m23 && dist < m34) {
-                if (attachedPhoto && angle >= -0.45 && angle <= 0.45) return 'ring3_photo';
+                if (hasAttachedMedia() && angle >= -0.45 && angle <= 0.45) return 'ring3_photo';
                 return 'ring3';
             }
             if (dist >= m34 && dist <= outerHit) return 'ring4';
@@ -2504,6 +2883,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const labelFont = Math.max(8, Math.min(13, Math.round(r4 * 0.035))) + 'px "JetBrains Mono", monospace';
             const labelOffset = Math.max(7, Math.min(15, Math.round(r4 * 0.036)));
             const pinchThick = Math.min(1.8, Math.sqrt(groupPinchScale));
+            const mediaAttached = hasAttachedMedia();
 
             ctx.save();
 
@@ -2620,7 +3000,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             }
             ctx.restore();
 
-            // ANELLO 03: MEMORIA & FOTO
+            // ANELLO 03: MEMORIA & MEDIA
             const h3 = !splashScreenActive && hoveredZone === 'ring3';
             const h3Photo = !splashScreenActive && hoveredZone === 'ring3_photo';
             ctx.save();
@@ -2657,9 +3037,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     ctx.stroke();
                 }
 
-                ctx.strokeStyle = attachedPhoto ? (h3Photo ? '#ffffff' : '#ffaa00') : `rgba(${rgbStr}, 0.26)`;
-                ctx.lineWidth = (attachedPhoto ? (h3Photo ? 5.5 : 4.2) : 2.2) * pinchThick;
-                if (attachedPhoto) {
+                ctx.strokeStyle = mediaAttached ? (h3Photo ? '#ffffff' : '#ffaa00') : `rgba(${rgbStr}, 0.26)`;
+                ctx.lineWidth = (mediaAttached ? (h3Photo ? 5.5 : 4.2) : 2.2) * pinchThick;
+                if (mediaAttached) {
                     ctx.shadowColor = '#ffaa00';
                     ctx.shadowBlur = 12;
                 }
@@ -2668,8 +3048,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 ctx.stroke();
                 ctx.shadowBlur = 0;
 
+                const mediaTag = attachedVideo ? 'VIDEO:ATTIVO [X]' : (attachedPhoto ? 'FOTO:ATTIVA [X]' : 'MEDIA:VUOTO');
                 drawCurvedArcLabel(`03 MEM:${totalMemRecords}`, cx, cy, r3 - labelOffset, Math.PI, labelFont, `rgba(${pulseRgbStr}, ${h3 ? 1 : 0.8})`, false);
-                drawCurvedArcLabel(attachedPhoto ? 'FOTO:ATTIVA [X]' : 'FOTO:VUOTA', cx, cy, r3 - labelOffset, 0, labelFont, attachedPhoto ? '#ffcc4d' : `rgba(${pulseRgbStr}, 0.65)`, false);
+                drawCurvedArcLabel(mediaTag, cx, cy, r3 - labelOffset, 0, labelFont, mediaAttached ? '#ffcc4d' : `rgba(${pulseRgbStr}, 0.65)`, false);
             }
             ctx.restore();
 
@@ -2769,17 +3150,14 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             const t = timestamp * 0.001;
 
-            // Ritmo vocale lento e controllato durante il parlato (bassa frequenza, senza scatti o tremolii)
             const slowPhrasePulse = Math.sin(t * 2.15) * 0.5 + Math.sin(t * 1.1 + 0.5) * 0.35 + 0.15;
             const rawSpeechWave = Math.min(1, Math.max(0.18, 0.28 + Math.max(0, slowPhrasePulse) * 0.72));
 
-            // Ritmo d'ascolto lento e controllato legato al microfono con ampio filtro passa-basso
             const slowListenCadence = Math.sin(t * 2.4) * 0.5 + Math.cos(t * 1.15 + 0.3) * 0.35 + 0.15;
             const effectiveListenSignal = appState === 'listening'
                 ? Math.min(1, Math.max(micVol * 0.75, micVol > 0.05 ? (micVol * 0.65 + Math.max(0, slowListenCadence) * 0.25) : (0.16 + Math.max(0, slowListenCadence) * 0.22)))
                 : 0;
 
-            // Filtro passa-basso ampio (costante di smorzamento lenta) per eliminare ogni tremolio
             const micLerpRate = effectiveListenSignal > smoothMotion.micEnvelope ? 0.045 : 0.025;
             smoothMotion.micEnvelope += (effectiveListenSignal - smoothMotion.micEnvelope) * micLerpRate;
 
@@ -3200,7 +3578,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             } else if (zone === 'ring3_photo') {
                 clearAttachedPhoto();
                 playHudTone('deactivate');
-                showToast('Foto allegata rimossa tramite Anello 03.', 'info');
+                showToast('Media allegato rimosso tramite Anello 03.', 'info');
             } else if (zone === 'ring3') {
                 playHudTone('tick');
                 memoryDrawer.classList.remove('translate-x-full');
@@ -3409,20 +3787,20 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
                         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
                             ${safeLink ? `
-                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-cyan-200 flex items-center gap-1.5">
+                                <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-cyan-200 flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                     <span>LINK</span>
                                 </a>
                             ` : ''}
-                            <button type="button" onclick="focusNeuronOnOrb(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-cyan-300 flex items-center gap-1.5">
+                            <button type="button" onclick="focusNeuronOnOrb(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-cyan-300 flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-crosshairs"></i>
                                 <span>MOSTRA</span>
                             </button>
-                            <button type="button" onclick="openNeuronCustomizeModal(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-amber-200 border-amber-400/40 flex items-center gap-1.5">
+                            <button type="button" onclick="openNeuronCustomizeModal(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-amber-200 border-amber-400/40 flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-pen"></i>
                                 <span>MODIFICA</span>
                             </button>
-                            <button type="button" onclick="deleteCustomNeuron(${item.id})" title="Rimuovi neurone salvato" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-red-300 border-red-500/40 bg-red-950/30">
+                            <button type="button" onclick="deleteCustomNeuron(${item.id})" title="Rimuovi neurone salvato" class="hud-btn px-2.5 py-1.5 rounded-xl text-xs font-orbitron text-red-300 border-red-500/40 bg-red-950/30 flex items-center justify-center">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -3745,12 +4123,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             renderMemoryUI();
         }
 
-        function addMessageToMemory(role, text, photoMeta = null) {
+        function addMessageToMemory(role, text, mediaMeta = null) {
             chatHistory.push({
                 role,
                 text,
-                photoName: photoMeta ? photoMeta.name : null,
-                photoMimeType: photoMeta ? photoMeta.mimeType : null,
+                photoName: mediaMeta ? mediaMeta.name : null,
+                photoMimeType: mediaMeta ? mediaMeta.mimeType : null,
+                mediaKind: mediaMeta && mediaMeta.kind ? mediaMeta.kind : (mediaMeta ? 'image' : null),
                 timestamp: Date.now()
             });
             if (chatHistory.length > 120) chatHistory = chatHistory.slice(chatHistory.length - 120);
@@ -3854,14 +4233,15 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         async function processUserMessage(userText) {
             const cleanText = (userText || '').trim();
             const photoToSend = attachedPhoto;
+            const videoToSend = attachedVideo;
 
-            if ((!cleanText && !photoToSend) || isProcessing) return;
+            if ((!cleanText && !photoToSend && !videoToSend) || isProcessing) return;
 
-            if (!photoToSend && cleanText && tryExecuteAutomaticShortcutCommand(cleanText)) {
+            if (!photoToSend && !videoToSend && cleanText && tryExecuteAutomaticShortcutCommand(cleanText)) {
                 return;
             }
 
-            if (!photoToSend && cleanText && typeof window.jarvisTryHandleMediaCommand === 'function') {
+            if (!photoToSend && !videoToSend && cleanText && typeof window.jarvisTryHandleMediaCommand === 'function') {
                 const handledMedia = await window.jarvisTryHandleMediaCommand(cleanText);
                 if (handledMedia) return;
             }
@@ -3879,15 +4259,43 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             updateAppState('thinking');
             playHudTone('thinking');
 
-            const effectivePromptText = cleanText || (photoToSend ? 'Analizza questa immagine allegata e dimmi cosa osservi, Signore.' : '');
-            const memoryDisplayText = photoToSend
-                ? (cleanText ? `[Foto allegata: ${photoToSend.name}] ${cleanText}` : `[Foto allegata: ${photoToSend.name}] Analisi immagine richiesta.`)
-                : cleanText;
+            let effectivePromptText = cleanText;
+            let memoryDisplayText = cleanText;
+            let memoryMeta = null;
+
+            if (photoToSend) {
+                effectivePromptText = cleanText || 'Analizza questa immagine allegata e dimmi cosa osservi, Signore.';
+                memoryDisplayText = cleanText
+                    ? `[Foto allegata: ${photoToSend.name}] ${cleanText}`
+                    : `[Foto allegata: ${photoToSend.name}] Analisi immagine richiesta.`;
+                memoryMeta = { name: photoToSend.name, mimeType: photoToSend.mimeType, kind: 'image' };
+            } else if (videoToSend) {
+                const durLabel = formatVideoTimestamp(videoToSend.durationSec);
+                const framesCount = videoToSend.keyframes ? videoToSend.keyframes.length : 0;
+                const frameTimes = (videoToSend.keyframes || []).map(f => f.timestampLabel).join(', ');
+                effectivePromptText = cleanText
+                    ? `Analizza questo video "${videoToSend.name}" (durata ${durLabel}, ${framesCount} fotogrammi chiave ai tempi ${frameTimes}) e rispondi alla richiesta: ${cleanText}`
+                    : `Analizza questo video "${videoToSend.name}" (durata ${durLabel}, ${framesCount} fotogrammi chiave ai tempi ${frameTimes}), descrivendo ciò che accade dall'inizio alla fine.`;
+                memoryDisplayText = cleanText
+                    ? `[Video allegato: ${videoToSend.name} • ${durLabel}] ${cleanText}`
+                    : `[Video allegato: ${videoToSend.name} • ${durLabel}] Analisi video richiesta.`;
+                memoryMeta = { name: videoToSend.name, mimeType: videoToSend.mimeType, kind: 'video' };
+
+                if (typeof window.__JARVIS_PREVIEW_ATTACHED_VIDEO__ === 'function') {
+                    window.__JARVIS_PREVIEW_ATTACHED_VIDEO__(videoToSend);
+                }
+            }
 
             setCaption('TU', memoryDisplayText);
-            addMessageToMemory('user', memoryDisplayText, photoToSend);
+            addMessageToMemory('user', memoryDisplayText, memoryMeta);
 
-            if (photoToSend) clearAttachedPhoto();
+            if (photoToSend) {
+                attachedPhoto = null;
+                updateAttachedPhotoUI();
+            } else if (videoToSend) {
+                attachedVideo = null;
+                updateAttachedPhotoUI();
+            }
 
             const model = getActiveModel();
             const baseSystemPrompt = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
@@ -3911,6 +4319,16 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                         data: photoToSend.base64Data
                     }
                 });
+            } else if (videoToSend && Array.isArray(videoToSend.keyframes) && videoToSend.keyframes.length > 0) {
+                for (const kf of videoToSend.keyframes) {
+                    currentTurnParts.push({ text: `[Fotogramma al tempo ${kf.timestampLabel}]` });
+                    currentTurnParts.push({
+                        inlineData: {
+                            mimeType: kf.mimeType,
+                            data: kf.base64Data
+                        }
+                    });
+                }
             }
             currentTurnParts.push({ text: effectivePromptText });
 
@@ -3989,8 +4407,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 chatPanel.innerHTML = chatHistory.map(item => {
                     const isUser = item.role === 'user';
                     const time = new Date(item.timestamp).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    const mediaIcon = item.mediaKind === 'video' ? 'fa-video' : 'fa-image';
                     const photoBadge = item.photoName
-                        ? `<div class="inline-flex items-center gap-1.5 text-[10px] font-mono-tech px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 mb-1.5"><i class="fa-solid fa-image"></i><span>${escapeHtml(item.photoName)}</span></div><br>`
+                        ? `<div class="inline-flex items-center gap-1.5 text-[10px] font-mono-tech px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 mb-1.5"><i class="fa-solid ${mediaIcon}"></i><span>${escapeHtml(item.photoName)}</span></div><br>`
                         : '';
                     return `
                         <div class="p-3 rounded-xl border ${isUser ? 'bg-amber-950/20 border-amber-500/30 ml-4' : 'bg-cyan-950/30 border-cyan-500/30 mr-4'}">
@@ -4061,6 +4480,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 customWrapper.classList.remove('hidden');
             }
 
+            updateUnreadCounterUI();
+
             const scSettings = getShortcutSettings();
             document.getElementById('inputCallShortcutName').value = scSettings.callShortcutName;
             document.getElementById('inputMsgShortcutName').value = scSettings.msgShortcutName;
@@ -4108,6 +4529,22 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         // --- EVENT LISTENERS ---
         document.getElementById('btnOpenCustomNeurons').addEventListener('click', openCustomNeuronsScreen);
         document.getElementById('btnDrawerOpenCustomNeurons').addEventListener('click', openCustomNeuronsScreen);
+
+        document.getElementById('btnResetUnreadCounter').addEventListener('click', () => {
+            resetUnreadMessagesCounter(true);
+            playHudTone('tick');
+        });
+
+        document.getElementById('btnCopyBridgeBaseUrl').addEventListener('click', () => {
+            const baseUrl = getBridgeBaseUrl();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = baseUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            tempInput.remove();
+            showToast(`URL Bridge copiato: ${baseUrl}`, 'success');
+        });
 
         document.getElementById('btnToggleOrbFreeze').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -4246,96 +4683,102 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         });
         photoFileInput.addEventListener('change', (e) => {
             const file = e.target.files && e.target.files[0];
-            if (file) attachImageFile(file);
+            if (file) attachMediaFile(file);
         });
         document.getElementById('btnRemoveAttachedPhoto').addEventListener('click', () => {
             clearAttachedPhoto();
-            showToast('Foto rimossa.', 'info');
+            playHudTone('deactivate');
         });
 
-        window.addEventListener('paste', (e) => {
+        document.addEventListener('paste', (e) => {
+            if (splashScreenActive) return;
             const items = e.clipboardData && e.clipboardData.items;
             if (!items) return;
             for (let i = 0; i < items.length; i++) {
                 const item = items[i];
-                if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
-                    const blob = item.getAsFile();
-                    if (blob) {
-                        attachImageFile(blob);
+                if (item.kind === 'file' && item.type && (item.type.startsWith('image/') || item.type.startsWith('video/'))) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        attachMediaFile(file);
                         break;
                     }
                 }
             }
         });
 
-        const dropZoneOverlay = document.getElementById('dropZoneOverlay');
+        const dropOverlay = document.getElementById('dropZoneOverlay');
         let dragCounter = 0;
         window.addEventListener('dragenter', (e) => {
-            if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
-                e.preventDefault();
+            if (splashScreenActive) return;
+            if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
                 dragCounter++;
-                dropZoneOverlay.classList.remove('hidden');
-                dropZoneOverlay.classList.add('flex');
+                dropOverlay.classList.remove('hidden');
+                dropOverlay.classList.add('flex');
             }
         });
         window.addEventListener('dragover', (e) => {
-            if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
+            if (splashScreenActive) return;
+            if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
         });
-        window.addEventListener('dragleave', (e) => {
-            if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
-                dragCounter = Math.max(0, dragCounter - 1);
-                if (dragCounter === 0) {
-                    dropZoneOverlay.classList.add('hidden');
-                    dropZoneOverlay.classList.remove('flex');
-                }
+        window.addEventListener('dragleave', () => {
+            dragCounter = Math.max(0, dragCounter - 1);
+            if (dragCounter === 0) {
+                dropOverlay.classList.add('hidden');
+                dropOverlay.classList.remove('flex');
             }
         });
         window.addEventListener('drop', (e) => {
-            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                e.preventDefault();
-                dragCounter = 0;
-                dropZoneOverlay.classList.add('hidden');
-                dropZoneOverlay.classList.remove('flex');
-                const imageFile = Array.from(e.dataTransfer.files).find(f => f.type && f.type.startsWith('image/'));
-                if (imageFile) {
-                    attachImageFile(imageFile);
-                } else {
-                    showToast('Trascina un file immagine (JPG, PNG, WEBP...).', 'warn');
+            dragCounter = 0;
+            dropOverlay.classList.add('hidden');
+            dropOverlay.classList.remove('flex');
+            if (splashScreenActive) return;
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files.length > 0) {
+                const mediaFile = Array.from(files).find(f =>
+                    (f.type && (f.type.startsWith('image/') || f.type.startsWith('video/'))) ||
+                    /\.(mp4|mov|webm|m4v|avi|mkv|jpg|jpeg|png|webp|gif)$/i.test(f.name || '')
+                );
+                if (mediaFile) {
+                    e.preventDefault();
+                    attachMediaFile(mediaFile);
                 }
             }
         });
 
-        document.getElementById('selectGeminiModel').addEventListener('change', (e) => {
-            const customWrapper = document.getElementById('customModelWrapper');
-            if (e.target.value === 'custom') {
-                customWrapper.classList.remove('hidden');
-                document.getElementById('inputCustomModel').focus();
+        const btnSfx = document.getElementById('btnToggleSfx');
+        const sfxIcon = document.getElementById('sfxIcon');
+        function updateSfxUI() {
+            if (sfxEnabled) {
+                sfxIcon.className = 'fa-solid fa-volume-high text-xs sm:text-sm text-cyan-300';
+                btnSfx.classList.remove('opacity-60');
             } else {
-                customWrapper.classList.add('hidden');
+                sfxIcon.className = 'fa-solid fa-volume-xmark text-xs sm:text-sm text-cyan-500';
+                btnSfx.classList.add('opacity-60');
             }
+        }
+        btnSfx.addEventListener('click', () => {
+            ensureAudioContext();
+            sfxEnabled = !sfxEnabled;
+            safeStorageSet(STORAGE_KEYS.SFX_ENABLED, String(sfxEnabled));
+            updateSfxUI();
+            if (sfxEnabled) playHudTone('tick');
+            showToast(sfxEnabled ? 'Suoni interfaccia HUD attivati.' : 'Suoni interfaccia HUD disattivati.', 'info');
         });
 
         document.getElementById('btnHandsFree').addEventListener('click', toggleHandsFree);
-        document.getElementById('btnStopSpeaking').addEventListener('click', stopSpeaking);
+        document.getElementById('btnStopSpeaking').addEventListener('click', () => {
+            stopSpeaking();
+            showToast('Voce interrotta.', 'info');
+        });
 
         document.getElementById('textCommandForm').addEventListener('submit', (e) => {
             e.preventDefault();
             ensureAudioContext();
             const input = document.getElementById('textCommandInput');
             const text = input.value.trim();
-            if (!text && !attachedPhoto) return;
+            if (!text && !hasAttachedMedia()) return;
             input.value = '';
             processUserMessage(text);
-        });
-
-        document.getElementById('btnToggleSfx').addEventListener('click', () => {
-            sfxEnabled = !sfxEnabled;
-            safeStorageSet(STORAGE_KEYS.SFX_ENABLED, sfxEnabled);
-            document.getElementById('sfxIcon').className = sfxEnabled
-                ? 'fa-solid fa-volume-high text-xs'
-                : 'fa-solid fa-volume-xmark text-xs text-cyan-500/50';
-            if (sfxEnabled) playHudTone('activate');
-            showToast(sfxEnabled ? 'Effetti sonori HUD attivati.' : 'Effetti sonori HUD disattivati.', 'info');
         });
 
         const memoryDrawer = document.getElementById('memoryDrawer');
@@ -4347,609 +4790,628 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             memoryDrawer.classList.add('translate-x-full');
         });
 
-        document.getElementById('tabChatLog').addEventListener('click', () => {
-            document.getElementById('tabChatLog').className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
-            document.getElementById('tabFactsLog').className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
-            document.getElementById('panelChatLog').classList.remove('hidden');
-            document.getElementById('panelFactsLog').classList.add('hidden');
+        const tabChatLog = document.getElementById('tabChatLog');
+        const tabFactsLog = document.getElementById('tabFactsLog');
+        const panelChatLog = document.getElementById('panelChatLog');
+        const panelFactsLog = document.getElementById('panelFactsLog');
+
+        tabChatLog.addEventListener('click', () => {
+            tabChatLog.className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
+            tabFactsLog.className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
+            panelChatLog.classList.remove('hidden');
+            panelFactsLog.classList.add('hidden');
         });
-        document.getElementById('tabFactsLog').addEventListener('click', () => {
-            document.getElementById('tabFactsLog').className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
-            document.getElementById('tabChatLog').className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
-            document.getElementById('panelFactsLog').classList.remove('hidden');
-            document.getElementById('panelChatLog').classList.add('hidden');
+
+        tabFactsLog.addEventListener('click', () => {
+            tabFactsLog.className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
+            tabChatLog.className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
+            panelFactsLog.classList.remove('hidden');
+            panelChatLog.classList.add('hidden');
         });
 
         document.getElementById('addFactForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const inp = document.getElementById('newFactInput');
-            if (inp.value.trim()) {
-                addFactToMemory(inp.value);
-                inp.value = '';
-                showToast('Engramma salvato nel Memory Core.', 'success');
-            }
+            const input = document.getElementById('newFactInput');
+            const val = input.value.trim();
+            if (!val) return;
+            addFactToMemory(val);
+            input.value = '';
+            showToast('Ricordo chiave salvato nel Memory Core.', 'success');
         });
 
         document.getElementById('btnExportMemory').addEventListener('click', () => {
-            const dataBlob = new Blob([JSON.stringify({ savedFacts, chatHistory, customNeurons, quickContacts }, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(dataBlob);
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                model: getActiveModel(),
+                savedFacts,
+                customNeurons,
+                quickContacts,
+                chatHistory
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `jarvis-memory-core-${new Date().toISOString().slice(0,10)}.json`;
+            a.download = `jarvis-memory-${new Date().toISOString().slice(0, 10)}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('Backup Memory Core esportato.', 'success');
+            showToast('Memory Core esportato in JSON.', 'success');
         });
 
+        const confirmResetModal = document.getElementById('confirmResetModal');
         document.getElementById('btnClearMemory').addEventListener('click', () => {
-            document.getElementById('confirmResetModal').classList.remove('hidden');
-            document.getElementById('confirmResetModal').classList.add('flex');
+            confirmResetModal.classList.remove('hidden');
+            confirmResetModal.classList.add('flex');
         });
         document.getElementById('btnCancelReset').addEventListener('click', () => {
-            document.getElementById('confirmResetModal').classList.add('hidden');
-            document.getElementById('confirmResetModal').classList.remove('flex');
+            confirmResetModal.classList.add('hidden');
+            confirmResetModal.classList.remove('flex');
         });
         document.getElementById('btnConfirmReset').addEventListener('click', () => {
             chatHistory = [];
             savedFacts = [];
             customNeurons = {};
             quickContacts = [];
+            clearAttachedPhoto();
             saveMemoryToStorage();
-            document.getElementById('confirmResetModal').classList.add('hidden');
-            document.getElementById('confirmResetModal').classList.remove('flex');
-            showToast('Memory Core, rubrica e neuroni salvati formattati.', 'warn');
+            confirmResetModal.classList.add('hidden');
+            confirmResetModal.classList.remove('flex');
+            showToast('Memoria azzerata.', 'info');
         });
 
         document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+
+        document.getElementById('selectGeminiModel').addEventListener('change', (e) => {
+            const customWrapper = document.getElementById('customModelWrapper');
+            if (e.target.value === 'custom') {
+                customWrapper.classList.remove('hidden');
+                document.getElementById('inputCustomModel').focus();
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+        });
+
         document.getElementById('btnToggleApiVis').addEventListener('click', () => {
             const inp = document.getElementById('inputApiKey');
-            inp.type = inp.type === 'password' ? 'text' : 'password';
+            const icon = document.querySelector('#btnToggleApiVis i');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
         });
+
         document.getElementById('inputVoiceRate').addEventListener('input', (e) => {
-            document.getElementById('rateVal').textContent = e.target.value;
+            document.getElementById('rateVal').textContent = parseFloat(e.target.value).toFixed(2);
         });
         document.getElementById('inputVoicePitch').addEventListener('input', (e) => {
-            document.getElementById('pitchVal').textContent = e.target.value;
+            document.getElementById('pitchVal').textContent = parseFloat(e.target.value).toFixed(2);
         });
+
         document.getElementById('btnResetPrompt').addEventListener('click', () => {
             document.getElementById('inputSystemPrompt').value = DEFAULT_SYSTEM_PROMPT;
         });
 
         document.getElementById('btnTestVoice').addEventListener('click', () => {
-            safeStorageSet(STORAGE_KEYS.VOICE_URI, document.getElementById('selectVoice').value);
-            safeStorageSet(STORAGE_KEYS.VOICE_RATE, document.getElementById('inputVoiceRate').value);
-            safeStorageSet(STORAGE_KEYS.VOICE_PITCH, document.getElementById('inputVoicePitch').value);
-            speakResponse('Sistemi vocali calibrati con timbro maschile naturale e operativi. A sua completa disposizione, Signore.');
+            ensureAudioContext();
+            const selectedUri = document.getElementById('selectVoice').value;
+            const rate = parseFloat(document.getElementById('inputVoiceRate').value);
+            const pitch = parseFloat(document.getElementById('inputVoicePitch').value);
+            if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+                showToast('Sintesi vocale non disponibile su questo dispositivo.', 'warn');
+                return;
+            }
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+            const u = new SpeechSynthesisUtterance('Sistemi vocali calibrati e operativi, Signore.');
+            u.lang = 'it-IT';
+            u.rate = rate;
+            u.pitch = pitch;
+            const chosenVoice = resolveDefaultDistinctMaleVoice(safeGetVoices(), selectedUri);
+            if (chosenVoice) u.voice = chosenVoice;
+            try { window.speechSynthesis.speak(u); } catch (_) {}
         });
 
         document.getElementById('settingsForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            const key = document.getElementById('inputApiKey').value.trim();
-            const selectedModel = document.getElementById('selectGeminiModel').value;
-            const customModel = document.getElementById('inputCustomModel').value.trim();
-            const rawChosen = (selectedModel === 'custom' && customModel) ? customModel : (selectedModel === 'custom' ? DEFAULT_MODEL : selectedModel);
-            const finalModel = normalizeModelId(rawChosen);
-
-            const callScName = document.getElementById('inputCallShortcutName').value.trim() || 'JARVIS Chiama';
-            const msgScName = document.getElementById('inputMsgShortcutName').value.trim() || 'JARVIS Messaggio';
-            const alarmScName = document.getElementById('inputAlarmShortcutName').value.trim() || 'JARVIS Sveglia';
-            const reminderScName = document.getElementById('inputReminderShortcutName').value.trim() || 'JARVIS Promemoria';
-            const saveAlarmsToMem = document.getElementById('inputSaveAlarmsToMemory').checked;
-            const useXCallback = document.getElementById('inputUseXCallbackUrl').checked;
-
+            ensureAudioContext();
+            const apiKey = document.getElementById('inputApiKey').value.trim();
+            const selectVal = document.getElementById('selectGeminiModel').value;
+            const customVal = document.getElementById('inputCustomModel').value.trim();
+            const model = normalizeModelId(selectVal === 'custom' ? (customVal || DEFAULT_MODEL) : selectVal);
             const prompt = document.getElementById('inputSystemPrompt').value.trim() || DEFAULT_SYSTEM_PROMPT;
             const voiceUri = document.getElementById('selectVoice').value;
             const rate = document.getElementById('inputVoiceRate').value;
             const pitch = document.getElementById('inputVoicePitch').value;
 
-            if (key) {
-                safeStorageSet(STORAGE_KEYS.API_KEY, key);
-            } else {
-                safeStorageRemove(STORAGE_KEYS.API_KEY);
-            }
-            safeStorageSet(STORAGE_KEYS.MODEL, finalModel);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_CALL, callScName);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_MSG, msgScName);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_ALARM, alarmScName);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_REMINDER, reminderScName);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, String(saveAlarmsToMem));
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_XCALLBACK, String(useXCallback));
+            const callShortcutName = document.getElementById('inputCallShortcutName').value.trim() || 'JARVIS Chiama';
+            const msgShortcutName = document.getElementById('inputMsgShortcutName').value.trim() || 'JARVIS Messaggio';
+            const alarmShortcutName = document.getElementById('inputAlarmShortcutName').value.trim() || 'JARVIS Sveglia';
+            const reminderShortcutName = document.getElementById('inputReminderShortcutName').value.trim() || 'JARVIS Promemoria';
+            const saveAlarmsToMemory = document.getElementById('inputSaveAlarmsToMemory').checked;
+            const useXCallback = document.getElementById('inputUseXCallbackUrl').checked;
+
+            if (apiKey) safeStorageSet(STORAGE_KEYS.API_KEY, apiKey);
+            else safeStorageRemove(STORAGE_KEYS.API_KEY);
+
+            safeStorageSet(STORAGE_KEYS.MODEL, model);
             safeStorageSet(STORAGE_KEYS.SYSTEM_PROMPT, prompt);
             safeStorageSet(STORAGE_KEYS.VOICE_URI, voiceUri);
             safeStorageSet(STORAGE_KEYS.VOICE_RATE, rate);
             safeStorageSet(STORAGE_KEYS.VOICE_PITCH, pitch);
+
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_CALL, callShortcutName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_MSG, msgShortcutName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_ALARM, alarmShortcutName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_REMINDER, reminderShortcutName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, String(saveAlarmsToMemory));
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_XCALLBACK, String(useXCallback));
 
             lastApiError = false;
             updateModelBadge();
             checkApiKeyStatus();
             closeSettingsModal();
             playHudTone('activate');
-            showToast(`Modello ${finalModel} e Comandi Rapidi salvati.`, 'success');
+            showToast(`Configurazione salvata (${model} • Shortcuts attivi).`, 'success');
+        });
 
-            if (key && chatHistory.length === 0) {
-                const welcome = 'Sistemi online, Signore. Tutti i protocolli neurali sono operativi. Come posso assisterla oggi?';
-                setCaption('J.A.R.V.I.S.', welcome);
-                speakResponse(welcome);
+        // --- OROLOGIO & TELEMETRIA ---
+        function startClockAndTelemetry() {
+            const clockEl = document.getElementById('hudClock');
+            const hzEl = document.getElementById('telemetryHz');
+
+            const tick = () => {
+                const now = new Date();
+                if (clockEl) clockEl.textContent = now.toLocaleTimeString('it-IT');
+                if (hzEl) {
+                    const base = appState === 'thinking' ? 142.0 : (appState === 'speaking' ? 118.5 : 98.4);
+                    const jitter = (Math.random() * 1.8 - 0.9).toFixed(1);
+                    hzEl.textContent = `${(base + parseFloat(jitter)).toFixed(1)} THz`;
+                }
+            };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        // Azzeramento automatico del counter messaggi da leggere (e cronologia annunciati) alla chiusura di J.A.R.V.I.S.
+        function handleJarvisClosingReset() {
+            resetUnreadMessagesCounter(false);
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+        }
+
+        window.addEventListener('pagehide', handleJarvisClosingReset, { capture: true });
+        window.addEventListener('beforeunload', handleJarvisClosingReset, { capture: true });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                handleJarvisClosingReset();
             }
         });
 
-        // Orologio e Telemetria Live
-        setInterval(() => {
-            const now = new Date();
-            const clockEl = document.getElementById('hudClock');
-            if (clockEl) clockEl.textContent = now.toLocaleTimeString('it-IT');
-
-            const hzEl = document.getElementById('telemetryHz');
-            if (hzEl) {
-                const base = appState === 'thinking' ? 142.0 : (appState === 'speaking' ? 118.5 : 98.2);
-                hzEl.textContent = (base + (Math.random() * 1.8 - 0.9)).toFixed(1) + ' THz';
-            }
-        }, 1000);
-
         window.addEventListener('resize', syncViewportLayout);
-        window.addEventListener('orientationchange', () => setTimeout(syncViewportLayout, 120));
+        window.addEventListener('orientationchange', () => {
+            setTimeout(syncViewportLayout, 80);
+            setTimeout(syncViewportLayout, 260);
+        });
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', syncViewportLayout);
             window.visualViewport.addEventListener('scroll', syncViewportLayout);
         }
 
-        function bootJarvisHud() {
-            try {
-                safeStorageSet(STORAGE_KEYS.MODEL, getActiveModel());
-                updateModelBadge();
-                initNeuralNetwork();
-                loadMemoryFromStorage();
-                checkApiKeyStatus();
-                updateAttachedPhotoUI();
-                updateAppState('idle');
-                setSplashMode(true);
-
-                if (!sfxEnabled) {
-                    const sfxIcon = document.getElementById('sfxIcon');
-                    if (sfxIcon) sfxIcon.className = 'fa-solid fa-volume-xmark text-xs text-cyan-500/50';
-                }
-
-                requestAnimationFrame(renderNeuralOrb);
-                triggerStartupBriefing(false);
-            } catch (err) {
-                console.error('Errore avvio J.A.R.V.I.S. HUD:', err);
-                setSplashMode(false);
-                if (captionText) {
-                    captionText.textContent = 'Modalità diagnostica attiva. Puoi usare l\'HUD o aprire SISTEMA per configurare la API Key.';
-                }
-            }
-        }
-
-        window.onload = function () {
-            bootJarvisHud();
-        };
-
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
-            setTimeout(() => {
-                if (neurons.length === 0) bootJarvisHud();
-            }, 0);
-        }
+        window.addEventListener('DOMContentLoaded', () => {
+            ingestIncomingMessagesFromUrl();
+            initNeuralNetwork();
+            loadMemoryFromStorage();
+            updateModelBadge();
+            updateSfxUI();
+            updateHandsFreeUI();
+            updateAttachedPhotoUI();
+            checkApiKeyStatus();
+            startClockAndTelemetry();
+            updateAppState('idle');
+            setSplashMode(true);
+            syncViewportLayout();
+            requestAnimationFrame(renderNeuralOrb);
+            triggerStartupBriefing(false);
+        });
     </script>
 
-    <!-- Modulo TypeScript Compilato In-Browser: Ricerca & Generazione Immagini -->
-    <script id="jarvisMediaTsSource" type="text/plain">
-        type JarvisMediaMode = 'search' | 'generate';
-
+    <!-- ========================================================================
+         MODULO TYPESCRIPT COMPILATO IN-BROWSER: RICERCA & GENERAZIONE IMMAGINI
+         Integrato all'interno del riquadro compatto flottante #jarvisImageHudCard
+         ======================================================================== -->
+    <script type="text/plain" id="jarvis-media-ts-source">
         interface JarvisMediaResult {
-            mode: JarvisMediaMode;
-            query: string;
+            kind: 'image' | 'video';
+            mode: 'search' | 'generate' | 'video_preview';
             title: string;
-            source: string;
-            imageUrl: string;
-            fallbackUrl: string;
-            spokenReply: string;
-        }
-
-        interface JarvisMediaBridge {
-            storageGet: (key: string) => string | null;
-            addMessageToMemory: (role: 'user' | 'model', text: string) => void;
-            setCaption: (speaker: string, text: string) => void;
-            updateAppState: (state: 'idle' | 'listening' | 'thinking' | 'speaking') => void;
-            playHudTone: (type: string) => void;
-            speakResponse: (text: string, onComplete?: () => void) => void;
-            showToast: (msg: string, type?: string) => void;
-            stopListeningSafely: () => void;
-            setProcessing: (val: boolean) => void;
-            getActiveModel: () => string;
-            setLastApiError: (val: boolean) => void;
+            sourceLabel: string;
+            url: string;
+            caption: string;
         }
 
         declare global {
             interface Window {
-                jarvisTryHandleMediaCommand?: (rawText: string) => Promise<boolean>;
-                __JARVIS_MEDIA_BRIDGE__?: JarvisMediaBridge;
+                jarvisTryHandleMediaCommand?: (rawInput: string) => Promise<boolean>;
+                __JARVIS_PREVIEW_ATTACHED_VIDEO__?: (videoObj: {
+                    name?: string;
+                    objectUrl?: string;
+                    durationSec?: number;
+                    keyframes?: Array<{ timestampLabel?: string }>;
+                }) => void;
             }
         }
 
-        (() => {
-            let isExpanded = false;
-            let currentResult: JarvisMediaResult | null = null;
+        const MEDIA_STORAGE_KEYS = {
+            API_KEY: 'jarvis_gemini_api_key',
+            MODEL: 'jarvis_gemini_model'
+        };
 
-            function getEl<T extends HTMLElement>(id: string): T | null {
-                return document.getElementById(id) as T | null;
+        class JarvisImageHudController {
+            private cardEl: HTMLElement | null;
+            private titleEl: HTMLElement | null;
+            private sourceEl: HTMLElement | null;
+            private iconEl: HTMLElement | null;
+            private imgEl: HTMLImageElement | null;
+            private videoEl: HTMLVideoElement | null;
+            private captionEl: HTMLElement | null;
+            private expandBtn: HTMLElement | null;
+            private expandIcon: HTMLElement | null;
+            private expandLabel: HTMLElement | null;
+            private closeBtn: HTMLElement | null;
+            private isExpanded: boolean = false;
+            private currentItem: JarvisMediaResult | null = null;
+
+            constructor() {
+                this.cardEl = document.getElementById('jarvisImageHudCard');
+                this.titleEl = document.getElementById('jarvisImageCardTitle');
+                this.sourceEl = document.getElementById('jarvisImageCardSource');
+                this.iconEl = document.getElementById('jarvisImageCardIcon');
+                this.imgEl = document.getElementById('jarvisImagePreviewImg') as HTMLImageElement | null;
+                this.videoEl = document.getElementById('jarvisVideoPreviewPlayer') as HTMLVideoElement | null;
+                this.captionEl = document.getElementById('jarvisImageCaptionText');
+                this.expandBtn = document.getElementById('btnToggleExpandJarvisImage');
+                this.expandIcon = document.getElementById('jarvisImageExpandIcon');
+                this.expandLabel = document.getElementById('jarvisImageExpandLabel');
+                this.closeBtn = document.getElementById('btnCloseJarvisImageCard');
+
+                this.bindEvents();
             }
 
-            function syncCardExpansionUI(): void {
-                const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
-                const expandIcon = getEl<HTMLElement>('jarvisImageExpandIcon');
-                const expandLabel = getEl<HTMLElement>('jarvisImageExpandLabel');
-                if (!imgEl || !expandIcon || !expandLabel) return;
+            private bindEvents(): void {
+                this.expandBtn?.addEventListener('click', () => this.toggleExpand());
+                this.imgEl?.addEventListener('click', () => this.toggleExpand());
+                this.closeBtn?.addEventListener('click', () => this.hide());
 
-                if (isExpanded) {
-                    imgEl.className = 'w-full max-w-md h-44 sm:h-56 rounded-xl object-contain border border-cyan-400/60 bg-slate-950/90 transition-all duration-200 cursor-pointer';
-                    expandIcon.className = 'fa-solid fa-down-left-and-up-right-to-center';
-                    expandLabel.textContent = 'RIDUCI';
+                if (this.imgEl) {
+                    this.imgEl.addEventListener('error', () => {
+                        if (!this.currentItem || this.currentItem.kind !== 'image') return;
+                        const queryLabel = encodeURIComponent(this.currentItem.title || 'J.A.R.V.I.S. HUD');
+                        const fallbackUrl = `https://placehold.co/640x360/04101e/00f0ff?text=${queryLabel}`;
+                        if (this.imgEl && this.imgEl.src !== fallbackUrl) {
+                            this.imgEl.src = fallbackUrl;
+                            if (this.sourceEl) {
+                                this.sourceEl.textContent = `${this.currentItem.sourceLabel} • Placeholder HUD`;
+                            }
+                        }
+                    });
+                }
+            }
+
+            public toggleExpand(): void {
+                this.isExpanded = !this.isExpanded;
+                this.applySizeClasses();
+            }
+
+            private applySizeClasses(): void {
+                if (this.imgEl) {
+                    this.imgEl.className = this.isExpanded
+                        ? 'w-full max-w-2xl max-h-72 sm:max-h-80 rounded-xl object-contain border border-cyan-400/60 bg-slate-950 transition-all duration-200 cursor-pointer'
+                        : 'w-36 h-20 sm:w-44 sm:h-24 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 cursor-pointer max-w-full';
+                }
+                if (this.videoEl) {
+                    this.videoEl.className = this.isExpanded
+                        ? 'w-full max-w-2xl max-h-72 sm:max-h-80 rounded-xl object-contain border border-cyan-400/60 bg-slate-950 transition-all duration-200 max-w-full'
+                        : 'w-44 h-24 sm:w-56 sm:h-32 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 max-w-full';
+                }
+                if (this.expandIcon) {
+                    this.expandIcon.className = this.isExpanded
+                        ? 'fa-solid fa-down-left-and-up-right-to-center'
+                        : 'fa-solid fa-up-right-and-down-left-from-center';
+                }
+                if (this.expandLabel) {
+                    this.expandLabel.textContent = this.isExpanded ? 'RIDUCI' : 'ESPANDI';
+                }
+            }
+
+            public showResult(item: JarvisMediaResult): void {
+                this.currentItem = item;
+                this.isExpanded = false;
+                this.applySizeClasses();
+
+                if (this.titleEl) this.titleEl.textContent = item.title.toUpperCase();
+                if (this.sourceEl) this.sourceEl.textContent = item.sourceLabel;
+                if (this.captionEl) this.captionEl.textContent = item.caption;
+
+                if (item.kind === 'video') {
+                    if (this.iconEl) this.iconEl.className = 'fa-solid fa-film text-xs';
+                    if (this.imgEl) {
+                        this.imgEl.classList.add('hidden');
+                        this.imgEl.removeAttribute('src');
+                    }
+                    if (this.videoEl) {
+                        this.videoEl.src = item.url;
+                        this.videoEl.classList.remove('hidden');
+                    }
                 } else {
-                    imgEl.className = 'w-36 h-20 sm:w-44 sm:h-24 rounded-lg object-cover border border-cyan-400/50 bg-slate-950 transition-all duration-200 cursor-pointer max-w-full';
-                    expandIcon.className = 'fa-solid fa-up-right-and-down-left-from-center';
-                    expandLabel.textContent = 'ESPANDI';
-                }
-            }
-
-            function showMediaHudCard(result: JarvisMediaResult): void {
-                currentResult = result;
-                isExpanded = false;
-                const card = getEl<HTMLElement>('jarvisImageHudCard');
-                const icon = getEl<HTMLElement>('jarvisImageCardIcon');
-                const titleEl = getEl<HTMLElement>('jarvisImageCardTitle');
-                const sourceEl = getEl<HTMLElement>('jarvisImageCardSource');
-                const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
-                const captionEl = getEl<HTMLElement>('jarvisImageCaptionText');
-
-                if (!card || !imgEl) return;
-
-                if (icon) {
-                    icon.className = result.mode === 'generate' ? 'fa-solid fa-wand-magic-sparkles text-xs' : 'fa-solid fa-magnifying-glass text-xs';
-                }
-                if (titleEl) {
-                    titleEl.textContent = result.mode === 'generate'
-                        ? `IMMAGINE GENERATA // ${result.query.toUpperCase()}`
-                        : `RICERCA WEB // ${result.query.toUpperCase()}`;
-                }
-                if (sourceEl) {
-                    sourceEl.textContent = result.source;
-                }
-                if (captionEl) {
-                    captionEl.textContent = result.title || result.query;
-                }
-
-                syncCardExpansionUI();
-
-                imgEl.onerror = () => {
-                    if (result.fallbackUrl && imgEl.src !== result.fallbackUrl) {
-                        imgEl.src = result.fallbackUrl;
-                        if (sourceEl) sourceEl.textContent = `${result.source} (Fallback locale)`;
+                    if (this.iconEl) this.iconEl.className = 'fa-solid fa-image text-xs';
+                    if (this.videoEl) {
+                        this.videoEl.pause();
+                        this.videoEl.removeAttribute('src');
+                        this.videoEl.classList.add('hidden');
                     }
-                };
-                imgEl.src = result.imageUrl;
+                    if (this.imgEl) {
+                        this.imgEl.classList.remove('hidden');
+                        this.imgEl.src = item.url;
+                    }
+                }
 
-                card.classList.remove('hidden');
+                this.cardEl?.classList.remove('hidden');
             }
 
-            function hideMediaHudCard(): void {
-                const card = getEl<HTMLElement>('jarvisImageHudCard');
-                if (card) card.classList.add('hidden');
-                isExpanded = false;
-                currentResult = null;
+            public hide(): void {
+                if (this.videoEl) {
+                    this.videoEl.pause();
+                    this.videoEl.removeAttribute('src');
+                }
+                this.currentItem = null;
+                this.cardEl?.classList.add('hidden');
+            }
+        }
+
+        function parseMediaIntent(rawInput: string): { mode: 'search' | 'generate'; subject: string } | null {
+            const text = (rawInput || '').trim();
+            if (!text) return null;
+
+            const generateMatch = text.match(
+                /^(?:genera|crea|disegna|immagina|realizza|sintetizza)\s+(?:un['’]?\s*|una\s+|uno\s+)?(?:immagine|foto|illustrazione|concept\s*art|sfondo|render|quadro)\s+(?:di|su|con|raffigurante|che\s+mostra)?\s*(.+)$/i
+            );
+            if (generateMatch && generateMatch[1] && generateMatch[1].trim().length >= 2) {
+                return { mode: 'generate', subject: generateMatch[1].trim() };
             }
 
-            function bindCardControlsOnce(): void {
-                const btnExpand = getEl<HTMLButtonElement>('btnToggleExpandJarvisImage');
-                const btnClose = getEl<HTMLButtonElement>('btnCloseJarvisImageCard');
-                const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
+            const searchMatch = text.match(
+                /^(?:cerca|trova|mostrami|mostra|fammi\s+vedere|visualizza|apri)\s+(?:un['’]?\s*|una\s+|uno\s+|delle\s+|degli\s+|dei\s+)?(?:immagine|immagini|foto|fotografia|fotografie)\s+(?:di|su|con|del|della|dello|dei|delle)?\s*(.+)$/i
+            );
+            if (searchMatch && searchMatch[1] && searchMatch[1].trim().length >= 2) {
+                return { mode: 'search', subject: searchMatch[1].trim() };
+            }
 
-                if (btnExpand && !btnExpand.dataset.bound) {
-                    btnExpand.dataset.bound = '1';
-                    btnExpand.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        isExpanded = !isExpanded;
-                        syncCardExpansionUI();
+            return null;
+        }
+
+        async function searchWebImage(subject: string): Promise<JarvisMediaResult> {
+            const query = subject.trim();
+            try {
+                const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(query)}&prop=imageinfo&iiprop=url|mime&iiurlwidth=960&format=json&origin=*`;
+                const res = await fetch(commonsUrl);
+                if (res.ok) {
+                    const data = await res.json();
+                    const pagesObj = data?.query?.pages || {};
+                    const pages = Object.values(pagesObj) as Array<{
+                        title?: string;
+                        imageinfo?: Array<{ thumburl?: string; url?: string; mime?: string }>;
+                    }>;
+                    const validPage = pages.find((p) => {
+                        const info = p?.imageinfo?.[0];
+                        const mime = (info?.mime || '').toLowerCase();
+                        const candidateUrl = info?.thumburl || info?.url || '';
+                        return Boolean(candidateUrl) && mime.startsWith('image/') && !mime.includes('svg');
                     });
-                }
-
-                if (btnClose && !btnClose.dataset.bound) {
-                    btnClose.dataset.bound = '1';
-                    btnClose.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        hideMediaHudCard();
-                    });
-                }
-
-                if (imgEl && !imgEl.dataset.bound) {
-                    imgEl.dataset.bound = '1';
-                    imgEl.addEventListener('click', () => {
-                        if (!currentResult) return;
-                        isExpanded = !isExpanded;
-                        syncCardExpansionUI();
-                    });
-                }
-            }
-
-            function buildLocalFallbackSvgDataUrl(label: string, mode: JarvisMediaMode): string {
-                const safeText = label.replace(/[<>&"]/g, '').slice(0, 38) || 'J.A.R.V.I.S.';
-                const tag = mode === 'generate' ? 'JARVIS SYNTHESIS' : 'JARVIS ARCHIVE';
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-                    <rect width="640" height="360" fill="#030b16"/>
-                    <circle cx="320" cy="170" r="95" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/>
-                    <circle cx="320" cy="170" r="62" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
-                    <text x="320" y="165" text-anchor="middle" fill="#67e8f9" font-family="monospace" font-size="14">${tag}</text>
-                    <text x="320" y="195" text-anchor="middle" fill="#e0f7ff" font-family="sans-serif" font-size="20" font-weight="bold">${safeText}</text>
-                </svg>`;
-                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-            }
-
-            function parseMediaIntent(rawText: string): { mode: JarvisMediaMode; query: string } | null {
-                const text = (rawText || '').trim();
-                if (!text) return null;
-
-                const generateMatch = text.match(/^(?:genera|crea|disegna|sintetizza|immagina|fai\s+generare)\s+(?:un['’]?\s*)?(?:immagine|foto|illustrazione|quadro|concept(?:\s+art)?|render)?\s*(?:di|su|con|raffigurante)?\s*(.+)$/i);
-                if (generateMatch && generateMatch[1] && generateMatch[1].trim().length >= 2) {
-                    const q = generateMatch[1].trim().replace(/[.!?]+$/, '');
-                    if (!/\b(promemoria|sveglia|ricordo|engramma|contatto|shortcut|comando\s+rapido)\b/i.test(q)) {
-                        return { mode: 'generate', query: q };
+                    if (validPage && validPage.imageinfo && validPage.imageinfo[0]) {
+                        const info = validPage.imageinfo[0];
+                        const imageUrl = info.thumburl || info.url || '';
+                        const cleanTitle = (validPage.title || query).replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+                        return {
+                            kind: 'image',
+                            mode: 'search',
+                            title: query,
+                            sourceLabel: 'Wikimedia Commons • Ricerca Web',
+                            url: imageUrl,
+                            caption: `${cleanTitle} — Risultato per "${query}"`
+                        };
                     }
                 }
+            } catch (_) {}
 
-                const searchMatch = text.match(/^(?:mostrami|cerca|trova|fammi\s+vedere|visualizza|apri)\s+(?:una\s+|un['’]?\s*|le\s+|delle\s+|degli\s+)?(?:foto|immagini|immagine|fotografie)\s+(?:di|su|del|della|dello|dei|degli|delle)?\s*(.+)$/i);
-                if (searchMatch && searchMatch[1] && searchMatch[1].trim().length >= 2) {
-                    return { mode: 'search', query: searchMatch[1].trim().replace(/[.!?]+$/, '') };
-                }
+            const seed = encodeURIComponent(query.toLowerCase());
+            return {
+                kind: 'image',
+                mode: 'search',
+                title: query,
+                sourceLabel: 'Archivio Visivo HUD',
+                url: `https://picsum.photos/seed/${seed}/960/540`,
+                caption: `Anteprima visiva per "${query}"`
+            };
+        }
 
-                return null;
-            }
+        async function generateHudImage(subject: string): Promise<JarvisMediaResult> {
+            const cleanSubject = subject.trim();
+            let apiKey = '';
+            let activeModel = 'gemini-3.5-flash-lite';
+            try {
+                apiKey = (window.localStorage?.getItem(MEDIA_STORAGE_KEYS.API_KEY) || '').trim();
+                activeModel = (window.localStorage?.getItem(MEDIA_STORAGE_KEYS.MODEL) || 'gemini-3.5-flash-lite').trim();
+            } catch (_) {}
 
-            async function searchWebImage(query: string): Promise<{ imageUrl: string; title: string; source: string }> {
-                const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&format=json&origin=*`;
-                try {
-                    const res = await fetch(commonsUrl);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const pagesObj = data?.query?.pages;
-                        if (pagesObj && typeof pagesObj === 'object') {
-                            const pages = Object.values(pagesObj) as Array<{
-                                title?: string;
-                                imageinfo?: Array<{ thumburl?: string; url?: string }>;
-                            }>;
-                            for (const p of pages) {
-                                const info = p?.imageinfo?.[0];
-                                const candidateUrl = info?.thumburl || info?.url;
-                                if (candidateUrl && /^https?:\/\//i.test(candidateUrl)) {
-                                    const cleanTitle = (p.title || query).replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-                                    return {
-                                        imageUrl: candidateUrl,
-                                        title: cleanTitle,
-                                        source: 'Wikimedia Commons'
-                                    };
-                                }
-                            }
-                        }
-                    }
-                } catch (_) {}
+            if (apiKey) {
+                const candidateModels = ['gemini-3.5-flash-lite', activeModel]
+                    .map(m => m.trim())
+                    .filter((m, idx, arr) => Boolean(m) && arr.indexOf(m) === idx);
 
-                const openverseUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=5`;
-                try {
-                    const res = await fetch(openverseUrl);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const results = Array.isArray(data?.results) ? data.results : [];
-                        for (const item of results) {
-                            const u = item?.url || item?.thumbnail;
-                            if (u && /^https?:\/\//i.test(u)) {
-                                return {
-                                    imageUrl: u,
-                                    title: item.title || query,
-                                    source: item.provider ? `Openverse (${item.provider})` : 'Openverse'
-                                };
-                            }
-                        }
-                    }
-                } catch (_) {}
-
-                throw new Error('Nessuna immagine trovata sul web per la query richiesta.');
-            }
-
-            async function generateImageWithGemini(prompt: string, apiKey: string, model: string): Promise<{ imageUrl: string; source: string }> {
-                const candidateModels = Array.from(new Set([
-                    model,
-                    'imagen-3.0-generate-002',
-                    'gemini-2.0-flash-preview-image-generation'
-                ].filter(Boolean)));
-
-                for (const m of candidateModels) {
+                for (const modelName of candidateModels) {
                     try {
-                        if (m.includes('imagen')) {
-                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:predict?key=${encodeURIComponent(apiKey)}`;
-                            const resp = await fetch(url, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    instances: [{ prompt }],
-                                    parameters: { sampleCount: 1 }
-                                })
-                            });
-                            if (resp.ok) {
-                                const json = await resp.json();
-                                const b64 = json?.predictions?.[0]?.bytesBase64Encoded;
-                                const mime = json?.predictions?.[0]?.mimeType || 'image/png';
-                                if (b64) {
-                                    return {
-                                        imageUrl: `data:${mime};base64,${b64}`,
-                                        source: `Gemini / ${m}`
-                                    };
+                        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        const resp = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{
+                                    role: 'user',
+                                    parts: [{ text: `Genera un'immagine dettagliata e nitida raffigurante: ${cleanSubject}` }]
+                                }],
+                                generationConfig: {
+                                    responseModalities: ['IMAGE', 'TEXT'],
+                                    maxOutputTokens: 4096
                                 }
-                            }
-                        } else {
-                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                            const resp = await fetch(url, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    contents: [{
-                                        parts: [{ text: `Genera un'immagine dettagliata e fedele a questa descrizione: ${prompt}` }]
-                                    }],
-                                    generationConfig: {
-                                        responseModalities: ['TEXT', 'IMAGE']
-                                    }
-                                })
-                            });
-                            if (resp.ok) {
-                                const json = await resp.json();
-                                const parts = json?.candidates?.[0]?.content?.parts || [];
-                                for (const pt of parts) {
-                                    if (pt?.inlineData?.data) {
-                                        const mime = pt.inlineData.mimeType || 'image/png';
-                                        return {
-                                            imageUrl: `data:${mime};base64,${pt.inlineData.data}`,
-                                            source: `Gemini / ${m}`
-                                        };
-                                    }
+                            })
+                        });
+                        if (resp.ok) {
+                            const json = await resp.json();
+                            const parts = json?.candidates?.[0]?.content?.parts || [];
+                            for (const pt of parts) {
+                                const inline = pt?.inlineData || pt?.inline_data;
+                                if (inline && inline.data) {
+                                    const mime = inline.mimeType || inline.mime_type || 'image/png';
+                                    return {
+                                        kind: 'image',
+                                        mode: 'generate',
+                                        title: cleanSubject,
+                                        sourceLabel: `Gemini (${modelName})`,
+                                        url: `data:${mime};base64,${inline.data}`,
+                                        caption: `Immagine generata: "${cleanSubject}"`
+                                    };
                                 }
                             }
                         }
                     } catch (_) {}
                 }
-
-                return {
-                    imageUrl: buildLocalFallbackSvgDataUrl(prompt, 'generate'),
-                    source: 'Sintesi locale HUD (fallback)'
-                };
             }
 
-            window.jarvisTryHandleMediaCommand = async function (rawText: string): Promise<boolean> {
-                const intent = parseMediaIntent(rawText);
+            const promptEncoded = encodeURIComponent(`${cleanSubject}, high detail, cinematic lighting, sci-fi HUD clarity`);
+            return {
+                kind: 'image',
+                mode: 'generate',
+                title: cleanSubject,
+                sourceLabel: 'Sintesi Visiva HUD',
+                url: `https://image.pollinations.ai/prompt/${promptEncoded}?width=960&height=540&nologo=true`,
+                caption: `Immagine sintetizzata per "${cleanSubject}"`
+            };
+        }
+
+        function initJarvisMediaModule(): void {
+            const hudCard = new JarvisImageHudController();
+
+            window.__JARVIS_PREVIEW_ATTACHED_VIDEO__ = (videoObj) => {
+                if (!videoObj || !videoObj.objectUrl) return;
+                const framesCount = Array.isArray(videoObj.keyframes) ? videoObj.keyframes.length : 0;
+                hudCard.showResult({
+                    kind: 'video',
+                    mode: 'video_preview',
+                    title: videoObj.name || 'Video Allegato',
+                    sourceLabel: `Video Locale • ${framesCount} fotogrammi chiave`,
+                    url: videoObj.objectUrl,
+                    caption: videoObj.name || 'Anteprima video analizzato'
+                });
+            };
+
+            window.jarvisTryHandleMediaCommand = async (rawInput: string): Promise<boolean> => {
+                const intent = parseMediaIntent(rawInput);
                 if (!intent) return false;
 
-                const bridge = window.__JARVIS_MEDIA_BRIDGE__;
-                if (!bridge) return false;
+                const winAny = window as unknown as {
+                    stopListeningSafely?: () => void;
+                    updateAppState?: (st: string) => void;
+                    playHudTone?: (t: string) => void;
+                    setCaption?: (sp: string, tx: string) => void;
+                    addMessageToMemory?: (role: string, text: string) => void;
+                    showToast?: (msg: string, type?: string) => void;
+                    speakResponse?: (text: string) => void;
+                };
 
-                bindCardControlsOnce();
-
-                bridge.setProcessing(true);
-                bridge.setLastApiError(false);
-                bridge.stopListeningSafely();
-                bridge.updateAppState('thinking');
-                bridge.playHudTone('thinking');
-                bridge.setCaption('TU', rawText);
-                bridge.addMessageToMemory('user', rawText);
-
-                const fallbackSvg = buildLocalFallbackSvgDataUrl(intent.query, intent.mode);
-
-                try {
-                    if (intent.mode === 'search') {
-                        bridge.setCaption('J.A.R.V.I.S. // RICERCA IMMAGINE', `Ricerca in corso per "${intent.query}"...`);
-                        let found: { imageUrl: string; title: string; source: string };
-                        try {
-                            found = await searchWebImage(intent.query);
-                        } catch (_) {
-                            found = {
-                                imageUrl: fallbackSvg,
-                                title: intent.query,
-                                source: 'Archivio locale HUD'
-                            };
-                        }
-
-                        const reply = `Ecco un'immagine relativa a ${intent.query}, Signore.`;
-                        bridge.addMessageToMemory('model', reply);
-                        showMediaHudCard({
-                            mode: 'search',
-                            query: intent.query,
-                            title: found.title,
-                            source: found.source,
-                            imageUrl: found.imageUrl,
-                            fallbackUrl: fallbackSvg,
-                            spokenReply: reply
-                        });
-                        bridge.playHudTone('reply');
-                        bridge.setCaption('J.A.R.V.I.S.', reply);
-                        bridge.setProcessing(false);
-                        bridge.speakResponse(reply);
-                        return true;
-                    } else {
-                        bridge.setCaption('J.A.R.V.I.S. // GENERAZIONE IMMAGINE', `Sintesi visiva per "${intent.query}" in corso...`);
-                        const apiKey = bridge.storageGet('jarvis_gemini_api_key') || '';
-                        const activeModel = bridge.getActiveModel();
-                        let genResult: { imageUrl: string; source: string };
-
-                        if (apiKey) {
-                            genResult = await generateImageWithGemini(intent.query, apiKey, activeModel);
-                        } else {
-                            genResult = {
-                                imageUrl: fallbackSvg,
-                                source: 'Anteprima HUD (API Key non impostata)'
-                            };
-                        }
-
-                        const reply = `Ho generato l'immagine richiesta su ${intent.query}, Signore.`;
-                        bridge.addMessageToMemory('model', reply);
-                        showMediaHudCard({
-                            mode: 'generate',
-                            query: intent.query,
-                            title: intent.query,
-                            source: genResult.source,
-                            imageUrl: genResult.imageUrl,
-                            fallbackUrl: fallbackSvg,
-                            spokenReply: reply
-                        });
-                        bridge.playHudTone('reply');
-                        bridge.setCaption('J.A.R.V.I.S.', reply);
-                        bridge.setProcessing(false);
-                        bridge.speakResponse(reply);
-                        return true;
-                    }
-                } catch (err) {
-                    console.error('Errore modulo immagini TypeScript:', err);
-                    bridge.setProcessing(false);
-                    bridge.setLastApiError(true);
-                    const errMsg = `Mi scuso Signore, non sono riuscito a completare l'operazione immagine per "${intent.query}".`;
-                    bridge.setCaption('J.A.R.V.I.S. // ERRORE IMMAGINE', errMsg);
-                    bridge.showToast('Errore durante la gestione immagine.', 'error');
-                    bridge.speakResponse(errMsg);
-                    return true;
+                if (typeof winAny.stopListeningSafely === 'function') winAny.stopListeningSafely();
+                if (typeof winAny.updateAppState === 'function') winAny.updateAppState('thinking');
+                if (typeof winAny.playHudTone === 'function') winAny.playHudTone('thinking');
+                if (typeof winAny.setCaption === 'function') {
+                    winAny.setCaption('TU', rawInput);
+                    winAny.setCaption(
+                        'J.A.R.V.I.S. // MODULO VISIVO TS',
+                        intent.mode === 'generate'
+                            ? `Generazione visiva in corso per "${intent.subject}", Signore...`
+                            : `Ricerca immagine in corso per "${intent.subject}", Signore...`
+                    );
                 }
+
+                const result = intent.mode === 'generate'
+                    ? await generateHudImage(intent.subject)
+                    : await searchWebImage(intent.subject);
+
+                hudCard.showResult(result);
+
+                const spokenReply = intent.mode === 'generate'
+                    ? `Ecco l'immagine generata per ${intent.subject}, Signore. Puoi espanderla dal riquadro qui sotto.`
+                    : `Ecco un'immagine trovata per ${intent.subject}, Signore. Puoi espanderla dal riquadro qui sotto.`;
+
+                if (typeof winAny.addMessageToMemory === 'function') {
+                    winAny.addMessageToMemory('user', rawInput);
+                    winAny.addMessageToMemory('model', spokenReply);
+                }
+                if (typeof winAny.setCaption === 'function') {
+                    winAny.setCaption('J.A.R.V.I.S. // MODULO VISIVO TS', spokenReply);
+                }
+                if (typeof winAny.playHudTone === 'function') winAny.playHudTone('reply');
+                if (typeof winAny.updateAppState === 'function') winAny.updateAppState('idle');
+                if (typeof winAny.speakResponse === 'function') winAny.speakResponse(spokenReply);
+
+                return true;
             };
-        })();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initJarvisMediaModule);
+        } else {
+            initJarvisMediaModule();
+        }
     </script>
 
-    <!-- Compilazione & Avvio del Modulo TypeScript -->
     <script>
-        (function compileAndMountJarvisMediaModule() {
-            window.__JARVIS_MEDIA_BRIDGE__ = {
-                storageGet: safeStorageGet,
-                addMessageToMemory: (role, text) => addMessageToMemory(role, text, null),
-                setCaption: setCaption,
-                updateAppState: updateAppState,
-                playHudTone: playHudTone,
-                speakResponse: speakResponse,
-                showToast: showToast,
-                stopListeningSafely: stopListeningSafely,
-                setProcessing: (val) => { isProcessing = Boolean(val); },
-                getActiveModel: getActiveModel,
-                setLastApiError: (val) => { lastApiError = Boolean(val); }
+        (function compileAndRunJarvisTypeScript() {
+            const sourceEl = document.getElementById('jarvis-media-ts-source');
+            if (!sourceEl || !sourceEl.textContent) return;
+
+            const runTranspiled = (jsCode) => {
+                try {
+                    const runner = new Function(jsCode);
+                    runner();
+                } catch (err) {
+                    console.error('Errore esecuzione modulo TypeScript J.A.R.V.I.S.:', err);
+                }
             };
 
-            const tsSourceEl = document.getElementById('jarvisMediaTsSource');
-            if (!tsSourceEl || !window.ts || typeof window.ts.transpileModule !== 'function') {
-                return;
-            }
-
-            try {
-                const transpiled = window.ts.transpileModule(tsSourceEl.textContent || '', {
+            if (window.ts && typeof window.ts.transpileModule === 'function') {
+                const transpiled = window.ts.transpileModule(sourceEl.textContent, {
                     compilerOptions: {
                         target: window.ts.ScriptTarget.ES2020,
                         module: window.ts.ModuleKind.None,
                         strict: false
                     }
                 });
-                const runner = document.createElement('script');
-                runner.textContent = transpiled.outputText;
-                document.body.appendChild(runner);
-            } catch (compileErr) {
-                console.error('Errore compilazione modulo TypeScript J.A.R.V.I.S.:', compileErr);
+                runTranspiled(transpiled.outputText);
+            } else {
+                window.addEventListener('load', () => {
+                    if (window.ts && typeof window.ts.transpileModule === 'function') {
+                        const transpiled = window.ts.transpileModule(sourceEl.textContent, {
+                            compilerOptions: {
+                                target: window.ts.ScriptTarget.ES2020,
+                                module: window.ts.ModuleKind.None,
+                                strict: false
+                            }
+                        });
+                        runTranspiled(transpiled.outputText);
+                    }
+                }, { once: true });
             }
         })();
     </script>
