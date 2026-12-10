@@ -427,8 +427,24 @@
                 </button>
             </div>
 
+            <!-- Anteprima Video Allegato -->
+            <div id="attachedVideoPreviewBar" class="hidden w-full max-w-4xl hud-panel rounded-xl px-3 py-1.5 border-cyan-400/50 items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <video id="attachedVideoThumb" controls muted playsinline preload="metadata" class="w-16 h-10 rounded-lg object-cover border border-cyan-400/60 shrink-0 bg-slate-950"></video>
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-orbitron tracking-wider text-cyan-300 truncate">VIDEO PRONTO PER L'INVIO</div>
+                        <div id="attachedVideoMeta" class="text-xs font-mono-tech text-cyan-200/80 truncate">video.mp4</div>
+                    </div>
+                </div>
+                <button id="btnRemoveAttachedVideo" type="button" title="Rimuovi video allegato" class="hud-btn border-red-500/50 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-lg px-2.5 py-1 text-xs font-orbitron flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="hidden sm:inline">RIMUOVI</span>
+                </button>
+            </div>
+
             <!-- Input file nascosto -->
             <input id="photoFileInput" type="file" accept="image/*" class="hidden">
+            <input id="videoFileInput" type="file" accept="video/*" class="hidden">
 
             <!-- Barra Controlli Principali (Sempre ben contenuta nello schermo) -->
             <div class="w-full max-w-4xl flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2">
@@ -443,6 +459,12 @@
                         <i class="fa-solid fa-camera text-xs sm:text-sm"></i>
                         <span>FOTO</span>
                         <span id="photoAttachedBadge" class="hidden w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#ffaa00]"></span>
+                    </button>
+
+                    <button id="btnAttachVideo" type="button" title="Allega un video (o incolla con Ctrl+V / trascina)" class="hud-btn rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider text-cyan-300 relative">
+                        <i class="fa-solid fa-video text-xs sm:text-sm"></i>
+                        <span>VIDEO</span>
+                        <span id="videoAttachedBadge" class="hidden w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#ffaa00]"></span>
                     </button>
 
                     <button id="btnStopSpeaking" type="button" class="hidden hud-btn border-red-500/60 bg-red-950/40 hover:bg-red-500/30 text-red-300 rounded-xl px-2.5 py-2 items-center justify-center gap-1.5 font-orbitron text-[11px] sm:text-xs font-bold tracking-wider">
@@ -805,6 +827,10 @@
                                     <label class="block font-orbitron text-[10px] text-cyan-300 mb-1">COMANDO RAPIDO PROMEMORIA</label>
                                     <input id="inputReminderShortcutName" type="text" placeholder="JARVIS Promemoria" class="w-full bg-slate-900/90 border border-cyan-500/35 rounded-xl px-3 py-2 font-mono-tech text-cyan-100 outline-none focus:border-emerald-400 selectable">
                                 </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block font-orbitron text-[10px] text-cyan-300 mb-1">COMANDO RAPIDO GOOGLE INCOGNITO ("SEMPRE IL SOLITO")</label>
+                                    <input id="inputIncognitoShortcutName" type="text" placeholder="JARVIS Google Incognito" class="w-full bg-slate-900/90 border border-cyan-500/35 rounded-xl px-3 py-2 font-mono-tech text-cyan-100 outline-none focus:border-emerald-400 selectable">
+                                </div>
                             </div>
 
                             <div class="flex items-center justify-between gap-2 text-xs">
@@ -911,12 +937,13 @@
         const PRESET_MODELS = ['gemini-3.5-flash-lite'];
         const FALLBACK_MODELS = ['gemini-3.5-flash-lite'];
         const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
+        const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         const MAX_OUTPUT_TOKENS_LIMIT = 4096;
 
         const DEFAULT_SYSTEM_PROMPT = `Sei J.A.R.V.I.S. (Just A Rather Very Intelligent System), l'intelligenza artificiale avanzata creata da Tony Stark.
 Parli sempre in italiano con un tono elegante, colto, estremamente efficiente, leale e con un pizzico di sottile umorismo britannico quando appropriato.
 Chiami l'utente "Signore" (o con il suo nome se te lo ha rivelato).
-Quando l'utente allega una foto o un'immagine, analizzala con precisione, descrivine gli elementi rilevanti e rispondi alla richiesta o alla domanda associata.
+Quando l'utente allega una foto o un'immagine o un video, analizzalo con precisione, descrivine gli elementi rilevanti e rispondi alla richiesta o alla domanda associata.
 Completa sempre ogni frase e ogni spiegazione fino alla fine senza troncare a metà.
 Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in passato: usa queste informazioni in modo naturale per dimostrare continuità e attenzione.`;
 
@@ -935,6 +962,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             SHORTCUT_MSG: 'jarvis_shortcut_msg_name',
             SHORTCUT_ALARM: 'jarvis_shortcut_alarm_name',
             SHORTCUT_REMINDER: 'jarvis_shortcut_reminder_name',
+            SHORTCUT_INCOGNITO: 'jarvis_shortcut_incognito_name',
             SHORTCUT_SAVE_MEMORY: 'jarvis_shortcut_save_memory',
             SHORTCUT_XCALLBACK: 'jarvis_shortcut_xcallback',
             QUICK_CONTACTS: 'jarvis_quick_contacts'
@@ -990,6 +1018,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         let customNeurons = {}; // { [neuronIndex]: { id, color, name, link, updatedAt } }
         let quickContacts = []; // [{ id, name, phone, channel }]
         let attachedPhoto = null;
+        let attachedVideo = null;
         let editingNeuronIndex = null;
         let lastDispatchedShortcutUrl = '';
 
@@ -1028,6 +1057,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 msgShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_MSG) || 'JARVIS Messaggio').trim() || 'JARVIS Messaggio',
                 alarmShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_ALARM) || 'JARVIS Sveglia').trim() || 'JARVIS Sveglia',
                 reminderShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_REMINDER) || 'JARVIS Promemoria').trim() || 'JARVIS Promemoria',
+                incognitoShortcutName: (safeStorageGet(STORAGE_KEYS.SHORTCUT_INCOGNITO) || 'JARVIS Google Incognito').trim() || 'JARVIS Google Incognito',
                 saveAlarmsToMemory: rawSaveMem === null ? true : rawSaveMem === 'true',
                 useXCallback: safeStorageGet(STORAGE_KEYS.SHORTCUT_XCALLBACK) === 'true'
             };
@@ -1225,9 +1255,39 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 msgShortcutName,
                 alarmShortcutName,
                 reminderShortcutName,
+                incognitoShortcutName,
                 saveAlarmsToMemory,
                 useXCallback
             } = getShortcutSettings();
+
+            const alwaysUsualIncognitoMatch = text.match(/^(?:(?:ehi|ciao|ok|hey)\s+)?(?:jarvis[,:\s]+)?sempre\s+il\s+solito[.!?]*$/i);
+            if (alwaysUsualIncognitoMatch) {
+                const payload = {
+                    source: 'jarvis_hud',
+                    action: 'incognito_google',
+                    browser: 'google',
+                    incognito: true,
+                    url: 'https://www.google.com',
+                    shortcut: incognitoShortcutName,
+                    timestamp: new Date().toISOString()
+                };
+                const url = buildAppleShortcutUrl(incognitoShortcutName, payload, useXCallback);
+                const reply = `Subito Signore, apro Google in navigazione in incognito tramite ${incognitoShortcutName}.`;
+
+                addMessageToMemory('user', text);
+                addMessageToMemory('model', reply);
+                setCaption('TU', text);
+                setCaption('J.A.R.V.I.S. // GOOGLE INCOGNITO', reply);
+                playHudTone('activate');
+                launchAppleShortcutUrl(
+                    url,
+                    `GOOGLE INCOGNITO VIA SHORTCUT`,
+                    `${incognitoShortcutName} • https://www.google.com`,
+                    'fa-user-secret'
+                );
+                speakResponse(reply);
+                return true;
+            }
 
             const alarmMatch = text.match(/^(?:imposta|metti|attiva|crea|aggiungi)?\s*(?:una\s+)?sveglia\b(.*)$/i);
             if (alarmMatch) {
@@ -2204,6 +2264,73 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         function clearAttachedPhoto() {
             attachedPhoto = null;
             updateAttachedPhotoUI();
+        }
+
+        function updateAttachedVideoUI() {
+            const bar = document.getElementById('attachedVideoPreviewBar');
+            const thumb = document.getElementById('attachedVideoThumb');
+            const meta = document.getElementById('attachedVideoMeta');
+            const badge = document.getElementById('videoAttachedBadge');
+            const vInput = document.getElementById('videoFileInput');
+
+            if (!bar || !thumb || !meta) return;
+
+            if (attachedVideo) {
+                thumb.src = attachedVideo.dataUrl;
+                const mb = (attachedVideo.size / (1024 * 1024)).toFixed(2);
+                meta.textContent = `${attachedVideo.name} (${attachedVideo.mimeType}, ${mb} MB)`;
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+                if (badge) badge.classList.remove('hidden');
+            } else {
+                thumb.removeAttribute('src');
+                thumb.load();
+                meta.textContent = '';
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                if (badge) badge.classList.add('hidden');
+                if (vInput) vInput.value = '';
+            }
+        }
+
+        function attachVideoFile(file) {
+            if (!file) return;
+            const mimeType = file.type || 'video/mp4';
+            if (!mimeType.startsWith('video/')) {
+                showToast('Seleziona o incolla un file video valido.', 'warn');
+                return;
+            }
+            if (file.size > MAX_VIDEO_BYTES) {
+                showToast('Video troppo pesante (limite 20 MB).', 'warn');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const dataUrl = ev.target.result;
+                if (typeof dataUrl !== 'string' || !dataUrl.includes(',')) {
+                    showToast('Errore nella lettura del file video.', 'error');
+                    return;
+                }
+                const base64Data = dataUrl.split(',')[1];
+                attachedVideo = {
+                    name: file.name || `video_${Date.now()}.mp4`,
+                    mimeType: mimeType,
+                    size: file.size,
+                    base64Data: base64Data,
+                    dataUrl: dataUrl
+                };
+                updateAttachedVideoUI();
+                playHudTone('activate');
+                showToast(`Video "${attachedVideo.name}" allegato.`, 'success');
+            };
+            reader.onerror = () => showToast('Impossibile leggere il video allegato.', 'error');
+            reader.readAsDataURL(file);
+        }
+
+        function clearAttachedVideo() {
+            attachedVideo = null;
+            updateAttachedVideoUI();
         }
 
         // --- MOTORE 3D NEURAL ORB (400 NODI FIBONACCI) + 4 ANELLI + PINCH GLOBALE + PERSONALIZZAZIONE ---
@@ -3914,14 +4041,15 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         async function processUserMessage(userText) {
             const cleanText = (userText || '').trim();
             const photoToSend = attachedPhoto;
+            const videoToSend = attachedVideo;
 
-            if ((!cleanText && !photoToSend) || isProcessing) return;
+            if ((!cleanText && !photoToSend && !videoToSend) || isProcessing) return;
 
-            if (!photoToSend && cleanText && tryExecuteAutomaticShortcutCommand(cleanText)) {
+            if (!photoToSend && !videoToSend && cleanText && tryExecuteAutomaticShortcutCommand(cleanText)) {
                 return;
             }
 
-            if (!photoToSend && cleanText && typeof window.jarvisTryHandleMediaCommand === 'function') {
+            if (!photoToSend && !videoToSend && cleanText && typeof window.jarvisTryHandleMediaCommand === 'function') {
                 const handledMedia = await window.jarvisTryHandleMediaCommand(cleanText);
                 if (handledMedia) return;
             }
@@ -3939,15 +4067,26 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             updateAppState('thinking');
             playHudTone('thinking');
 
-            const effectivePromptText = cleanText || (photoToSend ? 'Analizza questa immagine allegata e dimmi cosa osservi, Signore.' : '');
-            const memoryDisplayText = photoToSend
-                ? (cleanText ? `[Foto allegata: ${photoToSend.name}] ${cleanText}` : `[Foto allegata: ${photoToSend.name}] Analisi immagine richiesta.`)
+            const mediaDescriptions = [];
+            if (photoToSend) mediaDescriptions.push(`Foto allegata: ${photoToSend.name}`);
+            if (videoToSend) mediaDescriptions.push(`Video allegato: ${videoToSend.name}`);
+
+            const defaultMediaPrompt = videoToSend && photoToSend
+                ? 'Analizza questo video e questa immagine allegati e dimmi cosa osservi, Signore.'
+                : (videoToSend
+                    ? 'Analizza questo video allegato e dimmi cosa osservi, Signore.'
+                    : 'Analizza questa immagine allegata e dimmi cosa osservi, Signore.');
+
+            const effectivePromptText = cleanText || defaultMediaPrompt;
+            const memoryDisplayText = mediaDescriptions.length > 0
+                ? `[${mediaDescriptions.join(' | ')}] ${cleanText || effectivePromptText}`
                 : cleanText;
 
             setCaption('TU', memoryDisplayText);
-            addMessageToMemory('user', memoryDisplayText, photoToSend);
+            addMessageToMemory('user', memoryDisplayText, photoToSend || videoToSend);
 
             if (photoToSend) clearAttachedPhoto();
+            if (videoToSend) clearAttachedVideo();
 
             const model = getActiveModel();
             const baseSystemPrompt = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
@@ -3969,6 +4108,14 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     inlineData: {
                         mimeType: photoToSend.mimeType,
                         data: photoToSend.base64Data
+                    }
+                });
+            }
+            if (videoToSend) {
+                currentTurnParts.push({
+                    inlineData: {
+                        mimeType: videoToSend.mimeType,
+                        data: videoToSend.base64Data
                     }
                 });
             }
@@ -4126,6 +4273,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             document.getElementById('inputMsgShortcutName').value = scSettings.msgShortcutName;
             document.getElementById('inputAlarmShortcutName').value = scSettings.alarmShortcutName;
             document.getElementById('inputReminderShortcutName').value = scSettings.reminderShortcutName;
+            document.getElementById('inputIncognitoShortcutName').value = scSettings.incognitoShortcutName;
             document.getElementById('inputSaveAlarmsToMemory').checked = scSettings.saveAlarmsToMemory;
             document.getElementById('inputUseXCallbackUrl').checked = scSettings.useXCallback;
             renderQuickContactsUI();
@@ -4313,16 +4461,38 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             showToast('Foto rimossa.', 'info');
         });
 
+        const videoFileInput = document.getElementById('videoFileInput');
+        document.getElementById('btnAttachVideo').addEventListener('click', () => {
+            ensureAudioContext();
+            videoFileInput.click();
+        });
+        videoFileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) attachVideoFile(file);
+        });
+        document.getElementById('btnRemoveAttachedVideo').addEventListener('click', () => {
+            clearAttachedVideo();
+            showToast('Video rimosso.', 'info');
+        });
+
         window.addEventListener('paste', (e) => {
             const items = e.clipboardData && e.clipboardData.items;
             if (!items) return;
             for (let i = 0; i < items.length; i++) {
                 const item = items[i];
-                if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
-                    const blob = item.getAsFile();
-                    if (blob) {
-                        attachImageFile(blob);
-                        break;
+                if (item.kind === 'file' && item.type) {
+                    if (item.type.startsWith('image/')) {
+                        const blob = item.getAsFile();
+                        if (blob) {
+                            attachImageFile(blob);
+                            break;
+                        }
+                    } else if (item.type.startsWith('video/')) {
+                        const blob = item.getAsFile();
+                        if (blob) {
+                            attachVideoFile(blob);
+                            break;
+                        }
                     }
                 }
             }
@@ -4356,11 +4526,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 dragCounter = 0;
                 dropZoneOverlay.classList.add('hidden');
                 dropZoneOverlay.classList.remove('flex');
-                const imageFile = Array.from(e.dataTransfer.files).find(f => f.type && f.type.startsWith('image/'));
-                if (imageFile) {
-                    attachImageFile(imageFile);
-                } else {
-                    showToast('Trascina un file immagine (JPG, PNG, WEBP...).', 'warn');
+                const filesList = Array.from(e.dataTransfer.files);
+                const imageFile = filesList.find(f => f.type && f.type.startsWith('image/'));
+                const videoFile = filesList.find(f => f.type && f.type.startsWith('video/'));
+                if (imageFile) attachImageFile(imageFile);
+                if (videoFile) attachVideoFile(videoFile);
+                if (!imageFile && !videoFile) {
+                    showToast('Trascina un file immagine o video valido.', 'warn');
                 }
             }
         });
@@ -4383,7 +4555,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             ensureAudioContext();
             const input = document.getElementById('textCommandInput');
             const text = input.value.trim();
-            if (!text && !attachedPhoto) return;
+            if (!text && !attachedPhoto && !attachedVideo) return;
             input.value = '';
             processUserMessage(text);
         });
@@ -4494,6 +4666,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const msgScName = document.getElementById('inputMsgShortcutName').value.trim() || 'JARVIS Messaggio';
             const alarmScName = document.getElementById('inputAlarmShortcutName').value.trim() || 'JARVIS Sveglia';
             const reminderScName = document.getElementById('inputReminderShortcutName').value.trim() || 'JARVIS Promemoria';
+            const incognitoScName = document.getElementById('inputIncognitoShortcutName').value.trim() || 'JARVIS Google Incognito';
             const saveAlarmsToMem = document.getElementById('inputSaveAlarmsToMemory').checked;
             const useXCallback = document.getElementById('inputUseXCallbackUrl').checked;
 
@@ -4512,6 +4685,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             safeStorageSet(STORAGE_KEYS.SHORTCUT_MSG, msgScName);
             safeStorageSet(STORAGE_KEYS.SHORTCUT_ALARM, alarmScName);
             safeStorageSet(STORAGE_KEYS.SHORTCUT_REMINDER, reminderScName);
+            safeStorageSet(STORAGE_KEYS.SHORTCUT_INCOGNITO, incognitoScName);
             safeStorageSet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, String(saveAlarmsToMem));
             safeStorageSet(STORAGE_KEYS.SHORTCUT_XCALLBACK, String(useXCallback));
             safeStorageSet(STORAGE_KEYS.SYSTEM_PROMPT, prompt);
@@ -4561,6 +4735,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 loadMemoryFromStorage();
                 checkApiKeyStatus();
                 updateAttachedPhotoUI();
+                updateAttachedVideoUI();
                 updateAppState('idle');
                 setSplashMode(true);
 
@@ -4651,243 +4826,196 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 }
             }
 
-            function showMediaHudCard(result: JarvisMediaResult): void {
-                currentResult = result;
-                isExpanded = false;
+            function renderMediaCard(res: JarvisMediaResult): void {
+                currentResult = res;
                 const card = getEl<HTMLElement>('jarvisImageHudCard');
-                const icon = getEl<HTMLElement>('jarvisImageCardIcon');
+                const iconEl = getEl<HTMLElement>('jarvisImageCardIcon');
                 const titleEl = getEl<HTMLElement>('jarvisImageCardTitle');
                 const sourceEl = getEl<HTMLElement>('jarvisImageCardSource');
                 const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
                 const captionEl = getEl<HTMLElement>('jarvisImageCaptionText');
+                if (!card || !iconEl || !titleEl || !sourceEl || !imgEl || !captionEl) return;
 
-                if (!card || !imgEl) return;
-
-                if (icon) {
-                    icon.className = result.mode === 'generate' ? 'fa-solid fa-wand-magic-sparkles text-xs' : 'fa-solid fa-magnifying-glass text-xs';
-                }
-                if (titleEl) {
-                    titleEl.textContent = result.mode === 'generate'
-                        ? `IMMAGINE GENERATA // ${result.query.toUpperCase()}`
-                        : `RICERCA WEB // ${result.query.toUpperCase()}`;
-                }
-                if (sourceEl) {
-                    sourceEl.textContent = result.source;
-                }
-                if (captionEl) {
-                    captionEl.textContent = result.title || result.query;
-                }
-
+                isExpanded = false;
                 syncCardExpansionUI();
 
+                iconEl.className = res.mode === 'generate' ? 'fa-solid fa-wand-sparkles text-xs' : 'fa-solid fa-magnifying-glass text-xs';
+                titleEl.textContent = res.mode === 'generate'
+                    ? `IMMAGINE GENERATA // ${res.title.toUpperCase()}`
+                    : `RICERCA IMMAGINE // ${res.title.toUpperCase()}`;
+                sourceEl.textContent = res.source;
+                captionEl.textContent = res.query;
+
                 imgEl.onerror = () => {
-                    if (result.fallbackUrl && imgEl.src !== result.fallbackUrl) {
-                        imgEl.src = result.fallbackUrl;
-                        if (sourceEl) sourceEl.textContent = `${result.source} (Fallback locale)`;
-                    }
+                    imgEl.onerror = null;
+                    imgEl.src = res.fallbackUrl;
                 };
-                imgEl.src = result.imageUrl;
+                imgEl.src = res.imageUrl;
 
                 card.classList.remove('hidden');
             }
 
-            function hideMediaHudCard(): void {
+            function hideMediaCard(): void {
                 const card = getEl<HTMLElement>('jarvisImageHudCard');
                 if (card) card.classList.add('hidden');
-                isExpanded = false;
                 currentResult = null;
+                isExpanded = false;
             }
 
-            function bindCardControlsOnce(): void {
-                const btnExpand = getEl<HTMLButtonElement>('btnToggleExpandJarvisImage');
-                const btnClose = getEl<HTMLButtonElement>('btnCloseJarvisImageCard');
+            function parseMediaIntent(rawText: string): { mode: JarvisMediaMode; subject: string } | null {
+                const text = rawText.trim();
+                if (!text) return null;
+
+                const generatePatterns: RegExp[] = [
+                    /^(?:genera|crea|disegna|inventa|realizza|fai\s+un['’]?\s*illustrazione\s+di|fai\s+un['’]?\s*disegno\s+di)\s+(?:un['’]?\s*(?:immagine|foto|disegno|illustrazione|render|concept\s+art)\s+(?:di|su|con)\s+|un['’]?\s+|una\s+|degli\s+|delle\s+|dei\s+|lo\s+|la\s+|il\s+|i\s+|le\s+)?(.+)$/i
+                ];
+
+                for (const pat of generatePatterns) {
+                    const m = text.match(pat);
+                    if (m && m[1] && m[1].trim().length >= 2) {
+                        return {
+                            mode: 'generate',
+                            subject: m[1].trim().replace(/[.!?]+$/, '')
+                        };
+                    }
+                }
+
+                const searchPatterns: RegExp[] = [
+                    /^(?:cerca|trova|mostrami|mostra|fammi\s+vedere|visualizza|apri)\s+(?:una\s+foto\s+(?:di|del|della|dei|delle)?\s*|un['’]?\s*immagine\s+(?:di|del|della|dei|delle)?\s*|immagini\s+(?:di|del|della|dei|delle)?\s*|foto\s+(?:di|del|della|dei|delle)?\s*)(.+)$/i
+                ];
+
+                for (const pat of searchPatterns) {
+                    const m = text.match(pat);
+                    if (m && m[1] && m[1].trim().length >= 2) {
+                        return {
+                            mode: 'search',
+                            subject: m[1].trim().replace(/[.!?]+$/, '')
+                        };
+                    }
+                }
+
+                return null;
+            }
+
+            function buildFallbackDataUri(label: string, mode: JarvisMediaMode): string {
+                const safeLabel = label.replace(/[<>&"]/g, '').slice(0, 36) || 'J.A.R.V.I.S.';
+                const tag = mode === 'generate' ? 'JARVIS AI RENDER' : 'JARVIS VISUAL SEARCH';
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#041326"/><stop offset="100%" stop-color="#092d4a"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><rect x="24" y="24" width="752" height="402" rx="18" fill="none" stroke="#00f0ff" stroke-opacity="0.45" stroke-width="2"/><text x="400" y="185" text-anchor="middle" fill="#00f0ff" font-family="monospace" font-size="20" letter-spacing="4">${tag}</text><text x="400" y="240" text-anchor="middle" fill="#e0f7ff" font-family="sans-serif" font-size="32" font-weight="bold">${safeLabel}</text></svg>`;
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            }
+
+            async function searchWikimediaImage(subject: string): Promise<{ imageUrl: string; source: string; title: string } | null> {
+                const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(subject)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=960&format=json&origin=*`;
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 5000);
+
+                try {
+                    const resp = await fetch(endpoint, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (!resp.ok) return null;
+                    const json = await resp.json();
+                    const pagesObj = json?.query?.pages;
+                    if (!pagesObj) return null;
+
+                    const pages = Object.values(pagesObj) as Array<{
+                        title?: string;
+                        imageinfo?: Array<{ thumburl?: string; url?: string }>;
+                    }>;
+
+                    for (const p of pages) {
+                        const titleLower = (p.title || '').toLowerCase();
+                        if (titleLower.endsWith('.svg') || titleLower.endsWith('.ogg') || titleLower.endsWith('.webm')) {
+                            continue;
+                        }
+                        const info = p.imageinfo && p.imageinfo[0];
+                        const candidateUrl = info?.thumburl || info?.url;
+                        if (candidateUrl && /^https:\/\//i.test(candidateUrl)) {
+                            const cleanTitle = (p.title || subject).replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+                            return {
+                                imageUrl: candidateUrl,
+                                source: 'Wikimedia Commons',
+                                title: cleanTitle
+                            };
+                        }
+                    }
+                    return null;
+                } catch (_) {
+                    clearTimeout(timer);
+                    return null;
+                }
+            }
+
+            async function generateImageWithGemini(subject: string, bridge: JarvisMediaBridge): Promise<{ imageUrl: string; source: string; title: string } | null> {
+                const apiKey = bridge.storageGet('jarvis_gemini_api_key');
+                if (!apiKey) return null;
+
+                const imageModels = ['gemini-3.1-flash-image', 'gemini-3.1-flash-lite-image'];
+                for (const modelName of imageModels) {
+                    try {
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                        const resp = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{
+                                    role: 'user',
+                                    parts: [{ text: `Crea un'immagine dettagliata, nitida e ben illuminata di: ${subject}` }]
+                                }],
+                                generationConfig: {
+                                    responseModalities: ['IMAGE']
+                                }
+                            })
+                        });
+                        if (!resp.ok) continue;
+                        const data = await resp.json();
+                        const parts = data?.candidates?.[0]?.content?.parts || [];
+                        for (const pt of parts) {
+                            if (pt?.inlineData?.data && pt?.inlineData?.mimeType) {
+                                return {
+                                    imageUrl: `data:${pt.inlineData.mimeType};base64,${pt.inlineData.data}`,
+                                    source: `Gemini (${modelName})`,
+                                    title: subject
+                                };
+                            }
+                        }
+                    } catch (_) {}
+                }
+                return null;
+            }
+
+            function bindCardControls(): void {
+                const btnExpand = getEl<HTMLElement>('btnToggleExpandJarvisImage');
+                const btnClose = getEl<HTMLElement>('btnCloseJarvisImageCard');
                 const imgEl = getEl<HTMLImageElement>('jarvisImagePreviewImg');
 
-                if (btnExpand && !btnExpand.dataset.bound) {
-                    btnExpand.dataset.bound = '1';
-                    btnExpand.addEventListener('click', (e) => {
-                        e.stopPropagation();
+                if (btnExpand) {
+                    btnExpand.addEventListener('click', () => {
                         isExpanded = !isExpanded;
                         syncCardExpansionUI();
                     });
                 }
-
-                if (btnClose && !btnClose.dataset.bound) {
-                    btnClose.dataset.bound = '1';
-                    btnClose.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        hideMediaHudCard();
-                    });
-                }
-
-                if (imgEl && !imgEl.dataset.bound) {
-                    imgEl.dataset.bound = '1';
+                if (imgEl) {
                     imgEl.addEventListener('click', () => {
                         if (!currentResult) return;
                         isExpanded = !isExpanded;
                         syncCardExpansionUI();
                     });
                 }
-            }
-
-            function buildLocalFallbackSvgDataUrl(label: string, mode: JarvisMediaMode): string {
-                const safeText = label.replace(/[<>&"]/g, '').slice(0, 38) || 'J.A.R.V.I.S.';
-                const tag = mode === 'generate' ? 'JARVIS SYNTHESIS' : 'JARVIS ARCHIVE';
-                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-                    <rect width="640" height="360" fill="#030b16"/>
-                    <circle cx="320" cy="170" r="95" fill="none" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/>
-                    <circle cx="320" cy="170" r="62" fill="none" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
-                    <text x="320" y="165" text-anchor="middle" fill="#67e8f9" font-family="monospace" font-size="14">${tag}</text>
-                    <text x="320" y="195" text-anchor="middle" fill="#e0f7ff" font-family="sans-serif" font-size="20" font-weight="bold">${safeText}</text>
-                </svg>`;
-                return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-            }
-
-            function parseMediaIntent(rawText: string): { mode: JarvisMediaMode; query: string } | null {
-                const text = (rawText || '').trim();
-                if (!text) return null;
-
-                const generateMatch = text.match(/^(?:genera|crea|disegna|sintetizza|immagina|fai\s+generare)\s+(?:un['’]?\s*)?(?:immagine|foto|illustrazione|quadro|concept(?:\s+art)?|render)?\s*(?:di|su|con|raffigurante)?\s*(.+)$/i);
-                if (generateMatch && generateMatch[1] && generateMatch[1].trim().length >= 2) {
-                    const q = generateMatch[1].trim().replace(/[.!?]+$/, '');
-                    if (!/\b(promemoria|sveglia|ricordo|engramma|contatto|shortcut|comando\s+rapido)\b/i.test(q)) {
-                        return { mode: 'generate', query: q };
-                    }
+                if (btnClose) {
+                    btnClose.addEventListener('click', () => {
+                        hideMediaCard();
+                    });
                 }
-
-                const searchMatch = text.match(/^(?:mostrami|cerca|trova|fammi\s+vedere|visualizza|apri)\s+(?:una\s+|un['’]?\s*|le\s+|delle\s+|degli\s+)?(?:foto|immagini|immagine|fotografie)\s+(?:di|su|del|della|dello|dei|degli|delle)?\s*(.+)$/i);
-                if (searchMatch && searchMatch[1] && searchMatch[1].trim().length >= 2) {
-                    return { mode: 'search', query: searchMatch[1].trim().replace(/[.!?]+$/, '') };
-                }
-
-                return null;
             }
 
-            async function searchWebImage(query: string): Promise<{ imageUrl: string; title: string; source: string }> {
-                const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&gsrsearch=${encodeURIComponent(query + ' filetype:bitmap')}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&format=json&origin=*`;
-                try {
-                    const res = await fetch(commonsUrl);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const pagesObj = data?.query?.pages;
-                        if (pagesObj && typeof pagesObj === 'object') {
-                            const pages = Object.values(pagesObj) as Array<{
-                                title?: string;
-                                imageinfo?: Array<{ thumburl?: string; url?: string }>;
-                            }>;
-                            for (const p of pages) {
-                                const info = p?.imageinfo?.[0];
-                                const candidateUrl = info?.thumburl || info?.url;
-                                if (candidateUrl && /^https?:\/\//i.test(candidateUrl)) {
-                                    const cleanTitle = (p.title || query).replace(/^File:/i, '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-                                    return {
-                                        imageUrl: candidateUrl,
-                                        title: cleanTitle,
-                                        source: 'Wikimedia Commons'
-                                    };
-                                }
-                            }
-                        }
-                    }
-                } catch (_) {}
+            bindCardControls();
 
-                const openverseUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page_size=5`;
-                try {
-                    const res = await fetch(openverseUrl);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const results = Array.isArray(data?.results) ? data.results : [];
-                        for (const item of results) {
-                            const u = item?.url || item?.thumbnail;
-                            if (u && /^https?:\/\//i.test(u)) {
-                                return {
-                                    imageUrl: u,
-                                    title: item.title || query,
-                                    source: item.provider ? `Openverse (${item.provider})` : 'Openverse'
-                                };
-                            }
-                        }
-                    }
-                } catch (_) {}
-
-                throw new Error('Nessuna immagine trovata sul web per la query richiesta.');
-            }
-
-            async function generateImageWithGemini(prompt: string, apiKey: string, model: string): Promise<{ imageUrl: string; source: string }> {
-                const candidateModels = Array.from(new Set([
-                    model,
-                    'imagen-3.0-generate-002',
-                    'gemini-2.0-flash-preview-image-generation'
-                ].filter(Boolean)));
-
-                for (const m of candidateModels) {
-                    try {
-                        if (m.includes('imagen')) {
-                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:predict?key=${encodeURIComponent(apiKey)}`;
-                            const resp = await fetch(url, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    instances: [{ prompt }],
-                                    parameters: { sampleCount: 1 }
-                                })
-                            });
-                            if (resp.ok) {
-                                const json = await resp.json();
-                                const b64 = json?.predictions?.[0]?.bytesBase64Encoded;
-                                const mime = json?.predictions?.[0]?.mimeType || 'image/png';
-                                if (b64) {
-                                    return {
-                                        imageUrl: `data:${mime};base64,${b64}`,
-                                        source: `Gemini / ${m}`
-                                    };
-                                }
-                            }
-                        } else {
-                            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-                            const resp = await fetch(url, {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    contents: [{
-                                        parts: [{ text: `Genera un'immagine dettagliata e fedele a questa descrizione: ${prompt}` }]
-                                    }],
-                                    generationConfig: {
-                                        responseModalities: ['TEXT', 'IMAGE']
-                                    }
-                                })
-                            });
-                            if (resp.ok) {
-                                const json = await resp.json();
-                                const parts = json?.candidates?.[0]?.content?.parts || [];
-                                for (const pt of parts) {
-                                    if (pt?.inlineData?.data) {
-                                        const mime = pt.inlineData.mimeType || 'image/png';
-                                        return {
-                                            imageUrl: `data:${mime};base64,${pt.inlineData.data}`,
-                                            source: `Gemini / ${m}`
-                                        };
-                                    }
-                                }
-                            }
-                        }
-                    } catch (_) {}
-                }
-
-                return {
-                    imageUrl: buildLocalFallbackSvgDataUrl(prompt, 'generate'),
-                    source: 'Sintesi locale HUD (fallback)'
-                };
-            }
-
-            window.jarvisTryHandleMediaCommand = async function (rawText: string): Promise<boolean> {
-                const intent = parseMediaIntent(rawText);
-                if (!intent) return false;
-
+            window.jarvisTryHandleMediaCommand = async (rawText: string): Promise<boolean> => {
                 const bridge = window.__JARVIS_MEDIA_BRIDGE__;
                 if (!bridge) return false;
 
-                bindCardControlsOnce();
+                const intent = parseMediaIntent(rawText);
+                if (!intent) return false;
 
                 bridge.setProcessing(true);
                 bridge.setLastApiError(false);
@@ -4897,119 +5025,98 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 bridge.setCaption('TU', rawText);
                 bridge.addMessageToMemory('user', rawText);
 
-                const fallbackSvg = buildLocalFallbackSvgDataUrl(intent.query, intent.mode);
+                const fallbackUrl = buildFallbackDataUri(intent.subject, intent.mode);
+                let resolvedUrl = fallbackUrl;
+                let resolvedSource = 'Scheda Olografica Locale';
+                let resolvedTitle = intent.subject;
 
-                try {
-                    if (intent.mode === 'search') {
-                        bridge.setCaption('J.A.R.V.I.S. // RICERCA IMMAGINE', `Ricerca in corso per "${intent.query}"...`);
-                        let found: { imageUrl: string; title: string; source: string };
-                        try {
-                            found = await searchWebImage(intent.query);
-                        } catch (_) {
-                            found = {
-                                imageUrl: fallbackSvg,
-                                title: intent.query,
-                                source: 'Archivio locale HUD'
-                            };
-                        }
-
-                        const reply = `Ecco un'immagine relativa a ${intent.query}, Signore.`;
-                        bridge.addMessageToMemory('model', reply);
-                        showMediaHudCard({
-                            mode: 'search',
-                            query: intent.query,
-                            title: found.title,
-                            source: found.source,
-                            imageUrl: found.imageUrl,
-                            fallbackUrl: fallbackSvg,
-                            spokenReply: reply
-                        });
-                        bridge.playHudTone('reply');
-                        bridge.setCaption('J.A.R.V.I.S.', reply);
-                        bridge.setProcessing(false);
-                        bridge.speakResponse(reply);
-                        return true;
+                if (intent.mode === 'generate') {
+                    const generated = await generateImageWithGemini(intent.subject, bridge);
+                    if (generated) {
+                        resolvedUrl = generated.imageUrl;
+                        resolvedSource = generated.source;
+                        resolvedTitle = generated.title;
                     } else {
-                        bridge.setCaption('J.A.R.V.I.S. // GENERAZIONE IMMAGINE', `Sintesi visiva per "${intent.query}" in corso...`);
-                        const apiKey = bridge.storageGet('jarvis_gemini_api_key') || '';
-                        const activeModel = bridge.getActiveModel();
-                        let genResult: { imageUrl: string; source: string };
-
-                        if (apiKey) {
-                            genResult = await generateImageWithGemini(intent.query, apiKey, activeModel);
-                        } else {
-                            genResult = {
-                                imageUrl: fallbackSvg,
-                                source: 'Anteprima HUD (API Key non impostata)'
-                            };
+                        const searched = await searchWikimediaImage(intent.subject);
+                        if (searched) {
+                            resolvedUrl = searched.imageUrl;
+                            resolvedSource = `${searched.source} (anteprima visiva)`;
+                            resolvedTitle = searched.title;
                         }
-
-                        const reply = `Ho generato l'immagine richiesta su ${intent.query}, Signore.`;
-                        bridge.addMessageToMemory('model', reply);
-                        showMediaHudCard({
-                            mode: 'generate',
-                            query: intent.query,
-                            title: intent.query,
-                            source: genResult.source,
-                            imageUrl: genResult.imageUrl,
-                            fallbackUrl: fallbackSvg,
-                            spokenReply: reply
-                        });
-                        bridge.playHudTone('reply');
-                        bridge.setCaption('J.A.R.V.I.S.', reply);
-                        bridge.setProcessing(false);
-                        bridge.speakResponse(reply);
-                        return true;
                     }
-                } catch (err) {
-                    console.error('Errore modulo immagini TypeScript:', err);
-                    bridge.setProcessing(false);
-                    bridge.setLastApiError(true);
-                    const errMsg = `Mi scuso Signore, non sono riuscito a completare l'operazione immagine per "${intent.query}".`;
-                    bridge.setCaption('J.A.R.V.I.S. // ERRORE IMMAGINE', errMsg);
-                    bridge.showToast('Errore durante la gestione immagine.', 'error');
-                    bridge.speakResponse(errMsg);
-                    return true;
+                } else {
+                    const searched = await searchWikimediaImage(intent.subject);
+                    if (searched) {
+                        resolvedUrl = searched.imageUrl;
+                        resolvedSource = searched.source;
+                        resolvedTitle = searched.title;
+                    } else {
+                        const generated = await generateImageWithGemini(intent.subject, bridge);
+                        if (generated) {
+                            resolvedUrl = generated.imageUrl;
+                            resolvedSource = generated.source;
+                            resolvedTitle = generated.title;
+                        }
+                    }
                 }
+
+                const spokenReply = intent.mode === 'generate'
+                    ? `Ho elaborato l'immagine relativa a ${intent.subject} nel riquadro qui sotto, Signore.`
+                    : `Ecco l'immagine trovata per ${intent.subject} nel riquadro qui sotto, Signore.`;
+
+                renderMediaCard({
+                    mode: intent.mode,
+                    query: rawText,
+                    title: resolvedTitle,
+                    source: resolvedSource,
+                    imageUrl: resolvedUrl,
+                    fallbackUrl: fallbackUrl,
+                    spokenReply: spokenReply
+                });
+
+                bridge.addMessageToMemory('model', spokenReply);
+                bridge.setProcessing(false);
+                bridge.playHudTone('reply');
+                bridge.setCaption('J.A.R.V.I.S.', spokenReply);
+                bridge.speakResponse(spokenReply);
+                return true;
             };
         })();
     </script>
 
-    <!-- Compilazione & Avvio del Modulo TypeScript -->
+    <!-- Bootstrap Compilatore TypeScript In-Browser -->
     <script>
-        (function compileAndMountJarvisMediaModule() {
+        (function bootstrapJarvisTypeScriptModule() {
             window.__JARVIS_MEDIA_BRIDGE__ = {
-                storageGet: safeStorageGet,
-                addMessageToMemory: (role, text) => addMessageToMemory(role, text, null),
-                setCaption: setCaption,
-                updateAppState: updateAppState,
-                playHudTone: playHudTone,
-                speakResponse: speakResponse,
-                showToast: showToast,
-                stopListeningSafely: stopListeningSafely,
+                storageGet: (k) => safeStorageGet(k),
+                addMessageToMemory: (r, t) => addMessageToMemory(r, t),
+                setCaption: (s, t) => setCaption(s, t),
+                updateAppState: (st) => updateAppState(st),
+                playHudTone: (tp) => playHudTone(tp),
+                speakResponse: (txt, cb) => speakResponse(txt, cb),
+                showToast: (msg, tp) => showToast(msg, tp),
+                stopListeningSafely: () => stopListeningSafely(),
                 setProcessing: (val) => { isProcessing = Boolean(val); },
-                getActiveModel: getActiveModel,
+                getActiveModel: () => getActiveModel(),
                 setLastApiError: (val) => { lastApiError = Boolean(val); }
             };
 
             const tsSourceEl = document.getElementById('jarvisMediaTsSource');
-            if (!tsSourceEl || !window.ts || typeof window.ts.transpileModule !== 'function') {
-                return;
-            }
+            if (!tsSourceEl || !window.ts) return;
 
             try {
                 const transpiled = window.ts.transpileModule(tsSourceEl.textContent || '', {
                     compilerOptions: {
                         target: window.ts.ScriptTarget.ES2020,
                         module: window.ts.ModuleKind.None,
-                        strict: false
+                        strict: true
                     }
                 });
                 const runner = document.createElement('script');
                 runner.textContent = transpiled.outputText;
                 document.body.appendChild(runner);
-            } catch (compileErr) {
-                console.error('Errore compilazione modulo TypeScript J.A.R.V.I.S.:', compileErr);
+            } catch (err) {
+                console.error('Errore compilazione modulo TypeScript J.A.R.V.I.S.:', err);
             }
         })();
     </script>
