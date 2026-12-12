@@ -1050,7 +1050,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         let attachedVideo = null;
         let editingNeuronIndex = null;
         let lastDispatchedShortcutUrl = '';
-        let pendingEmailDelete = null; // { messageId, from, subject, date, snippet }
+        let pendingEmailDelete = null; // { mode: 'single'|'batch', messages: [...], queryLabel: '...' }
 
         // Riferimenti DOM principali
         const appShell = document.getElementById('appShell');
@@ -1110,13 +1110,24 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 updateShortcutDispatchBar(false);
                 return;
             }
-            const dateLabel = pendingEmailDelete.date
-                ? new Date(pendingEmailDelete.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
+            const isBatch = pendingEmailDelete.mode === 'batch' && pendingEmailDelete.messages.length > 1;
+            const firstMsg = pendingEmailDelete.messages[0] || {};
+            const dateLabel = firstMsg.date
+                ? new Date(firstMsg.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
                 : 'Data n/d';
+
+            const barTitle = isBatch
+                ? `CONFERMA ELIMINAZIONE MULTIPLA (${pendingEmailDelete.messages.length} EMAIL)`
+                : `CONFERMA ELIMINAZIONE: ${firstMsg.subject || '(Nessun oggetto)'}`;
+
+            const barMeta = isBatch
+                ? `Filtro: ${pendingEmailDelete.queryLabel} • Di' o scrivi "conferma" o "annulla"`
+                : `Da: ${firstMsg.from || 'N/D'} • ${dateLabel} (Di' o scrivi "conferma" o "annulla")`;
+
             updateShortcutDispatchBar(
                 true,
-                `CONFERMA ELIMINAZIONE: ${pendingEmailDelete.subject}`,
-                `Da: ${pendingEmailDelete.from} • ${dateLabel} (Di' o scrivi "conferma" o "annulla")`,
+                barTitle,
+                barMeta,
                 'fa-trash-can',
                 ''
             );
@@ -1186,8 +1197,11 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             pendingEmailDelete = null;
             restoreDefaultShortcutDispatchButtons();
             updateShortcutDispatchBar(false);
+            const firstSubj = canceled?.messages?.[0]?.subject || '';
             const msg = canceled
-                ? `Eliminazione dell'email "${canceled.subject}" annullata, Signore.`
+                ? (canceled.mode === 'batch' && canceled.messages.length > 1
+                    ? `Eliminazione multipla di ${canceled.messages.length} email (${canceled.queryLabel}) annullata, Signore.`
+                    : `Eliminazione dell'email "${firstSubj}" annullata, Signore.`)
                 : 'Nessuna eliminazione in sospeso da annullare, Signore.';
             addMessageToMemory('model', msg);
             setCaption('J.A.R.V.I.S. // EMAIL', msg);
@@ -1261,18 +1275,60 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
         async function executePendingEmailTrash(explicitConfirmed = true) {
             if (!pendingEmailDelete) return false;
-            const target = { ...pendingEmailDelete };
+            const current = {
+                mode: pendingEmailDelete.mode || 'single',
+                messages: Array.isArray(pendingEmailDelete.messages) ? [...pendingEmailDelete.messages] : [],
+                queryLabel: pendingEmailDelete.queryLabel || 'posta in arrivo'
+            };
             pendingEmailDelete = null;
             restoreDefaultShortcutDispatchButtons();
             updateShortcutDispatchBar(false);
 
+            if (current.messages.length === 0) return false;
+
             isProcessing = true;
             updateAppState('thinking');
             playHudTone('thinking');
+
+            if (current.mode === 'batch' && current.messages.length > 1) {
+                const ids = current.messages.map(m => m.id).filter(Boolean);
+                setCaption('J.A.R.V.I.S. // EMAIL', `Sposto nel cestino ${ids.length} email (${current.queryLabel})...`);
+
+                const res = await callGmailWebAppAction('trash_batch', {
+                    messageIds: ids,
+                    confirmed: explicitConfirmed === true
+                });
+
+                isProcessing = false;
+                if (!res || !res.ok) {
+                    lastApiError = true;
+                    const errReply = `Mi scuso Signore, non è stato possibile completare l'eliminazione multipla: ${res?.error || 'errore sconosciuto'}.`;
+                    addMessageToMemory('model', errReply);
+                    setCaption('J.A.R.V.I.S. // EMAIL ERRORE', errReply);
+                    updateAppState('idle');
+                    showToast('Errore durante lo spostamento nel cestino.', 'error');
+                    speakResponse(errReply);
+                    return true;
+                }
+
+                lastApiError = false;
+                const movedCount = typeof res.trashedCount === 'number' ? res.trashedCount : ids.length;
+                const failedNote = res.failedCount > 0 ? ` (${res.failedCount} non riuscite)` : '';
+                const doneReply = `Operazione completata, Signore: spostate ${movedCount} email nel cestino${failedNote}.`;
+                addMessageToMemory('model', doneReply);
+                setCaption('J.A.R.V.I.S. // EMAIL', doneReply);
+                playHudTone('reply');
+                updateAppState('idle');
+                showToast(`${movedCount} email spostate nel cestino.`, 'success');
+                speakResponse(doneReply);
+                return true;
+            }
+
+            const target = current.messages[0];
             setCaption('J.A.R.V.I.S. // EMAIL', `Sposto nel cestino l'email "${target.subject}"...`);
 
             const res = await callGmailWebAppAction('trash', {
-                messageId: target.messageId,
+                messageId: target.id,
                 confirmed: explicitConfirmed === true
             });
 
@@ -1289,8 +1345,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             }
 
             lastApiError = false;
-            const subj = res.message?.subject || target.subject;
-            const from = res.message?.from || target.from;
+            const trashedInfo = res.trashed || res.message || {};
+            const subj = trashedInfo.subject || target.subject;
+            const from = trashedInfo.from || target.from;
             const doneReply = `Fatto Signore, l'email "${subj}" da ${from} è stata spostata nel cestino.`;
             addMessageToMemory('model', doneReply);
             setCaption('J.A.R.V.I.S. // EMAIL', doneReply);
@@ -1301,12 +1358,30 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             return true;
         }
 
+        function isBatchEmailDeleteIntent(text) {
+            return /\b(tutt[eia]|ogni|svuota|in\s+blocco|multipl[ei])\b/i.test(text);
+        }
+
+        function extractEmailDeleteQuery(rawRest, fullText) {
+            let cleaned = (rawRest || '')
+                .replace(/^(?:che\s+parlano\s+di|che\s+parla\s+di|su|riguardant[ei]|con\s+oggetto|provenient[ei]\s+da|inviat[ei]\s+da|da|di|per)\s+/i, '')
+                .replace(/\b(?:in\s+arrivo|nella\s+casella|dall['’]inbox|della\s+posta)\b/gi, ' ')
+                .replace(/[.!?]+$/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            if (!cleaned && /\bsvuota\b/i.test(fullText || '')) {
+                return '';
+            }
+            return cleaned;
+        }
+
         async function tryHandleEmailCommand(rawInput) {
             const text = (rawInput || '').trim();
             if (!text) return false;
 
             if (pendingEmailDelete) {
-                if (/^(?:conferma|confermo|s[ìi]|procedi|elimina\s+pure|ok\s+elimina|vai)[.!?]*$/i.test(text)) {
+                if (/^(?:conferma|confermo|s[ìi]|procedi|elimina\s+pure|elimina\s+tutto|elimina\s+tutte|ok\s+elimina|vai)[.!?]*$/i.test(text)) {
                     addMessageToMemory('user', text);
                     setCaption('TU', text);
                     await executePendingEmailTrash(true);
@@ -1320,26 +1395,35 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 }
             }
 
-            const deleteMatch = text.match(/^(?:(?:ehi|ciao|ok|hey)\s+)?(?:jarvis[,:\s]+)?(?:elimina|cancella|butta|sposta\s+nel\s+cestino)\s+(?:l['’]\s*|la\s+|le\s+|una\s+|un['’]\s*)?(?:email|mail|messaggio(?:\s+di\s+posta)?)\s*(.*)$/i);
+            const deleteMatch = text.match(/^(?:(?:ehi|ciao|ok|hey)\s+)?(?:jarvis[,:\s]+)?(?:(?:elimina|cancella|butta|rimuovi|sposta\s+nel\s+cestino)\s+(?:tutt[eia]\s+)?(?:l['’]\s*|la\s+|le\s+|i\s+|gli\s+|una\s+|un['’]\s*)?(?:email|mail|messaggi(?:\s+di\s+posta)?|messaggio(?:\s+di\s+posta)?)\s*(.*)|svuota\s+(?:la\s+|le\s+|l['’]\s*)?(?:email|mail|posta(?:\s+in\s+arrivo)?|casella(?:\s+di\s+posta)?)\s*(.*))$/i);
             if (deleteMatch) {
                 const { webAppUrl, secretToken, confirmBeforeDelete } = getGmailSettings();
                 if (!webAppUrl || !secretToken) {
                     return handleUnconfiguredGmailCommand(text);
                 }
 
-                const query = (deleteMatch[1] || '')
-                    .replace(/^(?:che\s+parla\s+di|su|riguardante|con\s+oggetto|da)\s+/i, '')
-                    .replace(/[.!?]+$/g, '')
-                    .trim();
+                const isBatch = isBatchEmailDeleteIntent(text);
+                const rawRest = deleteMatch[1] !== undefined ? deleteMatch[1] : (deleteMatch[2] || '');
+                const query = extractEmailDeleteQuery(rawRest, text);
+                const queryLabel = query || 'posta in arrivo';
 
                 isProcessing = true;
                 updateAppState('thinking');
                 playHudTone('thinking');
                 addMessageToMemory('user', text);
                 setCaption('TU', text);
-                setCaption('J.A.R.V.I.S. // EMAIL', query ? `Cerco l'email "${query}" prima di eliminarla...` : 'Cerco l\'ultima email prima di eliminarla...');
+                setCaption(
+                    'J.A.R.V.I.S. // EMAIL',
+                    isBatch
+                        ? `Cerco tutte le email per "${queryLabel}" prima di spostarle nel cestino...`
+                        : (query ? `Cerco l'email "${query}" prima di eliminarla...` : 'Cerco l\'ultima email prima di eliminarla...')
+                );
 
-                const searchRes = await callGmailWebAppAction('search', { query, limit: 1 });
+                const searchRes = await callGmailWebAppAction('search', {
+                    query,
+                    batchMode: isBatch,
+                    limit: isBatch ? 50 : 1
+                });
                 isProcessing = false;
 
                 if (!searchRes || !searchRes.ok) {
@@ -1364,28 +1448,54 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     return true;
                 }
 
-                const targetMsg = foundList[0];
-                const candidateObj = {
-                    messageId: targetMsg.id,
-                    from: targetMsg.from || 'Mittente sconosciuto',
-                    subject: targetMsg.subject || '(Nessun oggetto)',
-                    date: targetMsg.date || '',
-                    snippet: targetMsg.snippet || ''
+                const normalizedMessages = foundList.map(m => ({
+                    id: m.id,
+                    from: m.from || 'Mittente sconosciuto',
+                    subject: m.subject || '(Nessun oggetto)',
+                    date: m.date || '',
+                    snippet: m.snippet || ''
+                }));
+
+                const useBatchMode = isBatch && normalizedMessages.length > 1;
+                const pendingObj = {
+                    mode: useBatchMode ? 'batch' : 'single',
+                    messages: normalizedMessages,
+                    queryLabel
                 };
 
                 if (!confirmBeforeDelete) {
-                    pendingEmailDelete = candidateObj;
+                    pendingEmailDelete = pendingObj;
                     await executePendingEmailTrash(true);
                     return true;
                 }
 
-                setPendingEmailDeleteUI(candidateObj);
-                const dateFormatted = candidateObj.date
-                    ? new Date(candidateObj.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
+                setPendingEmailDeleteUI(pendingObj);
+
+                if (useBatchMode) {
+                    const previewLines = normalizedMessages
+                        .slice(0, 6)
+                        .map((m, i) => `${i + 1}. ${m.from} — ${m.subject}`)
+                        .join('\n');
+                    const extraLine = normalizedMessages.length > 6
+                        ? `\n...e altre ${normalizedMessages.length - 6} email.`
+                        : '';
+                    const screenPrompt = `Trovate ${normalizedMessages.length} email (${queryLabel}):\n${previewLines}${extraLine}\n\nConfermi di volerle spostare TUTTE nel cestino? Rispondi "conferma" o "annulla".`;
+                    const voicePrompt = `Ho trovato ${normalizedMessages.length} email per ${queryLabel}. Confermi di volerle spostare tutte nel cestino, Signore?`;
+
+                    addMessageToMemory('model', screenPrompt);
+                    setCaption('J.A.R.V.I.S. // CONFERMA MULTIPLA', screenPrompt);
+                    updateAppState('idle');
+                    speakResponse(voicePrompt);
+                    return true;
+                }
+
+                const singleTarget = normalizedMessages[0];
+                const dateFormatted = singleTarget.date
+                    ? new Date(singleTarget.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
                     : 'data non disponibile';
-                const previewLine = candidateObj.snippet ? `\nEstratto: ${candidateObj.snippet}` : '';
-                const screenPrompt = `Ho trovato un'email:\n• Mittente: ${candidateObj.from}\n• Oggetto: ${candidateObj.subject}\n• Data: ${dateFormatted}${previewLine}\n\nConfermi di volerla spostare nel cestino? Rispondi "conferma" o "annulla".`;
-                const voicePrompt = `Ho trovato l'email con oggetto ${candidateObj.subject} da ${candidateObj.from}. Confermi di volerla spostare nel cestino, Signore?`;
+                const previewLine = singleTarget.snippet ? `\nEstratto: ${singleTarget.snippet}` : '';
+                const screenPrompt = `Ho trovato un'email:\n• Mittente: ${singleTarget.from}\n• Oggetto: ${singleTarget.subject}\n• Data: ${dateFormatted}${previewLine}\n\nConfermi di volerla spostare nel cestino? Rispondi "conferma" o "annulla".`;
+                const voicePrompt = `Ho trovato l'email con oggetto ${singleTarget.subject} da ${singleTarget.from}. Confermi di volerla spostare nel cestino, Signore?`;
 
                 addMessageToMemory('model', screenPrompt);
                 setCaption('J.A.R.V.I.S. // CONFERMA ELIMINAZIONE', screenPrompt);
