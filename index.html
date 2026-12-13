@@ -290,7 +290,7 @@
                     <span id="memoryBadge" class="px-1 py-0.2 text-[9px] font-mono-tech rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200">0</span>
                 </button>
 
-                <button id="btnOpenSettings" type="button" title="Sistema, Gemini & Comandi Rapidi" class="hud-btn rounded-xl p-1.5 sm:px-2.5 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
+                <button id="btnOpenSettings" type="button" title="Sistema, Gemini, Email Multi-Account & Comandi Rapidi" class="hud-btn rounded-xl p-1.5 sm:px-2.5 sm:py-1.5 text-cyan-300 flex items-center gap-1 relative">
                     <i class="fa-solid fa-sliders text-xs"></i>
                     <span class="hidden sm:inline text-[10px] font-orbitron tracking-wider">SISTEMA</span>
                     <span id="apiWarningDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 animate-bounce shadow-[0_0_8px_#ffaa00]"></span>
@@ -490,7 +490,7 @@
                         id="textCommandInput"
                         type="text"
                         autocomplete="off"
-                        placeholder="Scrivi un comando (es. 'controlla email', 'sempre il solito'...)"
+                        placeholder="Scrivi un comando (es. 'controlla email', 'elimina tutte le email')..."
                         class="w-full min-w-0 bg-transparent border-none outline-none text-xs sm:text-sm text-cyan-50 placeholder-cyan-500/50 py-1 selectable"
                     >
                     <button type="submit" title="Invia comando" class="ml-1.5 p-1.5 rounded-lg text-cyan-300 hover:text-white hover:bg-cyan-500/20 transition cursor-pointer shrink-0">
@@ -661,7 +661,7 @@
                             <div class="font-orbitron text-xs text-cyan-200 font-bold">ANELLO 04 (ESTERNO) — SISTEMA / API</div>
                             <p class="text-cyan-100/80 text-xs mt-1 leading-relaxed">
                                 <strong>Funzione visiva:</strong> I segmenti cardinali segnalano lo stato operativo con Gemini (<code class="text-cyan-300">API OK</code>, <code class="text-amber-300">NO API</code>, <code class="text-amber-300">ELABORAZIONE</code> o <code class="text-red-300">ERRORE</code>).<br>
-                                <strong>Azione al tocco:</strong> Clicca sull'anello esterno per aprire subito la configurazione <em>SISTEMA</em> (API Key, modello, voce, Email e Comandi Rapidi).
+                                <strong>Azione al tocco:</strong> Clicca sull'anello esterno per aprire subito la configurazione <em>SISTEMA</em> (API Key, modello, voce, Email Multi-Account e Comandi Rapidi).
                             </p>
                         </div>
                     </div>
@@ -736,7 +736,7 @@
         </aside>
 
         <!-- =====================================================================
-             MODALE IMPOSTAZIONI SISTEMA, GEMINI API, EMAIL & COMANDI RAPIDI APPLE
+             MODALE IMPOSTAZIONI SISTEMA, GEMINI API, EMAIL MULTI-ACCOUNT & SHORTCUTS
              ===================================================================== -->
         <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm">
             <div class="hud-panel hud-clip w-full max-w-xl max-h-[88vh] max-h-[88dvh] flex flex-col overflow-hidden p-4 sm:p-6 border-cyan-400/50 shadow-[0_0_50px_rgba(0,240,255,0.2)]">
@@ -744,7 +744,7 @@
                 <div class="shrink-0 flex items-center justify-between pb-3 mb-3 border-b border-cyan-500/30">
                     <div class="flex items-center gap-2.5">
                         <i class="fa-solid fa-gear text-cyan-400 text-lg"></i>
-                        <h2 class="font-orbitron font-bold text-sm sm:text-lg tracking-wider text-cyan-200">SISTEMA, GEMINI &amp; COMANDI RAPIDI</h2>
+                        <h2 class="font-orbitron font-bold text-sm sm:text-lg tracking-wider text-cyan-200">SISTEMA, GEMINI &amp; EMAIL MULTI-ACCOUNT</h2>
                     </div>
                     <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-cyan-400 hover:bg-cyan-500/20 cursor-pointer">
                         <i class="fa-solid fa-xmark text-lg"></i>
@@ -808,6 +808,67 @@
                                     <label class="block font-orbitron text-[11px] text-cyan-300 mb-1">TONO: <span id="pitchVal">0.72</span></label>
                                     <input id="inputVoicePitch" type="range" min="0.5" max="1.3" step="0.02" value="0.72" class="w-full accent-cyan-400 mt-2">
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Sezione Semplificata Gestione Email Multi-Account via Google Apps Script -->
+                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/40 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i class="fa-solid fa-envelopes-bulk text-cyan-400 shrink-0"></i>
+                                    <span class="font-orbitron text-xs font-bold text-cyan-200 tracking-wider truncate">GESTIONE EMAIL MULTI-ACCOUNT</span>
+                                </div>
+                                <span id="gmailAccountsCountBadge" class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-300 shrink-0">0 ACCOUNT</span>
+                            </div>
+
+                            <!-- 1. Riquadro unico SECRET_TOKEN universale -->
+                            <div>
+                                <label class="block font-orbitron text-[10px] text-cyan-300 mb-1">
+                                    SECRET TOKEN UNIVERSALE (UGUALE PER TUTTI GLI ACCOUNT)
+                                </label>
+                                <div class="relative flex items-center">
+                                    <input
+                                        id="inputGmailSecretToken"
+                                        type="password"
+                                        placeholder="Incolla qui il tuo SECRET_TOKEN"
+                                        class="w-full bg-slate-900/95 border border-cyan-500/40 rounded-xl pl-3.5 pr-10 py-2 font-mono-tech text-xs text-cyan-100 placeholder-cyan-600/50 outline-none focus:border-cyan-400 selectable"
+                                    >
+                                    <button type="button" id="btnToggleGmailTokenVis" title="Mostra o nascondi Secret Token" class="absolute right-3 text-cyan-400/70 hover:text-cyan-200 cursor-pointer">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 2. Riquadro singolo URL script /exec + pulsante Aggiungi Account -->
+                            <div>
+                                <label class="block font-orbitron text-[10px] text-cyan-300 mb-1">
+                                    AGGIUNGI SCRIPT WEB APP (/EXEC) DI UN ACCOUNT GOOGLE
+                                </label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input
+                                        id="inputNewGmailAccountUrl"
+                                        type="url"
+                                        placeholder="https://script.google.com/macros/s/.../exec"
+                                        class="flex-1 min-w-0 bg-slate-900/95 border border-cyan-500/40 rounded-xl px-3.5 py-2 text-xs font-mono-tech text-cyan-100 placeholder-cyan-600/50 outline-none focus:border-cyan-400 selectable"
+                                    >
+                                    <button id="btnAddGmailAccount" type="button" class="hud-btn rounded-xl px-4 py-2 font-orbitron text-[10px] font-bold text-cyan-100 bg-cyan-500/20 border-cyan-400/60 flex items-center justify-center gap-1.5">
+                                        <i class="fa-solid fa-plus"></i>
+                                        <span>AGGIUNGI ACCOUNT</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 3. Elenco Account Google collegati -->
+                            <div class="space-y-1.5 pt-1">
+                                <div class="font-orbitron text-[10px] text-cyan-400/80 tracking-wider">ACCOUNT GOOGLE COLLEGATI</div>
+                                <div id="gmailAccountsListContainer" class="space-y-2 max-h-48 overflow-y-auto pr-1 selectable"></div>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-cyan-500/20 text-xs">
+                                <label class="flex items-center gap-2 text-cyan-100 cursor-pointer">
+                                    <input id="inputGmailConfirmBeforeDelete" type="checkbox" checked class="accent-cyan-400 w-4 h-4 shrink-0">
+                                    <span>Conferma obbligatoria prima di eliminare email</span>
+                                </label>
                             </div>
                         </div>
 
@@ -878,35 +939,6 @@
                             </div>
                         </div>
 
-                        <!-- Sezione Gestione Email via Google Apps Script Web App -->
-                        <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-cyan-500/35 space-y-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <i class="fa-solid fa-envelope-open-text text-cyan-400 shrink-0"></i>
-                                    <span class="font-orbitron text-xs font-bold text-cyan-200 tracking-wider truncate">GESTIONE EMAIL (GOOGLE APPS SCRIPT)</span>
-                                </div>
-                                <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-300 shrink-0">/exec</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-2.5 text-xs">
-                                <div>
-                                    <label class="block font-orbitron text-[10px] text-cyan-300 mb-1">URL WEB APP GMAIL (/EXEC)</label>
-                                    <input id="inputGmailWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-900/90 border border-cyan-500/35 rounded-xl px-3 py-2 font-mono-tech text-cyan-100 placeholder-cyan-600/50 outline-none focus:border-cyan-400 selectable">
-                                </div>
-                                <div>
-                                    <label class="block font-orbitron text-[10px] text-cyan-300 mb-1">SECRET TOKEN GMAIL</label>
-                                    <input id="inputGmailSecretToken" type="password" placeholder="Inserisci lo stesso SECRET_TOKEN dello script" class="w-full bg-slate-900/90 border border-cyan-500/35 rounded-xl px-3 py-2 font-mono-tech text-cyan-100 placeholder-cyan-600/50 outline-none focus:border-cyan-400 selectable">
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between gap-2 text-xs">
-                                <label class="flex items-center gap-2 text-cyan-100 cursor-pointer">
-                                    <input id="inputGmailConfirmBeforeDelete" type="checkbox" checked class="accent-cyan-400 w-4 h-4 shrink-0">
-                                    <span>Conferma obbligatoria prima di eliminare email</span>
-                                </label>
-                            </div>
-                        </div>
-
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
                                 <label class="font-orbitron text-xs text-cyan-300">DIRETTIVE PERSONALITÀ (SYSTEM PROMPT)</label>
@@ -954,7 +986,7 @@
     <script>
         /**
          * ============================================================================
-         * J.A.R.V.I.S. AI NEURAL HUD - CORE, 400-NEURON ORB, 4 RINGS, GMAIL & SHORTCUTS
+         * J.A.R.V.I.S. AI NEURAL HUD - CORE, 400-NEURON ORB, 4 RINGS, MULTI-GMAIL & SHORTCUTS
          * ============================================================================
          */
 
@@ -964,6 +996,7 @@
         const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
         const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
         const MAX_OUTPUT_TOKENS_LIMIT = 4096;
+        const GMAIL_BATCH_FETCH_LIMIT = 500;
 
         const DEFAULT_SYSTEM_PROMPT = `Sei J.A.R.V.I.S. (Just A Rather Very Intelligent System), l'intelligenza artificiale avanzata creata da Tony Stark.
 Parli sempre in italiano con un tono elegante, colto, estremamente efficiente, leale e con un pizzico di sottile umorismo britannico quando appropriato.
@@ -992,6 +1025,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             SHORTCUT_XCALLBACK: 'jarvis_shortcut_xcallback',
             QUICK_CONTACTS: 'jarvis_quick_contacts',
             GMAIL_WEBAPP_URL: 'jarvis_gmail_webapp_url',
+            GMAIL_ACCOUNTS: 'jarvis_gmail_accounts_json',
             GMAIL_SECRET_TOKEN: 'jarvis_gmail_secret_token',
             GMAIL_CONFIRM_DELETE: 'jarvis_gmail_confirm_delete'
         };
@@ -1046,6 +1080,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         let savedFacts = [];
         let customNeurons = {}; // { [neuronIndex]: { id, color, name, link, updatedAt } }
         let quickContacts = []; // [{ id, name, phone, channel }]
+        let gmailAccountsDraft = []; // [{ id, email, label, url, connected }]
         let attachedPhoto = null;
         let attachedVideo = null;
         let editingNeuronIndex = null;
@@ -1093,14 +1128,151 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             };
         }
 
-        // --- GESTIONE EMAIL VIA GOOGLE APPS SCRIPT WEB APP ---
+        // --- GESTIONE EMAIL MULTI-ACCOUNT SEMPLIFICATA (TOKEN UNIVERSALE + 1 URL PER ACCOUNT) ---
+        function extractGoogleEmailFromPayload(resData) {
+            if (!resData || typeof resData !== 'object') return '';
+            const directCandidates = [
+                resData.email,
+                resData.userEmail,
+                resData.accountEmail,
+                resData.account
+            ];
+            for (const cand of directCandidates) {
+                if (typeof cand === 'string' && cand.includes('@')) {
+                    const m = cand.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                    if (m && m[0]) return m[0].toLowerCase();
+                }
+            }
+
+            if (Array.isArray(resData.messages)) {
+                for (const msg of resData.messages) {
+                    if (!msg) continue;
+                    const toRaw = String(msg.to || '');
+                    const emailMatches = toRaw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g);
+                    if (emailMatches && emailMatches.length > 0) {
+                        const gmailMatch = emailMatches.find(e => /@(gmail\.com|googlemail\.com)$/i.test(e));
+                        return (gmailMatch || emailMatches[0]).toLowerCase();
+                    }
+                }
+            }
+            return '';
+        }
+
         function getGmailSettings() {
             const rawConfirm = safeStorageGet(STORAGE_KEYS.GMAIL_CONFIRM_DELETE);
+            const universalToken = (safeStorageGet(STORAGE_KEYS.GMAIL_SECRET_TOKEN) || '').trim();
+            const rawAccountsJson = safeStorageGet(STORAGE_KEYS.GMAIL_ACCOUNTS);
+            const legacyUrl = (safeStorageGet(STORAGE_KEYS.GMAIL_WEBAPP_URL) || '').trim();
+
+            let accounts = [];
+            if (rawAccountsJson) {
+                try {
+                    const arr = JSON.parse(rawAccountsJson);
+                    if (Array.isArray(arr)) {
+                        accounts = arr
+                            .filter(item => item && typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim()))
+                            .map((item, idx) => {
+                                const cleanUrl = item.url.trim();
+                                const detectedEmail = (item.email || '').trim();
+                                const fallbackLabel = detectedEmail || (item.label || `Account Google ${idx + 1}`).trim();
+                                return {
+                                    id: item.id || `acc_${idx}_${cleanUrl.slice(-8)}`,
+                                    email: detectedEmail,
+                                    label: fallbackLabel,
+                                    url: cleanUrl,
+                                    token: universalToken,
+                                    connected: item.connected !== false
+                                };
+                            });
+                    }
+                } catch (_) {}
+            } else if (legacyUrl && /^https?:\/\//i.test(legacyUrl)) {
+                accounts = [{
+                    id: `acc_0_${legacyUrl.slice(-8)}`,
+                    email: '',
+                    label: 'Account Google 1',
+                    url: legacyUrl,
+                    token: universalToken,
+                    connected: true
+                }];
+            }
+
             return {
-                webAppUrl: (safeStorageGet(STORAGE_KEYS.GMAIL_WEBAPP_URL) || '').trim(),
-                secretToken: (safeStorageGet(STORAGE_KEYS.GMAIL_SECRET_TOKEN) || '').trim(),
+                secretToken: universalToken,
+                accounts,
                 confirmBeforeDelete: rawConfirm === null ? true : rawConfirm === 'true'
             };
+        }
+
+        function persistGmailAccountsDraft() {
+            const universalToken = (document.getElementById('inputGmailSecretToken')?.value || safeStorageGet(STORAGE_KEYS.GMAIL_SECRET_TOKEN) || '').trim();
+            const cleanList = (gmailAccountsDraft || []).map((acc, idx) => ({
+                id: acc.id || `acc_${idx}_${acc.url.slice(-8)}`,
+                email: (acc.email || '').trim(),
+                label: (acc.email || acc.label || `Account Google ${idx + 1}`).trim(),
+                url: (acc.url || '').trim(),
+                connected: acc.connected !== false
+            }));
+            safeStorageSet(STORAGE_KEYS.GMAIL_ACCOUNTS, JSON.stringify(cleanList));
+            if (cleanList.length > 0) {
+                safeStorageSet(STORAGE_KEYS.GMAIL_WEBAPP_URL, cleanList[0].url);
+            } else {
+                safeStorageRemove(STORAGE_KEYS.GMAIL_WEBAPP_URL);
+            }
+            if (universalToken) {
+                safeStorageSet(STORAGE_KEYS.GMAIL_SECRET_TOKEN, universalToken);
+            }
+        }
+
+        function renderGmailAccountsListUI() {
+            const container = document.getElementById('gmailAccountsListContainer');
+            const badge = document.getElementById('gmailAccountsCountBadge');
+            if (badge) {
+                const count = gmailAccountsDraft.length;
+                badge.textContent = count === 1 ? '1 ACCOUNT' : `${count} ACCOUNT`;
+            }
+            if (!container) return;
+
+            if (gmailAccountsDraft.length === 0) {
+                container.innerHTML = `<div class="text-[11px] font-mono-tech text-cyan-500/65 py-2 px-3 rounded-xl bg-slate-900/60 border border-cyan-500/20">Nessun account Google collegato. Inserisci il Secret Token universale sopra, incolla lo script /exec di un account e clicca <strong>AGGIUNGI ACCOUNT</strong>.</div>`;
+                return;
+            }
+
+            container.innerHTML = gmailAccountsDraft.map((acc, idx) => {
+                const displayAccountName = acc.email || acc.label || `Account Google ${idx + 1}`;
+                const shortUrl = acc.url.length > 48 ? `${acc.url.slice(0, 28)}...${acc.url.slice(-16)}` : acc.url;
+                const isOk = acc.connected !== false;
+                return `
+                    <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-slate-900/95 border ${isOk ? 'border-emerald-400/40' : 'border-amber-400/40'} text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <span class="w-7 h-7 rounded-lg ${isOk ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' : 'bg-amber-500/15 border-amber-400/40 text-amber-300'} border flex items-center justify-center shrink-0">
+                                <i class="fa-brands fa-google text-xs"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-orbitron text-[11px] text-white font-bold truncate">${escapeHtml(displayAccountName)}</span>
+                                    <span class="text-[9px] font-mono-tech px-1.5 py-0.2 rounded ${isOk ? 'bg-emerald-950 border-emerald-400/50 text-emerald-300' : 'bg-amber-950 border-amber-400/50 text-amber-300'} border">${isOk ? 'CONNESSO' : 'DA VERIFICARE'}</span>
+                                </div>
+                                <div class="font-mono-tech text-[10px] text-cyan-400/75 truncate" title="${escapeHtml(acc.url)}">${escapeHtml(shortUrl)}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeGmailAccountDraft(${idx})" title="Rimuovi account Google" class="hud-btn border-red-500/40 bg-red-950/30 hover:bg-red-500/25 text-red-300 px-2.5 py-1 rounded-lg font-orbitron text-[10px] flex items-center gap-1 shrink-0">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span class="hidden sm:inline">RIMUOVI</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function removeGmailAccountDraft(index) {
+            if (index < 0 || index >= gmailAccountsDraft.length) return;
+            const removed = gmailAccountsDraft[index];
+            gmailAccountsDraft.splice(index, 1);
+            persistGmailAccountsDraft();
+            renderGmailAccountsListUI();
+            playHudTone('deactivate');
+            showToast(`Account "${removed.email || removed.label}" rimosso.`, 'info');
         }
 
         function setPendingEmailDeleteUI(pendingObj) {
@@ -1116,9 +1288,12 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 ? new Date(firstMsg.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
                 : 'Data n/d';
 
+            const uniqueAccCount = new Set(pendingEmailDelete.messages.map(m => m.accountLabel || 'Account Google 1')).size;
+            const accScopeTag = uniqueAccCount > 1 ? ` su ${uniqueAccCount} account` : (firstMsg.accountLabel ? ` [${firstMsg.accountLabel}]` : '');
+
             const barTitle = isBatch
-                ? `CONFERMA ELIMINAZIONE MULTIPLA (${pendingEmailDelete.messages.length} EMAIL)`
-                : `CONFERMA ELIMINAZIONE: ${firstMsg.subject || '(Nessun oggetto)'}`;
+                ? `CONFERMA ELIMINAZIONE (${pendingEmailDelete.messages.length} EMAIL${accScopeTag.toUpperCase()})`
+                : `CONFERMA ELIMINAZIONE${accScopeTag}: ${firstMsg.subject || '(Nessun oggetto)'}`;
 
             const barMeta = isBatch
                 ? `Filtro: ${pendingEmailDelete.queryLabel} • Di' o scrivi "conferma" o "annulla"`
@@ -1210,22 +1385,23 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             speakResponse(msg);
         }
 
-        async function callGmailWebAppAction(actionName, extraPayload = {}) {
-            const { webAppUrl, secretToken } = getGmailSettings();
-            if (!webAppUrl || !secretToken) {
+        async function callSingleGmailEndpoint(accountCfg, actionName, extraPayload = {}) {
+            const tokenToUse = (accountCfg?.token || safeStorageGet(STORAGE_KEYS.GMAIL_SECRET_TOKEN) || '').trim();
+            if (!accountCfg || !accountCfg.url || !tokenToUse) {
                 return {
                     ok: false,
-                    notConfigured: true,
-                    error: 'URL Web App Gmail (/exec) o Secret Token non configurato in SISTEMA.'
+                    accountLabel: accountCfg?.email || accountCfg?.label || 'Account Google',
+                    accountUrl: accountCfg?.url || '',
+                    error: 'URL Web App Gmail (/exec) o Secret Token universale non configurato.'
                 };
             }
 
             try {
-                const response = await fetch(webAppUrl, {
+                const response = await fetch(accountCfg.url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
-                        token: secretToken,
+                        token: tokenToUse,
                         action: actionName,
                         ...extraPayload
                     })
@@ -1237,23 +1413,86 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 } catch (_) {
                     return {
                         ok: false,
-                        error: `Risposta non JSON dalla Web App (HTTP ${response.status}).`
+                        accountLabel: accountCfg.email || accountCfg.label,
+                        accountUrl: accountCfg.url,
+                        error: `Risposta non JSON da ${accountCfg.email || accountCfg.label} (HTTP ${response.status}).`
                     };
                 }
                 if (!response.ok && parsed && parsed.ok === undefined) {
-                    return { ok: false, error: `Errore HTTP ${response.status}` };
+                    return {
+                        ok: false,
+                        accountLabel: accountCfg.email || accountCfg.label,
+                        accountUrl: accountCfg.url,
+                        error: `Errore HTTP ${response.status} su ${accountCfg.email || accountCfg.label}`
+                    };
                 }
-                return parsed;
+                return {
+                    ...parsed,
+                    accountLabel: accountCfg.email || accountCfg.label,
+                    accountUrl: accountCfg.url
+                };
             } catch (err) {
                 return {
                     ok: false,
-                    error: err && err.message ? err.message : 'Errore di rete verso la Web App Gmail.'
+                    accountLabel: accountCfg.email || accountCfg.label,
+                    accountUrl: accountCfg.url,
+                    error: err && err.message ? err.message : `Errore di rete verso ${accountCfg.email || accountCfg.label}.`
                 };
             }
         }
 
+        async function callAllGmailAccountsAction(actionName, extraPayload = {}) {
+            const { secretToken, accounts } = getGmailSettings();
+            if (!secretToken || !accounts || accounts.length === 0) {
+                return {
+                    ok: false,
+                    notConfigured: true,
+                    error: 'Inserisci il Secret Token universale e almeno un account Gmail (/exec) in SISTEMA.'
+                };
+            }
+
+            const results = await Promise.all(
+                accounts.map(acc => callSingleGmailEndpoint({ ...acc, token: secretToken }, actionName, extraPayload))
+            );
+
+            const anyOk = results.some(r => r && r.ok);
+            if (!anyOk) {
+                return {
+                    ok: false,
+                    error: results.map(r => `${r.accountLabel}: ${r.error || 'errore'}`).join(' | '),
+                    results
+                };
+            }
+
+            const combinedMessages = [];
+            results.forEach(res => {
+                if (res && res.ok && Array.isArray(res.messages)) {
+                    res.messages.forEach(m => {
+                        combinedMessages.push({
+                            ...m,
+                            accountLabel: res.accountLabel,
+                            accountUrl: res.accountUrl
+                        });
+                    });
+                }
+            });
+
+            combinedMessages.sort((a, b) => {
+                const ta = a.date ? new Date(a.date).getTime() : 0;
+                const tb = b.date ? new Date(b.date).getTime() : 0;
+                return tb - ta;
+            });
+
+            return {
+                ok: true,
+                accountsCount: accounts.length,
+                messages: combinedMessages,
+                results
+            };
+        }
+
         function handleUnconfiguredGmailCommand(originalText) {
-            const reply = 'Signore, non ha ancora configurato l\'URL della Web App Gmail o il Secret Token in SISTEMA. Non ho eliminato né letto alcuna email. Posso aprirle Gmail sul web se desidera.';
+            const reply = 'Signore, non ha ancora configurato il Secret Token universale e gli account Gmail in SISTEMA. Non ho eliminato né letto alcuna email. Posso aprirle Gmail sul web se desidera.';
             addMessageToMemory('user', originalText);
             addMessageToMemory('model', reply);
             setCaption('TU', originalText);
@@ -1262,13 +1501,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             restoreDefaultShortcutDispatchButtons();
             updateShortcutDispatchBar(
                 true,
-                'GMAIL WEB APP NON CONFIGURATA',
-                'Configura URL /exec e Secret Token in SISTEMA oppure apri https://mail.google.com',
+                'ACCOUNT GMAIL NON CONFIGURATI',
+                'Inserisci il Secret Token universale e aggiungi gli account (/exec) in SISTEMA',
                 'fa-envelope',
                 'https://mail.google.com'
             );
             lastDispatchedShortcutUrl = 'https://mail.google.com';
-            showToast('Configura URL Web App Gmail e Secret Token in SISTEMA.', 'warn');
+            showToast('Configura Secret Token e Account Gmail in SISTEMA.', 'warn');
             speakResponse(reply);
             return true;
         }
@@ -1278,7 +1517,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const current = {
                 mode: pendingEmailDelete.mode || 'single',
                 messages: Array.isArray(pendingEmailDelete.messages) ? [...pendingEmailDelete.messages] : [],
-                queryLabel: pendingEmailDelete.queryLabel || 'posta in arrivo'
+                queryLabel: pendingEmailDelete.queryLabel || 'tutta la posta'
             };
             pendingEmailDelete = null;
             restoreDefaultShortcutDispatchButtons();
@@ -1286,23 +1525,70 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             if (current.messages.length === 0) return false;
 
+            const { secretToken, accounts } = getGmailSettings();
+            const findAccountForMessage = (msgItem) => {
+                if (msgItem.accountUrl) {
+                    const byUrl = accounts.find(a => a.url === msgItem.accountUrl);
+                    if (byUrl) return { ...byUrl, token: secretToken };
+                }
+                if (msgItem.accountLabel) {
+                    const byLabel = accounts.find(a => (a.email || a.label) === msgItem.accountLabel);
+                    if (byLabel) return { ...byLabel, token: secretToken };
+                }
+                return accounts[0] ? { ...accounts[0], token: secretToken } : null;
+            };
+
             isProcessing = true;
             updateAppState('thinking');
             playHudTone('thinking');
 
             if (current.mode === 'batch' && current.messages.length > 1) {
-                const ids = current.messages.map(m => m.id).filter(Boolean);
-                setCaption('J.A.R.V.I.S. // EMAIL', `Sposto nel cestino ${ids.length} email (${current.queryLabel})...`);
-
-                const res = await callGmailWebAppAction('trash_batch', {
-                    messageIds: ids,
-                    confirmed: explicitConfirmed === true
+                const groupedByAccount = new Map();
+                current.messages.forEach(m => {
+                    if (!m.id) return;
+                    const acc = findAccountForMessage(m);
+                    if (!acc) return;
+                    if (!groupedByAccount.has(acc.url)) {
+                        groupedByAccount.set(acc.url, { account: acc, ids: [] });
+                    }
+                    groupedByAccount.get(acc.url).ids.push(m.id);
                 });
 
+                const groupList = Array.from(groupedByAccount.values());
+                setCaption('J.A.R.V.I.S. // EMAIL', `Sposto nel cestino ${current.messages.length} email su ${groupList.length} account...`);
+
+                const batchResponses = await Promise.all(
+                    groupList.map(grp =>
+                        callSingleGmailEndpoint(grp.account, 'trash_batch', {
+                            messageIds: grp.ids,
+                            confirmed: explicitConfirmed === true
+                        })
+                    )
+                );
+
                 isProcessing = false;
-                if (!res || !res.ok) {
+                let totalMoved = 0;
+                let totalFailed = 0;
+                const perAccountSummary = [];
+
+                batchResponses.forEach((res, idx) => {
+                    const grp = groupList[idx];
+                    const accName = grp.account.email || grp.account.label;
+                    if (res && res.ok) {
+                        const moved = typeof res.trashedCount === 'number' ? res.trashedCount : grp.ids.length;
+                        const failed = typeof res.failedCount === 'number' ? res.failedCount : 0;
+                        totalMoved += moved;
+                        totalFailed += failed;
+                        perAccountSummary.push(`${accName}: ${moved}`);
+                    } else {
+                        totalFailed += grp.ids.length;
+                        perAccountSummary.push(`${accName}: errore (${res?.error || 'n/d'})`);
+                    }
+                });
+
+                if (totalMoved === 0 && totalFailed > 0) {
                     lastApiError = true;
-                    const errReply = `Mi scuso Signore, non è stato possibile completare l'eliminazione multipla: ${res?.error || 'errore sconosciuto'}.`;
+                    const errReply = `Mi scuso Signore, non è stato possibile spostare le email nel cestino: ${perAccountSummary.join(', ')}.`;
                     addMessageToMemory('model', errReply);
                     setCaption('J.A.R.V.I.S. // EMAIL ERRORE', errReply);
                     updateAppState('idle');
@@ -1312,22 +1598,22 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 }
 
                 lastApiError = false;
-                const movedCount = typeof res.trashedCount === 'number' ? res.trashedCount : ids.length;
-                const failedNote = res.failedCount > 0 ? ` (${res.failedCount} non riuscite)` : '';
-                const doneReply = `Operazione completata, Signore: spostate ${movedCount} email nel cestino${failedNote}.`;
+                const breakdownText = perAccountSummary.length > 1 ? ` (${perAccountSummary.join(', ')})` : '';
+                const doneReply = `Operazione completata, Signore: spostate ${totalMoved} email nel cestino${breakdownText}.`;
                 addMessageToMemory('model', doneReply);
                 setCaption('J.A.R.V.I.S. // EMAIL', doneReply);
                 playHudTone('reply');
                 updateAppState('idle');
-                showToast(`${movedCount} email spostate nel cestino.`, 'success');
+                showToast(`${totalMoved} email spostate nel cestino.`, 'success');
                 speakResponse(doneReply);
                 return true;
             }
 
             const target = current.messages[0];
-            setCaption('J.A.R.V.I.S. // EMAIL', `Sposto nel cestino l'email "${target.subject}"...`);
+            const targetAcc = findAccountForMessage(target);
+            setCaption('J.A.R.V.I.S. // EMAIL', `Sposto nel cestino l'email "${target.subject}"${target.accountLabel ? ` (${target.accountLabel})` : ''}...`);
 
-            const res = await callGmailWebAppAction('trash', {
+            const res = await callSingleGmailEndpoint(targetAcc, 'trash', {
                 messageId: target.id,
                 confirmed: explicitConfirmed === true
             });
@@ -1348,7 +1634,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             const trashedInfo = res.trashed || res.message || {};
             const subj = trashedInfo.subject || target.subject;
             const from = trashedInfo.from || target.from;
-            const doneReply = `Fatto Signore, l'email "${subj}" da ${from} è stata spostata nel cestino.`;
+            const accSuffix = target.accountLabel ? ` dall'account ${target.accountLabel}` : '';
+            const doneReply = `Fatto Signore, l'email "${subj}" da ${from}${accSuffix} è stata spostata nel cestino.`;
             addMessageToMemory('model', doneReply);
             setCaption('J.A.R.V.I.S. // EMAIL', doneReply);
             playHudTone('reply');
@@ -1365,7 +1652,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         function extractEmailDeleteQuery(rawRest, fullText) {
             let cleaned = (rawRest || '')
                 .replace(/^(?:che\s+parlano\s+di|che\s+parla\s+di|su|riguardant[ei]|con\s+oggetto|provenient[ei]\s+da|inviat[ei]\s+da|da|di|per)\s+/i, '')
-                .replace(/\b(?:in\s+arrivo|nella\s+casella|dall['’]inbox|della\s+posta)\b/gi, ' ')
+                .replace(/\b(?:su\s+tutti\s+gli\s+account|di\s+tutti\s+gli\s+account|in\s+tutti\s+gli\s+account|tutti\s+gli\s+account|in\s+arrivo|nella\s+casella|dall['’]inbox|della\s+posta)\b/gi, ' ')
                 .replace(/[.!?]+$/g, '')
                 .replace(/\s+/g, ' ')
                 .trim();
@@ -1397,15 +1684,18 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             const deleteMatch = text.match(/^(?:(?:ehi|ciao|ok|hey)\s+)?(?:jarvis[,:\s]+)?(?:(?:elimina|cancella|butta|rimuovi|sposta\s+nel\s+cestino)\s+(?:tutt[eia]\s+)?(?:l['’]\s*|la\s+|le\s+|i\s+|gli\s+|una\s+|un['’]\s*)?(?:email|mail|messaggi(?:\s+di\s+posta)?|messaggio(?:\s+di\s+posta)?)\s*(.*)|svuota\s+(?:la\s+|le\s+|l['’]\s*)?(?:email|mail|posta(?:\s+in\s+arrivo)?|casella(?:\s+di\s+posta)?)\s*(.*))$/i);
             if (deleteMatch) {
-                const { webAppUrl, secretToken, confirmBeforeDelete } = getGmailSettings();
-                if (!webAppUrl || !secretToken) {
+                const { secretToken, accounts, confirmBeforeDelete } = getGmailSettings();
+                if (!secretToken || !accounts || accounts.length === 0) {
                     return handleUnconfiguredGmailCommand(text);
                 }
 
                 const isBatch = isBatchEmailDeleteIntent(text);
                 const rawRest = deleteMatch[1] !== undefined ? deleteMatch[1] : (deleteMatch[2] || '');
-                const query = extractEmailDeleteQuery(rawRest, text);
-                const queryLabel = query || 'posta in arrivo';
+                const extractedFilter = extractEmailDeleteQuery(rawRest, text);
+                const queryLabel = extractedFilter || 'tutta la casella';
+                const gmailSearchQuery = isBatch
+                    ? (extractedFilter ? `${extractedFilter} -in:trash` : 'in:anywhere -in:trash')
+                    : extractedFilter;
 
                 isProcessing = true;
                 updateAppState('thinking');
@@ -1415,20 +1705,20 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 setCaption(
                     'J.A.R.V.I.S. // EMAIL',
                     isBatch
-                        ? `Cerco tutte le email per "${queryLabel}" prima di spostarle nel cestino...`
-                        : (query ? `Cerco l'email "${query}" prima di eliminarla...` : 'Cerco l\'ultima email prima di eliminarla...')
+                        ? `Cerco tutte le email (${queryLabel}) su ${accounts.length} account prima di spostarle nel cestino...`
+                        : (extractedFilter ? `Cerco l'email "${extractedFilter}" su ${accounts.length} account...` : `Cerco l'ultima email su ${accounts.length} account...`)
                 );
 
-                const searchRes = await callGmailWebAppAction('search', {
-                    query,
+                const searchRes = await callAllGmailAccountsAction('search', {
+                    query: gmailSearchQuery,
                     batchMode: isBatch,
-                    limit: isBatch ? 50 : 1
+                    limit: isBatch ? GMAIL_BATCH_FETCH_LIMIT : 1
                 });
                 isProcessing = false;
 
                 if (!searchRes || !searchRes.ok) {
                     lastApiError = true;
-                    const errMsg = `Mi scuso Signore, errore nella ricerca email: ${searchRes?.error || 'impossibile contattare la Web App'}.`;
+                    const errMsg = `Mi scuso Signore, errore nella ricerca email: ${searchRes?.error || 'impossibile contattare gli account'}.`;
                     addMessageToMemory('model', errMsg);
                     setCaption('J.A.R.V.I.S. // EMAIL', errMsg);
                     updateAppState('idle');
@@ -1438,9 +1728,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
                 const foundList = Array.isArray(searchRes.messages) ? searchRes.messages : [];
                 if (foundList.length === 0) {
-                    const notFoundMsg = query
-                        ? `Non ho trovato alcuna email corrispondente a "${query}", Signore. Nulla è stato eliminato.`
-                        : 'Non ho trovato email da eliminare, Signore.';
+                    const notFoundMsg = extractedFilter
+                        ? `Non ho trovato alcuna email corrispondente a "${extractedFilter}" su nessuno degli account, Signore. Nulla è stato eliminato.`
+                        : 'Non ho trovato email da eliminare su nessuno degli account, Signore.';
                     addMessageToMemory('model', notFoundMsg);
                     setCaption('J.A.R.V.I.S. // EMAIL', notFoundMsg);
                     updateAppState('idle');
@@ -1453,7 +1743,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     from: m.from || 'Mittente sconosciuto',
                     subject: m.subject || '(Nessun oggetto)',
                     date: m.date || '',
-                    snippet: m.snippet || ''
+                    snippet: m.snippet || '',
+                    accountLabel: m.accountLabel || 'Account Google 1',
+                    accountUrl: m.accountUrl || ''
                 }));
 
                 const useBatchMode = isBatch && normalizedMessages.length > 1;
@@ -1472,15 +1764,26 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 setPendingEmailDeleteUI(pendingObj);
 
                 if (useBatchMode) {
+                    const countByAcc = {};
+                    normalizedMessages.forEach(m => {
+                        const lbl = m.accountLabel || 'Account Google 1';
+                        countByAcc[lbl] = (countByAcc[lbl] || 0) + 1;
+                    });
+                    const accBreakdown = Object.entries(countByAcc)
+                        .map(([lbl, cnt]) => `${lbl}: ${cnt}`)
+                        .join(' • ');
+
                     const previewLines = normalizedMessages
                         .slice(0, 6)
-                        .map((m, i) => `${i + 1}. ${m.from} — ${m.subject}`)
+                        .map((m, i) => `${i + 1}. [${m.accountLabel}] ${m.from} — ${m.subject}`)
                         .join('\n');
                     const extraLine = normalizedMessages.length > 6
                         ? `\n...e altre ${normalizedMessages.length - 6} email.`
                         : '';
-                    const screenPrompt = `Trovate ${normalizedMessages.length} email (${queryLabel}):\n${previewLines}${extraLine}\n\nConfermi di volerle spostare TUTTE nel cestino? Rispondi "conferma" o "annulla".`;
-                    const voicePrompt = `Ho trovato ${normalizedMessages.length} email per ${queryLabel}. Confermi di volerle spostare tutte nel cestino, Signore?`;
+                    const screenPrompt = `Trovate ${normalizedMessages.length} email (${queryLabel}) [${accBreakdown}]:\n${previewLines}${extraLine}\n\nConfermi di volerle spostare TUTTE nel cestino? Rispondi "conferma" o "annulla".`;
+                    const voicePrompt = Object.keys(countByAcc).length > 1
+                        ? `Ho trovato ${normalizedMessages.length} email totali su ${Object.keys(countByAcc).length} account (${accBreakdown}). Confermi di volerle spostare tutte nel cestino, Signore?`
+                        : `Ho trovato ${normalizedMessages.length} email per ${queryLabel}. Confermi di volerle spostare tutte nel cestino, Signore?`;
 
                     addMessageToMemory('model', screenPrompt);
                     setCaption('J.A.R.V.I.S. // CONFERMA MULTIPLA', screenPrompt);
@@ -1494,8 +1797,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     ? new Date(singleTarget.date).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })
                     : 'data non disponibile';
                 const previewLine = singleTarget.snippet ? `\nEstratto: ${singleTarget.snippet}` : '';
-                const screenPrompt = `Ho trovato un'email:\n• Mittente: ${singleTarget.from}\n• Oggetto: ${singleTarget.subject}\n• Data: ${dateFormatted}${previewLine}\n\nConfermi di volerla spostare nel cestino? Rispondi "conferma" o "annulla".`;
-                const voicePrompt = `Ho trovato l'email con oggetto ${singleTarget.subject} da ${singleTarget.from}. Confermi di volerla spostare nel cestino, Signore?`;
+                const screenPrompt = `Ho trovato un'email [${singleTarget.accountLabel}]:\n• Mittente: ${singleTarget.from}\n• Oggetto: ${singleTarget.subject}\n• Data: ${dateFormatted}${previewLine}\n\nConfermi di volerla spostare nel cestino? Rispondi "conferma" o "annulla".`;
+                const voicePrompt = `Ho trovato l'email su ${singleTarget.accountLabel} con oggetto ${singleTarget.subject} da ${singleTarget.from}. Confermi di volerla spostare nel cestino, Signore?`;
 
                 addMessageToMemory('model', screenPrompt);
                 setCaption('J.A.R.V.I.S. // CONFERMA ELIMINAZIONE', screenPrompt);
@@ -1506,8 +1809,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             const readMatch = text.match(/^(?:(?:ehi|ciao|ok|hey)\s+)?(?:jarvis[,:\s]+)?leggi\s+(?:l['’]\s*|la\s+|una\s+|un['’]\s*)?(?:email|mail)\s*(.*)$/i);
             if (readMatch) {
-                const { webAppUrl, secretToken } = getGmailSettings();
-                if (!webAppUrl || !secretToken) {
+                const { secretToken, accounts } = getGmailSettings();
+                if (!secretToken || !accounts || accounts.length === 0) {
                     return handleUnconfiguredGmailCommand(text);
                 }
 
@@ -1521,14 +1824,14 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 playHudTone('thinking');
                 addMessageToMemory('user', text);
                 setCaption('TU', text);
-                setCaption('J.A.R.V.I.S. // EMAIL', 'Recupero il contenuto dell\'email...');
+                setCaption('J.A.R.V.I.S. // EMAIL', `Recupero il contenuto dell'email su ${accounts.length} account...`);
 
-                const searchRes = await callGmailWebAppAction('search', { query, limit: 1 });
+                const searchRes = await callAllGmailAccountsAction('search', { query, limit: 1 });
                 const firstMsg = Array.isArray(searchRes?.messages) ? searchRes.messages[0] : null;
                 if (!searchRes?.ok || !firstMsg?.id) {
                     isProcessing = false;
                     const noMsg = query
-                        ? `Non ho trovato alcuna email per "${query}", Signore.`
+                        ? `Non ho trovato alcuna email per "${query}" su nessuno degli account, Signore.`
                         : 'Non ho trovato email da leggere, Signore.';
                     addMessageToMemory('model', noMsg);
                     setCaption('J.A.R.V.I.S. // EMAIL', noMsg);
@@ -1537,12 +1840,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     return true;
                 }
 
-                const readRes = await callGmailWebAppAction('read', { messageId: firstMsg.id });
+                const targetAcc = accounts.find(a => a.url === firstMsg.accountUrl) || accounts[0];
+                const readRes = await callSingleGmailEndpoint({ ...targetAcc, token: secretToken }, 'read', { messageId: firstMsg.id });
                 isProcessing = false;
 
                 if (!readRes?.ok || !readRes.message) {
                     const fallbackBody = firstMsg.snippet || 'Nessun testo disponibile.';
-                    const replyShort = `Email da ${firstMsg.from}, oggetto: ${firstMsg.subject}. ${fallbackBody}`;
+                    const replyShort = `[${firstMsg.accountLabel}] Email da ${firstMsg.from}, oggetto: ${firstMsg.subject}. ${fallbackBody}`;
                     addMessageToMemory('model', replyShort);
                     setCaption('J.A.R.V.I.S. // EMAIL', replyShort);
                     updateAppState('idle');
@@ -1552,8 +1856,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
                 const m = readRes.message;
                 const bodySnippet = (m.body || m.snippet || '').slice(0, 700).trim();
-                const displayText = `Da: ${m.from}\nOggetto: ${m.subject}\n\n${bodySnippet}`;
-                const spokenText = `Email da ${m.from}, oggetto ${m.subject}. ${bodySnippet.slice(0, 360)}`;
+                const displayText = `Account: ${firstMsg.accountLabel}\nDa: ${m.from}\nOggetto: ${m.subject}\n\n${bodySnippet}`;
+                const spokenText = `Email su ${firstMsg.accountLabel} da ${m.from}, oggetto ${m.subject}. ${bodySnippet.slice(0, 360)}`;
 
                 addMessageToMemory('model', displayText);
                 setCaption('J.A.R.V.I.S. // LETTURA EMAIL', displayText);
@@ -1565,20 +1869,24 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
 
             const searchMatch = text.match(/^(?:(?:ehi|ciao|ok|hey)\s+)?(?:jarvis[,:\s]+)?(?:controlla|cerca|trova|mostra|vedi)\s+(?:le\s+|gli\s+|un['’]?\s*)?(?:email|mail|posta)(?:\s+in\s+arrivo)?(?:\s+(?:di|da|su|con|per)\s+(.+))?$/i);
             if (searchMatch) {
-                const { webAppUrl, secretToken } = getGmailSettings();
-                if (!webAppUrl || !secretToken) {
+                const { secretToken, accounts } = getGmailSettings();
+                if (!secretToken || !accounts || accounts.length === 0) {
                     return handleUnconfiguredGmailCommand(text);
                 }
 
-                const query = (searchMatch[1] || '').replace(/[.!?]+$/g, '').trim();
+                const query = (searchMatch[1] || '')
+                    .replace(/\b(?:tutti\s+gli\s+account|gli\s+account)\b/gi, '')
+                    .replace(/[.!?]+$/g, '')
+                    .trim();
+
                 isProcessing = true;
                 updateAppState('thinking');
                 playHudTone('thinking');
                 addMessageToMemory('user', text);
                 setCaption('TU', text);
-                setCaption('J.A.R.V.I.S. // EMAIL', query ? `Cerco le email per "${query}"...` : 'Controllo le ultime email in arrivo...');
+                setCaption('J.A.R.V.I.S. // EMAIL', query ? `Cerco "${query}" su ${accounts.length} account...` : `Controllo le ultime email su ${accounts.length} account...`);
 
-                const res = await callGmailWebAppAction('search', { query, limit: 5 });
+                const res = await callAllGmailAccountsAction('search', { query, limit: 5 });
                 isProcessing = false;
 
                 if (!res || !res.ok) {
@@ -1594,8 +1902,8 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                 const msgs = Array.isArray(res.messages) ? res.messages : [];
                 if (msgs.length === 0) {
                     const emptyReply = query
-                        ? `Nessuna email trovata per "${query}", Signore.`
-                        : 'Non ci sono nuove email nella posta in arrivo, Signore.';
+                        ? `Nessuna email trovata per "${query}" su nessuno degli account, Signore.`
+                        : 'Non ci sono nuove email nella posta in arrivo su nessuno degli account, Signore.';
                     addMessageToMemory('model', emptyReply);
                     setCaption('J.A.R.V.I.S. // EMAIL', emptyReply);
                     updateAppState('idle');
@@ -1603,12 +1911,13 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
                     return true;
                 }
 
-                const lines = msgs.map((m, idx) => `${idx + 1}. Da: ${m.from || 'N/D'} — Oggetto: ${m.subject || '(Nessun oggetto)'}`);
-                const displaySummary = `Trovate ${msgs.length} email:\n${lines.join('\n')}`;
-                const spokenSummary = `Ho trovato ${msgs.length} email. ${msgs.slice(0, 3).map(m => `Da ${m.from}, oggetto ${m.subject}`).join('. ')}.`;
+                const shown = msgs.slice(0, 10);
+                const lines = shown.map((m, idx) => `${idx + 1}. [${m.accountLabel}] Da: ${m.from || 'N/D'} — Oggetto: ${m.subject || '(Nessun oggetto)'}`);
+                const displaySummary = `Trovate ${msgs.length} email su ${accounts.length} account:\n${lines.join('\n')}`;
+                const spokenSummary = `Ho trovato ${msgs.length} email su ${accounts.length} account. ${shown.slice(0, 3).map(m => `Su ${m.accountLabel}, da ${m.from}, oggetto ${m.subject}`).join('. ')}.`;
 
                 addMessageToMemory('model', displaySummary);
-                setCaption('J.A.R.V.I.S. // POSTA', displaySummary);
+                setCaption('J.A.R.V.I.S. // POSTA MULTI-ACCOUNT', displaySummary);
                 playHudTone('reply');
                 updateAppState('idle');
                 speakResponse(spokenSummary);
@@ -2784,7 +3093,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             ring2: 'ANELLO 02 [ZOOM ORB] // Tocca o trascina lungo l\'anello per regolare lo zoom interno',
             ring3: 'ANELLO 03 [MEMORIA] // Tocca per aprire Memory Core',
             ring3_photo: 'ANELLO 03 [FOTO ALLEGATA] // Tocca questo arco per rimuoverla',
-            ring4: 'ANELLO 04 [SISTEMA / API] // Tocca per configurare API, Email e Comandi Rapidi'
+            ring4: 'ANELLO 04 [SISTEMA / API] // Tocca per configurare API, Email Multi-Account e Comandi Rapidi'
         };
 
         function isAtMaxGroupPinch() {
@@ -4293,109 +4602,131 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             }
         }
 
-        function saveCustomNeuronsToStorage() {
-            try {
-                safeStorageSet(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
-            } catch (_) {}
-            updateCustomNeuronsBadges();
-            renderMemoryUI();
-            const screenEl = document.getElementById('customNeuronsScreen');
-            if (screenEl && !screenEl.classList.contains('hidden')) {
-                renderCustomNeuronsScreen();
+        function setNeuronColorPreview(hexColor) {
+            const swatch = document.getElementById('neuronModalSwatchPreview');
+            const picker = document.getElementById('neuronColorPicker');
+            if (picker) picker.value = hexColor;
+            if (swatch) {
+                swatch.style.backgroundColor = hexColor;
+                swatch.style.color = hexColor;
             }
         }
 
         function openNeuronCustomizeModal(neuronIndex) {
             if (neuronIndex < 0 || neuronIndex >= NEURON_COUNT) return;
             editingNeuronIndex = neuronIndex;
-
-            const existing = customNeurons[neuronIndex] || {};
-            const color = existing.color || '#00f0ff';
-            const name = existing.name || '';
-            const link = existing.link || '';
+            const existing = customNeurons[neuronIndex] || {
+                id: neuronIndex,
+                color: '#00f0ff',
+                name: '',
+                link: ''
+            };
 
             document.getElementById('neuronModalTitle').textContent = `NEURONE ${formatNeuronId(neuronIndex)}`;
-            document.getElementById('neuronColorPicker').value = color;
-            document.getElementById('neuronModalSwatchPreview').style.backgroundColor = color;
-            document.getElementById('neuronModalSwatchPreview').style.color = color;
-            document.getElementById('neuronNameInput').value = name;
-            document.getElementById('neuronLinkInput').value = link;
+            setNeuronColorPreview(existing.color || '#00f0ff');
+            document.getElementById('neuronNameInput').value = existing.name || '';
+            document.getElementById('neuronLinkInput').value = existing.link || '';
 
             const modal = document.getElementById('neuronCustomizeModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            playHudTone('tick');
+            playHudTone('activate');
         }
 
         function closeNeuronCustomizeModal() {
+            editingNeuronIndex = null;
             const modal = document.getElementById('neuronCustomizeModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            editingNeuronIndex = null;
         }
 
-        function openCustomNeuronsScreen() {
-            memoryDrawer.classList.add('translate-x-full');
-            renderCustomNeuronsScreen();
-            const screenEl = document.getElementById('customNeuronsScreen');
-            screenEl.classList.remove('hidden');
-            screenEl.classList.add('flex');
-            playHudTone('tick');
+        function focusNeuronInOrb(neuronIndex) {
+            const n = neurons[neuronIndex];
+            if (!n) return;
+            closeCustomNeuronsScreen();
+            manualOrientationLocked = true;
+            inertiaVelX = 0;
+            inertiaVelY = 0;
+
+            const yaw = Math.atan2(n.ox, n.oz);
+            orbRotY = -yaw;
+            const horiz = Math.hypot(n.ox, n.oz);
+            orbRotX = Math.atan2(n.oy, horiz);
+            n.energy = 1.0;
+
+            targetGroupPinchScale = MAX_GROUP_PINCH;
+            setOrbFrozen(true);
+            showToast(`Neurone ${formatNeuronId(neuronIndex)} centrato al massimo ingrandimento.`, 'info');
         }
 
-        function closeCustomNeuronsScreen() {
-            const screenEl = document.getElementById('customNeuronsScreen');
-            screenEl.classList.add('hidden');
-            screenEl.classList.remove('flex');
+        function deleteCustomNeuron(neuronIndex) {
+            delete customNeurons[neuronIndex];
+            saveMemoryToStorage();
+            renderCustomNeuronsList();
+            renderMemoryUI();
+            playHudTone('deactivate');
+            showToast(`Neurone ${formatNeuronId(neuronIndex)} ripristinato allo stato predefinito.`, 'info');
         }
 
-        function renderCustomNeuronsScreen() {
+        function renderCustomNeuronsList() {
             const container = document.getElementById('customNeuronsListContainer');
             if (!container) return;
-
             const entries = Object.values(customNeurons).sort((a, b) => a.id - b.id);
+
             if (entries.length === 0) {
                 container.innerHTML = `
-                    <div class="text-center py-14 px-4 rounded-2xl bg-slate-950/60 border border-cyan-500/25">
-                        <i class="fa-solid fa-diagram-project text-3xl text-cyan-400/60 mb-3 block"></i>
-                        <div class="font-orbitron text-sm text-cyan-200 mb-1">NESSUN NEURONE PERSONALIZZATO SALVATO</div>
-                        <p class="text-xs sm:text-sm text-cyan-300/70 max-w-md mx-auto leading-relaxed">
-                            Porta l'Orb al massimo pinch (2.40×) con due dita, usa il pulsante <strong>BLOCCA ANIMAZIONE</strong> in alto a destra se vuoi fermare il movimento, poi tieni premuto per <strong>3,0 secondi</strong> su un neurone per assegnargli colore, nome e link.
+                    <div class="text-center py-12 px-4 rounded-2xl border border-cyan-500/20 bg-slate-900/50 space-y-2.5">
+                        <i class="fa-solid fa-circle-nodes text-3xl text-cyan-400/60"></i>
+                        <div class="font-orbitron text-sm text-cyan-200">NESSUN NEURONE PERSONALIZZATO SALVATO</div>
+                        <p class="text-xs text-cyan-300/75 max-w-md mx-auto leading-relaxed">
+                            Allarga l'Orb al massimo con il pinch a due dita (<strong>2.40×</strong>), poi tieni premuto un singolo neurone per <strong>3 secondi</strong> per assegnargli colore, nome e link.
                         </p>
-                    </div>`;
+                    </div>
+                `;
                 return;
             }
 
             container.innerHTML = entries.map(item => {
-                const code = formatNeuronId(item.id);
-                const titleText = item.name ? escapeHtml(item.name) : `Neurone ${code}`;
-                const safeLink = item.link ? sanitizeHttpUrl(item.link) : '';
-                const col = item.color || '#00f0ff';
-
+                const safeColor = escapeHtml(item.color || '#00f0ff');
+                const displayName = item.name ? escapeHtml(item.name) : `Neurone ${formatNeuronId(item.id)}`;
+                const safeLink = item.link ? escapeHtml(item.link) : '';
                 return `
-                    <div class="p-4 rounded-2xl bg-slate-950/80 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-start gap-3 min-w-0">
-                            <span class="w-4 h-4 mt-1 rounded-full shrink-0 border border-white/70" style="background:${escapeHtml(col)};box-shadow:0 0 12px ${escapeHtml(col)};"></span>
-                            <div class="min-w-0">
+                    <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+                            <span class="w-4 h-4 rounded-full shrink-0 mt-1 sm:mt-0 border border-white/60" style="background-color:${safeColor}; box-shadow: 0 0 12px ${safeColor};"></span>
+                            <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="font-orbitron text-xs sm:text-sm font-bold text-cyan-100">${titleText}</span>
-                                    <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/35 text-cyan-300">${code}</span>
+                                    <span class="text-[11px] font-mono-tech px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-300">${formatNeuronId(item.id)}</span>
+                                    <span class="font-orbitron text-xs sm:text-sm font-bold text-white truncate">${displayName}</span>
                                 </div>
-                                ${safeLink
-                                    ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 text-xs font-mono-tech text-cyan-300 hover:text-white underline break-all selectable"><i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i><span>${escapeHtml(safeLink)}</span></a>`
-                                    : `<div class="mt-1 text-xs font-mono-tech text-cyan-500/60">Nessun link collegato</div>`
-                                }
+                                ${safeLink ? `
+                                    <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 text-xs font-mono-tech text-cyan-300 hover:text-white underline truncate max-w-full selectable">
+                                        <i class="fa-solid fa-link text-[10px]"></i>
+                                        <span class="truncate">${safeLink}</span>
+                                    </a>
+                                ` : `
+                                    <div class="mt-1 text-[11px] font-mono-tech text-cyan-500/60">Nessun link collegato</div>
+                                `}
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                            ${safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="hud-btn px-3 py-1.5 rounded-xl font-orbitron text-[11px] text-emerald-200 border-emerald-400/50 flex items-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>APRI</span></a>` : ''}
-                            <button type="button" onclick="openNeuronCustomizeModal(${item.id})" class="hud-btn px-3 py-1.5 rounded-xl font-orbitron text-[11px] text-cyan-200 flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                            ${safeLink ? `
+                                <a href="${safeLink}" target="_blank" rel="noopener noreferrer" class="hud-btn px-2.5 py-1.5 rounded-xl font-orbitron text-[10px] text-emerald-200 border-emerald-400/50 flex items-center gap-1">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    <span>APRI</span>
+                                </a>
+                            ` : ''}
+                            <button type="button" onclick="focusNeuronInOrb(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl font-orbitron text-[10px] text-cyan-200 flex items-center gap-1">
+                                <i class="fa-solid fa-crosshairs"></i>
+                                <span>CENTRA</span>
+                            </button>
+                            <button type="button" onclick="openNeuronCustomizeModal(${item.id})" class="hud-btn px-2.5 py-1.5 rounded-xl font-orbitron text-[10px] text-amber-200 border-amber-400/40 flex items-center gap-1">
                                 <i class="fa-solid fa-pen"></i>
                                 <span>MODIFICA</span>
                             </button>
-                            <button type="button" onclick="deleteCustomNeuron(${item.id})" title="Elimina neurone salvato" class="hud-btn border-red-500/40 hover:border-red-400 hover:bg-red-500/20 px-2.5 py-1.5 rounded-xl font-orbitron text-[11px] text-red-300">
-                                <i class="fa-solid fa-trash-can"></i>
+                            <button type="button" onclick="deleteCustomNeuron(${item.id})" class="hud-btn border-red-500/40 bg-red-950/30 hover:bg-red-500/25 text-red-300 px-2.5 py-1.5 rounded-xl font-orbitron text-[10px] flex items-center gap-1">
+                                <i class="fa-solid fa-trash"></i>
                             </button>
                         </div>
                     </div>
@@ -4403,99 +4734,686 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             }).join('');
         }
 
-        function deleteCustomNeuron(neuronIndex) {
-            delete customNeurons[neuronIndex];
-            saveCustomNeuronsToStorage();
-            showToast(`Neurone ${formatNeuronId(neuronIndex)} rimosso.`, 'info');
+        function openCustomNeuronsScreen() {
+            const screen = document.getElementById('customNeuronsScreen');
+            renderCustomNeuronsList();
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+            playHudTone('tick');
         }
 
-        function renderQuickContactsUI() {
-            const listEl = document.getElementById('contactsListContainer');
-            if (!listEl) return;
+        function closeCustomNeuronsScreen() {
+            const screen = document.getElementById('customNeuronsScreen');
+            screen.classList.add('hidden');
+            screen.classList.remove('flex');
+        }
+
+        // --- MEMORY CORE & RUBRICA RAPIDA ---
+        function loadMemoryFromStorage() {
+            try {
+                const rawChat = safeStorageGet(STORAGE_KEYS.CHAT_HISTORY);
+                chatHistory = rawChat ? JSON.parse(rawChat) : [];
+                if (!Array.isArray(chatHistory)) chatHistory = [];
+            } catch (e) { chatHistory = []; }
+
+            try {
+                const rawFacts = safeStorageGet(STORAGE_KEYS.SAVED_FACTS);
+                savedFacts = rawFacts ? JSON.parse(rawFacts) : [];
+                if (!Array.isArray(savedFacts)) savedFacts = [];
+            } catch (e) { savedFacts = []; }
+
+            try {
+                const rawNeurons = safeStorageGet(STORAGE_KEYS.CUSTOM_NEURONS);
+                const parsedNeurons = rawNeurons ? JSON.parse(rawNeurons) : {};
+                customNeurons = (parsedNeurons && typeof parsedNeurons === 'object' && !Array.isArray(parsedNeurons)) ? parsedNeurons : {};
+            } catch (e) { customNeurons = {}; }
+
+            try {
+                const rawContacts = safeStorageGet(STORAGE_KEYS.QUICK_CONTACTS);
+                quickContacts = rawContacts ? JSON.parse(rawContacts) : [];
+                if (!Array.isArray(quickContacts)) quickContacts = [];
+            } catch (e) { quickContacts = []; }
+
+            gmailAccountsDraft = getGmailSettings().accounts.map(a => ({ ...a }));
+
+            updateMemoryBadges();
+            updateCustomNeuronsBadges();
+        }
+
+        function saveMemoryToStorage() {
+            try {
+                if (chatHistory.length > 80) {
+                    chatHistory = chatHistory.slice(chatHistory.length - 80);
+                }
+                safeStorageSet(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory));
+                safeStorageSet(STORAGE_KEYS.SAVED_FACTS, JSON.stringify(savedFacts));
+                safeStorageSet(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
+                safeStorageSet(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
+                updateMemoryBadges();
+                updateCustomNeuronsBadges();
+            } catch (e) {
+                showToast('Memoria locale quasi piena.', 'warn');
+            }
+        }
+
+        function addMessageToMemory(role, text, mediaMeta = null) {
+            let storedText = text;
+            if (mediaMeta && mediaMeta.name) {
+                const tag = mediaMeta.kind === 'video' ? 'Video allegato' : 'Foto allegata';
+                storedText = `[${tag}: ${mediaMeta.name}] ${text}`;
+            }
+            chatHistory.push({
+                role,
+                text: storedText,
+                timestamp: new Date().toISOString()
+            });
+            saveMemoryToStorage();
+            renderMemoryUI();
+        }
+
+        function addFactToMemory(factText) {
+            const clean = factText.trim();
+            if (!clean) return;
+            if (!savedFacts.some(f => f.toLowerCase() === clean.toLowerCase())) {
+                savedFacts.push(clean);
+                saveMemoryToStorage();
+                renderMemoryUI();
+                showToast('Informazione salvata nel Memory Core.', 'success');
+            }
+        }
+
+        function removeFactFromMemory(index) {
+            savedFacts.splice(index, 1);
+            saveMemoryToStorage();
+            renderMemoryUI();
+        }
+
+        function renderContactsListUI() {
+            const container = document.getElementById('contactsListContainer');
+            if (!container) return;
             if (quickContacts.length === 0) {
-                listEl.innerHTML = `<div class="text-[11px] font-mono-tech text-cyan-500/60 py-1">Nessun contatto rapido salvato. Aggiungine uno per risolvere nomi come "Marco" o "Giulia".</div>`;
+                container.innerHTML = `<div class="text-[11px] font-mono-tech text-cyan-500/60 py-1">Nessun contatto rapido salvato (es. aggiungi Marco +39333... così potrai dire "chiama Marco" o "manda un messaggio a Marco dicendo...").</div>`;
                 return;
             }
-            listEl.innerHTML = quickContacts.map((c, idx) => `
+            container.innerHTML = quickContacts.map((c, idx) => `
                 <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-cyan-500/25 text-xs">
-                    <div class="min-w-0">
-                        <span class="font-orbitron text-[11px] text-cyan-100 font-bold">${escapeHtml(c.name)}</span>
-                        <span class="font-mono-tech text-[11px] text-cyan-400/80 ml-2">${escapeHtml(c.phone || '—')}</span>
-                        <span class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-950 text-emerald-300 ml-1.5">${escapeHtml((c.channel || 'whatsapp').toUpperCase())}</span>
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-orbitron text-[11px] text-cyan-200 font-bold truncate">${escapeHtml(c.name)}</span>
+                        <span class="font-mono-tech text-[11px] text-cyan-300/80 truncate">${escapeHtml(c.phone)}</span>
+                        <span class="text-[10px] font-mono-tech px-1.5 py-0.2 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 uppercase">${escapeHtml(c.channel || 'whatsapp')}</span>
                     </div>
-                    <button type="button" onclick="removeQuickContact(${idx})" title="Rimuovi contatto" class="text-red-400/75 hover:text-red-300 px-1.5 py-0.5 cursor-pointer shrink-0">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button type="button" onclick="removeQuickContact(${idx})" title="Rimuovi contatto" class="text-red-400 hover:text-red-300 p-1 cursor-pointer shrink-0">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
                     </button>
                 </div>
             `).join('');
         }
 
-        function saveQuickContactsToStorage() {
-            try {
-                safeStorageSet(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
-            } catch (_) {}
-            renderQuickContactsUI();
-        }
-
         function removeQuickContact(index) {
-            if (index < 0 || index >= quickContacts.length) return;
             quickContacts.splice(index, 1);
-            saveQuickContactsToStorage();
+            saveMemoryToStorage();
+            renderContactsListUI();
+            showToast('Contatto rimosso dalla rubrica rapida.', 'info');
         }
 
-        // --- RICONOSCIMENTO VOCALE (SPEECH-TO-TEXT) ---
+        function updateMemoryBadges() {
+            const total = chatHistory.length + savedFacts.length + Object.keys(customNeurons).length;
+            const memBadge = document.getElementById('memoryBadge');
+            const telMem = document.getElementById('telemetryMemory');
+            const cntChat = document.getElementById('countChatMessages');
+            const cntFacts = document.getElementById('countSavedFacts');
+
+            if (memBadge) memBadge.textContent = total;
+            if (telMem) telMem.textContent = `${total} RECORD`;
+            if (cntChat) cntChat.textContent = chatHistory.length;
+            if (cntFacts) cntFacts.textContent = savedFacts.length;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderMemoryUI() {
+            const chatPanel = document.getElementById('panelChatLog');
+            const factsPanel = document.getElementById('factsList');
+            if (!chatPanel || !factsPanel) return;
+
+            if (chatHistory.length === 0) {
+                chatPanel.innerHTML = `<div class="text-center text-cyan-500/50 text-xs font-mono-tech py-10">NESSUNA CONVERSAZIONE REGISTRATA</div>`;
+            } else {
+                chatPanel.innerHTML = chatHistory.map(msg => {
+                    const isUser = msg.role === 'user';
+                    const timeStr = new Date(msg.timestamp).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    return `
+                        <div class="p-3 rounded-xl border ${isUser ? 'bg-amber-950/20 border-amber-500/30 ml-4' : 'bg-cyan-950/30 border-cyan-500/30 mr-4'}">
+                            <div class="flex items-center justify-between text-[10px] font-orbitron mb-1 ${isUser ? 'text-amber-400' : 'text-cyan-400'}">
+                                <span>${isUser ? 'UTENTE' : 'J.A.R.V.I.S.'}</span>
+                                <span class="font-mono-tech opacity-70">${timeStr}</span>
+                            </div>
+                            <p class="text-xs text-cyan-50 leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.text)}</p>
+                        </div>
+                    `;
+                }).join('');
+                chatPanel.scrollTop = chatPanel.scrollHeight;
+            }
+
+            if (savedFacts.length === 0) {
+                factsPanel.innerHTML = `<div class="text-center text-cyan-500/50 text-xs font-mono-tech py-6">NESSUN RICORDO CHIAVE SALVATO</div>`;
+            } else {
+                factsPanel.innerHTML = savedFacts.map((fact, idx) => `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/25 text-xs text-cyan-100">
+                        <span class="leading-snug"><i class="fa-solid fa-diamond text-[8px] text-cyan-400 mr-2"></i>${escapeHtml(fact)}</span>
+                        <button type="button" onclick="removeFactFromMemory(${idx})" class="text-red-400 hover:text-red-300 p-1 shrink-0 cursor-pointer" title="Elimina ricordo">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- INTEGRAZIONE GOOGLE GEMINI API + MEDIA ---
+        function getResolvedModelName() {
+            const saved = safeStorageGet(STORAGE_KEYS.MODEL) || DEFAULT_MODEL;
+            if (!saved || !saved.trim()) return DEFAULT_MODEL;
+            return saved.trim();
+        }
+
+        function extractTextFromGeminiCandidate(candidate) {
+            if (!candidate || !candidate.content || !Array.isArray(candidate.content.parts)) return '';
+            const textSegments = candidate.content.parts
+                .filter(p => typeof p.text === 'string' && !p.thought)
+                .map(p => p.text);
+            return textSegments.join('');
+        }
+
+        async function executeGeminiRequest(apiKey, modelName, payload) {
+            const cleanModel = modelName.replace(/^models\//, '');
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errData = await response.json().catch(() => ({}));
+                const errMsg = errData?.error?.message || `Errore API HTTP ${response.status}`;
+                const err = new Error(errMsg);
+                err.status = response.status;
+                throw err;
+            }
+
+            const data = await response.json();
+            const candidate = data?.candidates?.[0];
+            const replyText = extractTextFromGeminiCandidate(candidate);
+            const finishReason = candidate?.finishReason || 'STOP';
+
+            if (!replyText) {
+                throw new Error('Risposta vuota dal nucleo neurale.');
+            }
+            return { replyText, finishReason };
+        }
+
+        // --- RISPOSTA LOCALE OFFLINE / SENZA API KEY ---
+        function buildLocalOfflineResponse(userMessage) {
+            const msg = userMessage.trim();
+            const lower = msg.toLowerCase();
+            const now = new Date();
+
+            if (/\b(che\s+ore\s+sono|dimmi\s+l'ora|ora\s+attuale|che\s+ora\s+è)\b/.test(lower)) {
+                const timeStr = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                return `Sono le ${timeStr}, Signore.`;
+            }
+
+            if (/\b(che\s+giorno\s+è|data\s+di\s+oggi|che\s+data\s+è)\b/.test(lower)) {
+                const dateStr = now.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                return `Oggi è ${dateStr}, Signore.`;
+            }
+
+            if (/\b(ciao|buongiorno|buonasera|salve|ehi\s+jarvis|hey\s+jarvis)\b/.test(lower)) {
+                return 'Buongiorno a lei, Signore. Sono operativo in modalità locale: posso controllare, cercare, leggere ed eliminare email su tutti gli account collegati, avviare Comandi Rapidi Apple, aprire i link dei suoi neuroni e leggere i suoi ricordi. Per le risposte generative complete può inserire la Gemini API Key in SISTEMA.';
+            }
+
+            if (/\b(ricordi|memoria|cosa\s+ricordi|neuroni\s+salvati)\b/.test(lower)) {
+                const neuronCount = Object.keys(customNeurons).length;
+                const factCount = savedFacts.length;
+                if (neuronCount === 0 && factCount === 0) {
+                    return 'Al momento l\'archivio del Memory Core non contiene ricordi chiave o neuroni personalizzati salvati, Signore.';
+                }
+                const parts = [];
+                if (neuronCount > 0) parts.push(`${neuronCount} neuroni personalizzati`);
+                if (factCount > 0) parts.push(`${factCount} ricordi chiave (${savedFacts.slice(0, 3).join('; ')})`);
+                return `Nel Memory Core sono attualmente registrati ${parts.join(' e ')}, Signore.`;
+            }
+
+            return 'Sistemi locali operativi, Signore. Posso gestire le sue email su tutti gli account collegati ("controlla le email", "cerca email di...", "elimina tutte le email"), eseguire chiamate, messaggi, sveglie, promemoria, aprire i link dei neuroni salvati o avviare Google in incognito con "sempre il solito". Per conversazioni AI libere inserisca una Gemini API Key valida in SISTEMA.';
+        }
+
+        async function queryGeminiAI(userMessage, photoPayload = null, videoPayload = null) {
+            const apiKey = (safeStorageGet(STORAGE_KEYS.API_KEY) || '').trim();
+            const chosenModel = getResolvedModelName();
+            const basePrompt = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
+
+            if (!apiKey) {
+                lastApiError = false;
+                return buildLocalOfflineResponse(userMessage);
+            }
+
+            const now = new Date();
+            const dateTimeStr = now.toLocaleString('it-IT', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const memoryContext = savedFacts.length > 0
+                ? `\n\n[FATTI E RICORDI CHIAVE DELL'UTENTE IN MEMORIA]:\n- ${savedFacts.join('\n- ')}`
+                : '';
+
+            const neuronEntries = Object.values(customNeurons);
+            const neuronsContext = neuronEntries.length > 0
+                ? `\n\n[NEURONI PERSONALIZZATI NELL'ORB DELL'UTENTE]:\n- ${neuronEntries.map(n => `Neurone ${formatNeuronId(n.id)}: ${n.name || 'Senza nome'}${n.link ? ` (${n.link})` : ''}`).join('\n- ')}`
+                : '';
+
+            const fullSystemInstruction = `${basePrompt}\n\n[DATA E ORA ATTUALE]: ${dateTimeStr}${memoryContext}${neuronsContext}`;
+
+            const recentTurns = chatHistory.slice(-16).map(item => ({
+                role: item.role === 'user' ? 'user' : 'model',
+                parts: [{ text: item.text }]
+            }));
+
+            const currentUserParts = [];
+            if (photoPayload && photoPayload.base64Data) {
+                currentUserParts.push({
+                    inlineData: {
+                        mimeType: photoPayload.mimeType || 'image/jpeg',
+                        data: photoPayload.base64Data
+                    }
+                });
+            }
+            if (videoPayload && videoPayload.base64Data) {
+                currentUserParts.push({
+                    inlineData: {
+                        mimeType: videoPayload.mimeType || 'video/mp4',
+                        data: videoPayload.base64Data
+                    }
+                });
+            }
+            currentUserParts.push({ text: userMessage });
+
+            const contents = [
+                ...recentTurns,
+                { role: 'user', parts: currentUserParts }
+            ];
+
+            const payload = {
+                systemInstruction: {
+                    parts: [{ text: fullSystemInstruction }]
+                },
+                contents,
+                generationConfig: {
+                    temperature: 0.7,
+                    maxOutputTokens: MAX_OUTPUT_TOKENS_LIMIT
+                }
+            };
+
+            const modelsToTry = [chosenModel, ...FALLBACK_MODELS.filter(m => m !== chosenModel)];
+            let lastError = null;
+
+            for (let i = 0; i < modelsToTry.length; i++) {
+                const candidateModel = modelsToTry[i];
+                try {
+                    const result = await executeGeminiRequest(apiKey, candidateModel, payload);
+                    let finalReply = result.replyText;
+
+                    if (result.finishReason === 'MAX_TOKENS') {
+                        const continuationContents = [
+                            ...contents,
+                            { role: 'model', parts: [{ text: finalReply }] },
+                            { role: 'user', parts: [{ text: 'Continua esattamente da dove ti sei interrotto e completa il discorso senza ripetere quanto già detto.' }] }
+                        ];
+                        try {
+                            const contResult = await executeGeminiRequest(apiKey, candidateModel, {
+                                ...payload,
+                                contents: continuationContents
+                            });
+                            if (contResult && contResult.replyText) {
+                                finalReply = `${finalReply.trimEnd()} ${contResult.replyText.trimStart()}`;
+                            }
+                        } catch (_) {}
+                    }
+
+                    lastApiError = false;
+                    if (i > 0) {
+                        safeStorageSet(STORAGE_KEYS.MODEL, candidateModel);
+                        updateModelBadge();
+                        showToast(`Passato automaticamente a ${candidateModel}`, 'info');
+                    }
+                    return finalReply;
+                } catch (err) {
+                    lastError = err;
+                    const msg = (err.message || '').toLowerCase();
+                    const isQuotaOrMissingModel =
+                        err.status === 429 ||
+                        err.status === 404 ||
+                        msg.includes('quota') ||
+                        msg.includes('not found') ||
+                        msg.includes('not supported');
+
+                    if (!isQuotaOrMissingModel) {
+                        break;
+                    }
+                }
+            }
+
+            lastApiError = true;
+            throw lastError || new Error('Impossibile contattare i modelli Gemini.');
+        }
+
+        // --- MOTORE SINTESI VOCALE (TTS NATURALE) ---
+        let availableVoices = [];
+        let speechKeepAliveTimer = null;
+
+        function safeGetVoices() {
+            if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+                return [];
+            }
+            try {
+                return window.speechSynthesis.getVoices() || [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function populateVoicesList() {
+            const voiceSelect = document.getElementById('selectVoice');
+            if (!voiceSelect) return;
+
+            const allVoices = safeGetVoices();
+            if (allVoices.length > 0) {
+                availableVoices = allVoices;
+            }
+
+            const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+            const itVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().includes('it'));
+            const otherVoices = availableVoices.filter(v => !v.lang || !v.lang.toLowerCase().includes('it'));
+
+            voiceSelect.innerHTML = `<option value="">Voce Maschile Naturale Dedicata (Consigliata)</option>`;
+
+            itVoices.forEach(v => {
+                const opt = document.createElement('option');
+                opt.value = v.voiceURI;
+                opt.textContent = `${v.name} (${v.lang})`;
+                if (v.voiceURI === savedUri) opt.selected = true;
+                voiceSelect.appendChild(opt);
+            });
+
+            if (otherVoices.length > 0) {
+                const grp = document.createElement('optgroup');
+                grp.label = 'Altre lingue disponibili';
+                otherVoices.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    if (v.voiceURI === savedUri) opt.selected = true;
+                    grp.appendChild(opt);
+                });
+                voiceSelect.appendChild(grp);
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            populateVoicesList();
+            window.speechSynthesis.onvoiceschanged = populateVoicesList;
+        }
+
+        function cleanTextForSpeech(text) {
+            return text
+                .replace(/```[\s\S]*?```/g, ' blocco di codice. ')
+                .replace(/[*#_~`>]/g, '')
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                .replace(/https?:\/\/\S+/g, ' link ')
+                .replace(/\n+/g, '. ')
+                .replace(/\s{2,}/g, ' ')
+                .trim();
+        }
+
+        function splitTextIntoSpeechChunks(text) {
+            const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+            const chunks = [];
+            let buffer = '';
+
+            for (const rawSentence of sentences) {
+                const s = rawSentence.trim();
+                if (!s) continue;
+                if ((buffer + ' ' + s).trim().length <= 210) {
+                    buffer = (buffer ? buffer + ' ' + s : s);
+                } else {
+                    if (buffer) chunks.push(buffer);
+                    if (s.length <= 210) {
+                        buffer = s;
+                    } else {
+                        const subParts = s.split(/(?<=[,;:])\s+/);
+                        let subBuf = '';
+                        for (const sp of subParts) {
+                            if ((subBuf + ' ' + sp).trim().length <= 210) {
+                                subBuf = (subBuf ? subBuf + ' ' + sp : sp);
+                            } else {
+                                if (subBuf) chunks.push(subBuf);
+                                subBuf = sp;
+                            }
+                        }
+                        buffer = subBuf;
+                    }
+                }
+            }
+            if (buffer) chunks.push(buffer);
+            return chunks;
+        }
+
+        function clearSpeechKeepAlive() {
+            if (speechKeepAliveTimer) {
+                clearInterval(speechKeepAliveTimer);
+                speechKeepAliveTimer = null;
+            }
+        }
+
+        function speakResponse(rawText, onCompleteCallback = null) {
+            const cleanText = cleanTextForSpeech(rawText);
+            if (!cleanText || !('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+                isSpeaking = false;
+                if (typeof onCompleteCallback === 'function') onCompleteCallback();
+                if (handsFreeActive) resumeListeningAfterSpeech();
+                else updateAppState('idle');
+                return;
+            }
+
+            try {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+                clearSpeechKeepAlive();
+
+                const chunks = splitTextIntoSpeechChunks(cleanText);
+                const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+                const voices = availableVoices.length > 0 ? availableVoices : safeGetVoices();
+                const profile = resolveSpeechProfile(voices, savedUri);
+
+                isSpeaking = true;
+                updateAppState('speaking');
+
+                if (handsFreeActive && recognition) {
+                    try { recognition.abort(); } catch (e) {}
+                }
+
+                speechKeepAliveTimer = setInterval(() => {
+                    if (!isSpeaking) {
+                        clearSpeechKeepAlive();
+                        return;
+                    }
+                    try {
+                        if (window.speechSynthesis.paused) {
+                            window.speechSynthesis.resume();
+                        }
+                    } catch (e) {}
+                }, 4000);
+
+                let chunkIndex = 0;
+
+                const finishSpeechSession = () => {
+                    clearSpeechKeepAlive();
+                    isSpeaking = false;
+                    if (typeof onCompleteCallback === 'function') onCompleteCallback();
+                    if (handsFreeActive) {
+                        resumeListeningAfterSpeech();
+                    } else {
+                        updateAppState('idle');
+                    }
+                };
+
+                const speakNextChunk = () => {
+                    if (!isSpeaking || chunkIndex >= chunks.length) {
+                        finishSpeechSession();
+                        return;
+                    }
+
+                    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                    utterance.lang = 'it-IT';
+                    utterance.rate = profile.rate;
+                    utterance.pitch = profile.pitch;
+                    if (profile.voice) utterance.voice = profile.voice;
+
+                    utterance.onend = () => {
+                        chunkIndex++;
+                        if (chunkIndex < chunks.length && isSpeaking) {
+                            speakNextChunk();
+                        } else {
+                            finishSpeechSession();
+                        }
+                    };
+
+                    utterance.onerror = (ev) => {
+                        if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) {
+                            clearSpeechKeepAlive();
+                            isSpeaking = false;
+                            if (typeof onCompleteCallback === 'function') onCompleteCallback();
+                            return;
+                        }
+                        chunkIndex++;
+                        if (chunkIndex < chunks.length && isSpeaking) {
+                            speakNextChunk();
+                        } else {
+                            finishSpeechSession();
+                        }
+                    };
+
+                    try {
+                        window.speechSynthesis.speak(utterance);
+                    } catch (_) {
+                        finishSpeechSession();
+                    }
+                };
+
+                speakNextChunk();
+            } catch (_) {
+                clearSpeechKeepAlive();
+                isSpeaking = false;
+                if (typeof onCompleteCallback === 'function') onCompleteCallback();
+                if (handsFreeActive) resumeListeningAfterSpeech();
+                else updateAppState('idle');
+            }
+        }
+
+        function stopSpeaking() {
+            clearSpeechKeepAlive();
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+            isSpeaking = false;
+            if (handsFreeActive) {
+                resumeListeningAfterSpeech();
+            } else {
+                updateAppState('idle');
+            }
+        }
+
+        // --- MOTORE RICONOSCIMENTO VOCALE HANDS-FREE (STT) ---
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let recognition = null;
-        let recognitionRunning = false;
+        let silenceDebounceTimer = null;
+        let accumulatedTranscript = '';
 
-        function initSpeechRecognition() {
+        function setupSpeechRecognition() {
             if (!SpeechRecognition) return false;
+
             recognition = new SpeechRecognition();
             recognition.lang = 'it-IT';
-            recognition.interimResults = true;
             recognition.continuous = true;
+            recognition.interimResults = true;
             recognition.maxAlternatives = 1;
 
             recognition.onstart = () => {
-                recognitionRunning = true;
-                if (!isProcessing && !isSpeaking) updateAppState('listening');
+                if (!isSpeaking && !isProcessing) {
+                    updateAppState('listening');
+                }
             };
 
             recognition.onresult = (event) => {
-                if (isProcessing || isSpeaking) return;
-                let interimTranscript = '';
-                let finalTranscript = '';
+                if (isSpeaking || isProcessing) return;
+
+                let interim = '';
+                let finalChunk = '';
 
                 for (let i = event.resultIndex; i < event.results.length; i++) {
                     const transcript = event.results[i][0].transcript;
-                    if (event.results[i].isFinal) finalTranscript += transcript;
-                    else interimTranscript += transcript;
+                    if (event.results[i].isFinal) {
+                        finalChunk += transcript + ' ';
+                    } else {
+                        interim += transcript;
+                    }
                 }
 
-                if (interimTranscript) setCaption('TU (IN ASCOLTO...)', interimTranscript);
-                if (finalTranscript && finalTranscript.trim().length > 0) {
-                    processUserMessage(finalTranscript.trim());
+                if (finalChunk) {
+                    accumulatedTranscript += finalChunk;
+                }
+
+                const livePreview = (accumulatedTranscript + interim).trim();
+                if (livePreview) {
+                    setCaption('TU // TRASCRIZIONE LIVE', livePreview);
+                }
+
+                clearTimeout(silenceDebounceTimer);
+                if (livePreview.length > 0) {
+                    silenceDebounceTimer = setTimeout(() => {
+                        const readyCommand = (accumulatedTranscript || interim).trim();
+                        accumulatedTranscript = '';
+                        if (readyCommand) {
+                            try { recognition.abort(); } catch (e) {}
+                            handleUserCommand(readyCommand);
+                        }
+                    }, 1350);
                 }
             };
 
             recognition.onerror = (event) => {
-                recognitionRunning = false;
-                if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                if (event.error === 'not-allowed') {
                     handsFreeActive = false;
                     updateHandsFreeUI();
                     updateAppState('idle');
-                    showToast('Accesso al microfono negato. Usa il comando testuale o consenti il mic.', 'warn');
+                    showToast('Permesso microfono negato dal browser.', 'error');
                 }
             };
 
             recognition.onend = () => {
-                recognitionRunning = false;
                 if (handsFreeActive && !isSpeaking && !isProcessing) {
                     setTimeout(() => {
-                        if (handsFreeActive && !isSpeaking && !isProcessing && !recognitionRunning) {
+                        if (handsFreeActive && !isSpeaking && !isProcessing) {
                             try { recognition.start(); } catch (e) {}
                         }
-                    }, 250);
+                    }, 220);
                 } else if (!handsFreeActive && !isSpeaking && !isProcessing) {
                     updateAppState('idle');
                 }
@@ -4504,40 +5422,45 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             return true;
         }
 
-        function startListeningSafely() {
-            if (!recognition && !initSpeechRecognition()) return;
-            if (recognitionRunning || isSpeaking || isProcessing) return;
-            try { recognition.start(); } catch (e) {}
-        }
-
-        function stopListeningSafely() {
-            if (recognition && recognitionRunning) {
-                try { recognition.stop(); } catch (e) {}
+        function resumeListeningAfterSpeech() {
+            if (!handsFreeActive) return;
+            accumulatedTranscript = '';
+            updateAppState('listening');
+            if (recognition) {
+                setTimeout(() => {
+                    if (handsFreeActive && !isSpeaking && !isProcessing) {
+                        try { recognition.start(); } catch (e) {}
+                    }
+                }, 250);
             }
-            recognitionRunning = false;
         }
 
         async function toggleHandsFree() {
             ensureAudioContext();
+
+            if (!SpeechRecognition) {
+                showToast('Riconoscimento vocale non supportato in questo browser. Usa Chrome, Edge o Safari.', 'error');
+                return;
+            }
+
+            if (!recognition && !setupSpeechRecognition()) return;
+
             handsFreeActive = !handsFreeActive;
             updateHandsFreeUI();
 
             if (handsFreeActive) {
                 playHudTone('activate');
                 await initMicrophoneAnalyser();
-                if (SpeechRecognition) {
-                    startListeningSafely();
-                } else {
-                    showToast('Riconoscimento vocale browser non disponibile: usa la barra comandi.', 'info');
-                }
+                accumulatedTranscript = '';
                 updateAppState('listening');
-                showToast('Canale vocale Hands-Free attivo. Ti ascolto, Signore.', 'success');
+                try { recognition.start(); } catch (e) {}
+                showToast('Canale vocale Hands-Free attivo. Parla pure.', 'success');
             } else {
                 playHudTone('deactivate');
-                stopListeningSafely();
-                stopSpeaking();
-                updateAppState('idle');
-                showToast('Canale vocale disattivato.', 'info');
+                clearTimeout(silenceDebounceTimer);
+                try { recognition.abort(); } catch (e) {}
+                if (!isSpeaking && !isProcessing) updateAppState('idle');
+                showToast('Microfono disattivato.', 'info');
             }
         }
 
@@ -4557,532 +5480,134 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             }
         }
 
-        // --- SINTESI VOCALE ITALIANA ---
-        function safeGetVoices() {
-            if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
-                return [];
-            }
-            try {
-                return window.speechSynthesis.getVoices() || [];
-            } catch (_) {
-                return [];
-            }
-        }
+        // --- ORCHESTRAZIONE COMANDO UTENTE (EMAIL MULTI-ACCOUNT + SHORTCUTS + FOTO + VIDEO + TESTO/VOCE) ---
+        async function handleUserCommand(rawText) {
+            const text = (rawText || '').trim();
+            const hasPhoto = Boolean(attachedPhoto && attachedPhoto.base64Data);
+            const hasVideo = Boolean(attachedVideo && attachedVideo.base64Data);
 
-        function populateItalianVoices() {
-            const voices = safeGetVoices();
-            const select = document.getElementById('selectVoice');
-            if (!select) return;
-            const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
-            const defaultMaleOrSiri = resolveDefaultDistinctMaleVoice(voices, savedUri);
+            if (!text && !hasPhoto && !hasVideo) return;
+            if (isProcessing) return;
 
-            const italianVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('it'));
-            const listToUse = italianVoices.length > 0 ? italianVoices : voices;
+            if (isSpeaking) stopSpeaking();
 
-            select.innerHTML = `<option value="">Voce Maschile Naturale Dedicata${defaultMaleOrSiri ? ' (' + defaultMaleOrSiri.name + ')' : ''}</option>`;
-            listToUse.forEach(voice => {
-                const opt = document.createElement('option');
-                opt.value = voice.voiceURI;
-                opt.textContent = `${voice.name} (${voice.lang})`;
-                if (savedUri && voice.voiceURI === savedUri) opt.selected = true;
-                select.appendChild(opt);
-            });
-        }
-
-        if ('speechSynthesis' in window) {
-            try {
-                window.speechSynthesis.onvoiceschanged = () => {
-                    populateItalianVoices();
-                    if (splashScreenActive && !splashBriefingSpoken && !splashBriefingPendingGesture && !isSpeaking) {
-                        triggerStartupBriefing(false);
-                    }
-                };
-            } catch (_) {}
-            populateItalianVoices();
-        }
-
-        function cleanTextForSpeech(text) {
-            return text
-                .replace(/```[\s\S]*?```/g, ' Ho generato il blocco di codice nel registro. ')
-                .replace(/[*_#`~>]/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
-
-        function speakResponse(text, onCompleteCallback) {
-            if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
-                if (onCompleteCallback) onCompleteCallback();
+            if (!hasPhoto && !hasVideo && await tryHandleEmailCommand(text)) {
                 return;
             }
 
-            stopListeningSafely();
-            try { window.speechSynthesis.cancel(); } catch (_) {}
-
-            const cleanSpeech = cleanTextForSpeech(text);
-            if (!cleanSpeech) {
-                if (onCompleteCallback) onCompleteCallback();
+            if (!hasPhoto && !hasVideo && tryExecuteAutomaticShortcutCommand(text)) {
                 return;
             }
 
-            try {
-                const utterance = new SpeechSynthesisUtterance(cleanSpeech);
-                utterance.lang = 'it-IT';
-                const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
-                const voices = safeGetVoices();
-                const profile = resolveSpeechProfile(voices, savedUri);
-                utterance.rate = profile.rate;
-                utterance.pitch = profile.pitch;
-                if (profile.voice) utterance.voice = profile.voice;
-
-                utterance.onstart = () => {
-                    isSpeaking = true;
-                    updateAppState('speaking');
-                };
-
-                const handleEnd = () => {
-                    isSpeaking = false;
-                    if (handsFreeActive) {
-                        updateAppState('listening');
-                        setTimeout(() => {
-                            if (handsFreeActive && !isSpeaking && !isProcessing) startListeningSafely();
-                        }, 350);
-                    } else {
-                        updateAppState('idle');
-                    }
-                    if (onCompleteCallback) onCompleteCallback();
-                };
-
-                utterance.onend = handleEnd;
-                utterance.onerror = handleEnd;
-
-                window.speechSynthesis.speak(utterance);
-            } catch (_) {
-                if (onCompleteCallback) onCompleteCallback();
-            }
-        }
-
-        function stopSpeaking() {
-            if ('speechSynthesis' in window) {
-                try { window.speechSynthesis.cancel(); } catch (_) {}
-            }
-            isSpeaking = false;
-            if (handsFreeActive && !isProcessing) {
-                updateAppState('listening');
-                startListeningSafely();
-            } else if (!isProcessing) {
-                updateAppState('idle');
-            }
-        }
-
-        // --- MEMORIA PERSISTENTE & GEMINI API CON FALLBACK LOCALE FLUIDO ---
-        function normalizeModelId(rawModel) {
-            const clean = (rawModel || '').trim();
-            if (!clean) return DEFAULT_MODEL;
-            return clean;
-        }
-
-        function getActiveModel() {
-            const stored = (safeStorageGet(STORAGE_KEYS.MODEL) || '').trim();
-            const normalized = normalizeModelId(stored);
-            if (!stored || normalized !== stored) {
-                safeStorageSet(STORAGE_KEYS.MODEL, normalized);
-            }
-            return normalized;
-        }
-
-        function updateModelBadge() {
-            const badge = document.getElementById('activeModelBadge');
-            if (badge) badge.textContent = getActiveModel();
-        }
-
-        function loadMemoryFromStorage() {
-            try {
-                const rawChat = safeStorageGet(STORAGE_KEYS.CHAT_HISTORY);
-                const rawFacts = safeStorageGet(STORAGE_KEYS.SAVED_FACTS);
-                const rawNeurons = safeStorageGet(STORAGE_KEYS.CUSTOM_NEURONS);
-                const rawContacts = safeStorageGet(STORAGE_KEYS.QUICK_CONTACTS);
-                chatHistory = rawChat ? JSON.parse(rawChat) : [];
-                savedFacts = rawFacts ? JSON.parse(rawFacts) : [];
-                customNeurons = rawNeurons ? JSON.parse(rawNeurons) : {};
-                quickContacts = rawContacts ? JSON.parse(rawContacts) : [];
-            } catch (e) {
-                chatHistory = [];
-                savedFacts = [];
-                customNeurons = {};
-                quickContacts = [];
-            }
-            updateCustomNeuronsBadges();
-            renderQuickContactsUI();
-            renderMemoryUI();
-        }
-
-        function saveMemoryToStorage() {
-            try {
-                safeStorageSet(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory));
-                safeStorageSet(STORAGE_KEYS.SAVED_FACTS, JSON.stringify(savedFacts));
-                safeStorageSet(STORAGE_KEYS.CUSTOM_NEURONS, JSON.stringify(customNeurons));
-                safeStorageSet(STORAGE_KEYS.QUICK_CONTACTS, JSON.stringify(quickContacts));
-            } catch (e) {
-                if (chatHistory.length > 20) {
-                    chatHistory = chatHistory.slice(-20);
-                    try { safeStorageSet(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(chatHistory)); } catch (_) {}
-                }
-            }
-            updateCustomNeuronsBadges();
-            renderMemoryUI();
-        }
-
-        function addMessageToMemory(role, text, photoMeta = null) {
-            chatHistory.push({
-                role,
-                text,
-                photoName: photoMeta ? photoMeta.name : null,
-                photoMimeType: photoMeta ? photoMeta.mimeType : null,
-                timestamp: Date.now()
-            });
-            if (chatHistory.length > 120) chatHistory = chatHistory.slice(chatHistory.length - 120);
-            saveMemoryToStorage();
-        }
-
-        function addFactToMemory(factText) {
-            const clean = factText.trim();
-            if (!clean) return;
-            if (!savedFacts.some(f => f.toLowerCase() === clean.toLowerCase())) {
-                savedFacts.push(clean);
-                saveMemoryToStorage();
-            }
-        }
-
-        function removeFactFromMemory(index) {
-            savedFacts.splice(index, 1);
-            saveMemoryToStorage();
-        }
-
-        function isTransientDemandError(err) {
-            if (!err) return false;
-            if (err.status === 429 || err.status === 503 || err.status === 500) return true;
-            const msg = String(err.message || '').toLowerCase();
-            return msg.includes('high demand') || msg.includes('overloaded') || msg.includes('quota') || msg.includes('temporarily');
-        }
-
-        async function fetchSingleModelWithRetry(modelId, apiKey, payload, retries = 2, onRetryNotify = null) {
-            const safeModel = normalizeModelId(modelId);
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            let delay = 1100;
-
-            for (let attempt = 0; attempt <= retries; attempt++) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        const errMsg = errData?.error?.message || `Errore HTTP ${response.status}`;
-                        const errObj = new Error(errMsg);
-                        errObj.status = response.status;
-
-                        if (isTransientDemandError(errObj) && attempt < retries) {
-                            if (onRetryNotify) onRetryNotify(safeModel, attempt + 1, retries, delay);
-                            await new Promise(res => setTimeout(res, delay));
-                            delay *= 2;
-                            continue;
-                        }
-                        throw errObj;
-                    }
-
-                    return await response.json();
-                } catch (err) {
-                    if (isTransientDemandError(err) && attempt < retries) {
-                        if (onRetryNotify) onRetryNotify(safeModel, attempt + 1, retries, delay);
-                        await new Promise(res => setTimeout(res, delay));
-                        delay *= 2;
-                        continue;
-                    }
-                    throw err;
-                }
-            }
-        }
-
-        async function callGeminiWithAutoFallback(apiKey, payload, onStatusCallback = null) {
-            const primaryModel = getActiveModel();
-            const candidateModels = [primaryModel, ...FALLBACK_MODELS.filter(m => m !== primaryModel)];
-            let lastError = null;
-
-            for (let idx = 0; idx < candidateModels.length; idx++) {
-                const candidate = candidateModels[idx];
-                const isLast = idx === candidateModels.length - 1;
-                try {
-                    const data = await fetchSingleModelWithRetry(
-                        candidate,
-                        apiKey,
-                        payload,
-                        isLast ? 2 : 1,
-                        (mdl, attemptNum, maxAttempts, waitMs) => {
-                            if (onStatusCallback) {
-                                onStatusCallback(`Server ${mdl} congestionato. Tentativo ${attemptNum}/${maxAttempts} tra ${(waitMs / 1000).toFixed(1)}s...`);
-                            }
-                        }
-                    );
-                    return { data, modelUsed: candidate };
-                } catch (err) {
-                    lastError = err;
-                    if (err.status === 400 || err.status === 401 || err.status === 403) {
-                        const msgLower = String(err.message || '').toLowerCase();
-                        if (msgLower.includes('api key') || msgLower.includes('permission')) {
-                            throw err;
-                        }
-                    }
-                    if (!isLast && onStatusCallback) {
-                        onStatusCallback(`Nodo ${candidate} occupato, deviazione su ${candidateModels[idx + 1]}...`);
-                    }
-                }
+            let effectiveUserPrompt = text;
+            if (!effectiveUserPrompt && hasPhoto && hasVideo) {
+                effectiveUserPrompt = 'Analizza nel dettaglio sia la foto sia il video che ti ho allegato e spiegami cosa vedi.';
+            } else if (!effectiveUserPrompt && hasPhoto) {
+                effectiveUserPrompt = 'Analizza nel dettaglio questa immagine che ti ho allegato e spiegami cosa vedi.';
+            } else if (!effectiveUserPrompt && hasVideo) {
+                effectiveUserPrompt = 'Analizza nel dettaglio questo video che ti ho allegato e spiegami cosa succede.';
             }
 
-            throw lastError || new Error('Nessun modello Gemini ha risposto.');
-        }
-
-        function generateLocalOfflineResponse(userText, photoSnap) {
-            const lower = userText.toLowerCase();
-            if (photoSnap) {
-                return `Ho ricevuto l'immagine "${photoSnap.name}", Signore, ma al momento non è configurata alcuna Google Gemini API Key in SISTEMA per eseguire la visione artificiale remota.`;
-            }
-            if (/\b(che\s+ore\s+sono|ora\s+attuale|che\s+ora\s+è)\b/.test(lower)) {
-                const nowStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-                return `Sono le ${nowStr}, Signore.`;
-            }
-            if (/\b(che\s+giorno\s+è|data\s+di\s+oggi|che\s+data\s+è)\b/.test(lower)) {
-                const dateStr = new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                return `Oggi è ${dateStr}, Signore.`;
-            }
-            if (/\b(ciao|buongiorno|buonasera|salve|hey|ehi)\b/.test(lower)) {
-                return `Buongiorno Signore. I sistemi locali dell'HUD sono pienamente operativi. Per domande complesse o analisi multimodali può inserire la sua Gemini API Key nel pannello SISTEMA.`;
-            }
-            if (/\b(memoria|ricordi|cosa\s+ricordi)\b/.test(lower)) {
-                const count = savedFacts.length + Object.keys(customNeurons).length;
-                if (count === 0) return `Al momento non ci sono ricordi chiave o neuroni personalizzati salvati nell'archivio, Signore.`;
-                const summary = savedFacts.slice(0, 4).join('; ');
-                return `Ho ${savedFacts.length} ricordi chiave e ${Object.keys(customNeurons).length} neuroni personalizzati in memoria${summary ? ': ' + summary : ''}, Signore.`;
-            }
-            return `Comando ricevuto in modalità locale, Signore: "${userText}". Per risposte generative avanzate con Gemini AI inserisca la sua API Key nel pannello SISTEMA in alto a destra.`;
-        }
-
-        async function processUserMessage(userText) {
-            const cleanText = (userText || '').trim();
-            if ((!cleanText && !attachedPhoto && !attachedVideo) || isProcessing) return;
-
-            if (!attachedPhoto && !attachedVideo && cleanText) {
-                if (tryExecuteAutomaticShortcutCommand(cleanText)) {
-                    return;
-                }
-                if (await tryHandleEmailCommand(cleanText)) {
-                    return;
-                }
-            }
-
-            const apiKey = (safeStorageGet(STORAGE_KEYS.API_KEY) || '').trim();
-            const photoSnapshot = attachedPhoto ? { ...attachedPhoto } : null;
-            const videoSnapshot = attachedVideo ? { ...attachedVideo } : null;
-            const effectivePromptText = cleanText || (videoSnapshot
-                ? 'Analizza questo video allegato in dettaglio e descrivi cosa mostra.'
-                : 'Analizza questa immagine in dettaglio e descrivi cosa mostra.');
+            const photoToSend = hasPhoto ? { ...attachedPhoto } : null;
+            const videoToSend = hasVideo ? { ...attachedVideo } : null;
+            if (hasPhoto) clearAttachedPhoto();
+            if (hasVideo) clearAttachedVideo();
 
             isProcessing = true;
-            stopListeningSafely();
             updateAppState('thinking');
             playHudTone('thinking');
 
-            const userDisplayCaption = cleanText
-                ? (videoSnapshot ? `[Video: ${videoSnapshot.name}] ${cleanText}` : (photoSnapshot ? `[Foto: ${photoSnapshot.name}] ${cleanText}` : cleanText))
-                : (videoSnapshot ? `[Video allegato: ${videoSnapshot.name}]` : `[Foto allegata: ${photoSnapshot.name}]`);
+            const userDisplayLabel = (photoToSend && videoToSend)
+                ? `[Foto: ${photoToSend.name} | Video: ${videoToSend.name}] ${effectiveUserPrompt}`
+                : photoToSend
+                    ? `[Foto: ${photoToSend.name}] ${effectiveUserPrompt}`
+                    : videoToSend
+                        ? `[Video: ${videoToSend.name}] ${effectiveUserPrompt}`
+                        : effectiveUserPrompt;
+            setCaption('TU', userDisplayLabel);
 
-            setCaption('TU', userDisplayCaption);
-            addMessageToMemory('user', userDisplayCaption, photoSnapshot || (videoSnapshot ? { name: videoSnapshot.name, mimeType: videoSnapshot.mimeType } : null));
-
-            if (photoSnapshot) clearAttachedPhoto();
-            if (videoSnapshot) clearAttachedVideo();
-
-            if (!apiKey) {
-                await new Promise(r => setTimeout(r, 420));
-                const localReply = generateLocalOfflineResponse(effectivePromptText, photoSnapshot || videoSnapshot);
-                addMessageToMemory('model', localReply);
-                setCaption('J.A.R.V.I.S. // MODALITÀ LOCALE', localReply);
-                playHudTone('reply');
-                isProcessing = false;
-                updateAppState('idle');
-                speakResponse(localReply);
-                return;
+            const memoryReminderMatch = effectiveUserPrompt.match(/^(?:ricordati che|ricorda che|segna che|memorizza che|ricorda:|nota:)\s+(.+)/i);
+            if (memoryReminderMatch && memoryReminderMatch[1]) {
+                addFactToMemory(memoryReminderMatch[1]);
             }
 
-            const basePrompt = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
-            const nowStr = new Date().toLocaleString('it-IT', { dateStyle: 'full', timeStyle: 'short' });
-            const factsBlock = savedFacts.length > 0
-                ? `\n\n[FATTI E RICORDI SALVATI DALL'UTENTE NEL MEMORY CORE]:\n- ${savedFacts.join('\n- ')}`
-                : '';
+            const primaryMediaMeta = photoToSend
+                ? { kind: 'photo', name: photoToSend.name }
+                : videoToSend
+                    ? { kind: 'video', name: videoToSend.name }
+                    : null;
 
-            const neuronEntries = Object.values(customNeurons);
-            const neuronsBlock = neuronEntries.length > 0
-                ? `\n\n[NEURONI PERSONALIZZATI NELL'ORB]:\n- ${neuronEntries.map(n => `${formatNeuronId(n.id)}: ${n.name || 'Senza nome'}${n.link ? ' (' + n.link + ')' : ''}`).join('\n- ')}`
-                : '';
-
-            const fullSystemInstruction = `${basePrompt}\n\n[DATA E ORA ATTUALE]: ${nowStr}.${factsBlock}${neuronsBlock}`;
-
-            const recentHistory = chatHistory.slice(-16, -1);
-            const contents = recentHistory.map(msg => ({
-                role: msg.role === 'user' ? 'user' : 'model',
-                parts: [{ text: msg.text }]
-            }));
-
-            const currentUserParts = [{ text: effectivePromptText }];
-            if (photoSnapshot) {
-                currentUserParts.push({
-                    inlineData: {
-                        mimeType: photoSnapshot.mimeType,
-                        data: photoSnapshot.base64Data
-                    }
-                });
-            }
-            if (videoSnapshot) {
-                currentUserParts.push({
-                    inlineData: {
-                        mimeType: videoSnapshot.mimeType,
-                        data: videoSnapshot.base64Data
-                    }
-                });
-            }
-            contents.push({ role: 'user', parts: currentUserParts });
-
-            const payload = {
-                systemInstruction: { parts: [{ text: fullSystemInstruction }] },
-                contents: contents,
-                generationConfig: {
-                    temperature: 0.72,
-                    maxOutputTokens: MAX_OUTPUT_TOKENS_LIMIT
-                }
-            };
+            addMessageToMemory('user', effectiveUserPrompt, primaryMediaMeta);
 
             try {
-                const { data, modelUsed } = await callGeminiWithAutoFallback(apiKey, payload, (statusMsg) => {
-                    setCaption('J.A.R.V.I.S. // SINCRONIZZAZIONE', statusMsg);
-                });
-
-                const candidate = data?.candidates?.[0];
-                const rawReply = candidate?.content?.parts?.map(p => p.text || '').join('') || '';
-                const finishReason = candidate?.finishReason || '';
-
-                if (!rawReply.trim()) throw new Error('Risposta vuota ricevuta dal nucleo neurale.');
-
-                let replyText = rawReply.trim();
-                if (finishReason === 'MAX_TOKENS') {
-                    replyText += '\n\n[Nota HUD: limite massimo di lunghezza raggiunto. Chiedi "continua" se desideri proseguire.]';
-                }
-
-                lastApiError = false;
+                const reply = await queryGeminiAI(effectiveUserPrompt, photoToSend, videoToSend);
+                isProcessing = false;
                 playHudTone('reply');
-                addMessageToMemory('model', replyText);
-                const headerTag = modelUsed !== getActiveModel()
-                    ? `J.A.R.V.I.S. // ${modelUsed.toUpperCase()}`
-                    : 'J.A.R.V.I.S. // RISPOSTA';
-                setCaption(headerTag, replyText);
-
-                isProcessing = false;
-                speakResponse(replyText);
-
+                addMessageToMemory('model', reply);
+                setCaption('J.A.R.V.I.S. // RISPOSTA', reply);
+                speakResponse(reply);
             } catch (error) {
-                lastApiError = true;
                 isProcessing = false;
-                const isQuotaOrHighDemand = isTransientDemandError(error);
-                const errorSpeech = isQuotaOrHighDemand
-                    ? 'Signore, i server di Google Gemini stanno registrando un picco di traffico temporaneo. Riprovi tra qualche secondo.'
-                    : `Mi scuso Signore, si è verificato un errore di connessione con il nucleo Gemini: ${error.message}`;
-
-                setCaption('J.A.R.V.I.S. // ERRORE SISTEMA', errorSpeech);
-                showToast(isQuotaOrHighDemand ? 'Traffico elevato sui server Gemini.' : `Errore API: ${error.message}`, 'error');
+                const errFriendly = `Mi scuso Signore, si è verificato un errore durante la comunicazione con il nucleo Gemini: ${error.message}`;
+                setCaption('J.A.R.V.I.S. // ERRORE SISTEMA', errFriendly);
+                showToast(error.message, 'error');
                 updateAppState('idle');
-                speakResponse(errorSpeech);
+                speakResponse('Mi scuso Signore, si è verificato un errore di comunicazione con il nucleo neurale. Verifichi la chiave API o la quota.');
             }
         }
 
-        // --- GESTIONE UI DRAWER & MODALI ---
+        // --- GESTIONE MODALI & UI ---
         const memoryDrawer = document.getElementById('memoryDrawer');
         const settingsModal = document.getElementById('settingsModal');
+        const confirmResetModal = document.getElementById('confirmResetModal');
         const ringsLegendModal = document.getElementById('ringsLegendModal');
 
-        function renderMemoryUI() {
-            const totalRecords = chatHistory.length + savedFacts.length + Object.keys(customNeurons).length;
-            document.getElementById('memoryBadge').textContent = totalRecords;
-            document.getElementById('telemetryMemory').textContent = `${totalRecords} RECORD`;
-            document.getElementById('countChatMessages').textContent = chatHistory.length;
-            document.getElementById('countSavedFacts').textContent = savedFacts.length;
-
-            const chatContainer = document.getElementById('panelChatLog');
-            if (chatHistory.length === 0) {
-                chatContainer.innerHTML = `<div class="text-center text-cyan-500/50 text-xs font-mono-tech py-10">Nessuna conversazione registrata nel Memory Core.</div>`;
-            } else {
-                chatContainer.innerHTML = chatHistory.map(item => {
-                    const isUser = item.role === 'user';
-                    const timeStr = new Date(item.timestamp).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-                    return `
-                        <div class="p-3 rounded-xl border ${isUser ? 'bg-slate-900/80 border-amber-500/30 ml-4' : 'bg-cyan-950/35 border-cyan-500/30 mr-4'}">
-                            <div class="flex items-center justify-between text-[10px] font-orbitron mb-1 ${isUser ? 'text-amber-400' : 'text-cyan-400'}">
-                                <span>${isUser ? 'SIGNORE' : 'J.A.R.V.I.S.'}</span>
-                                <span class="font-mono-tech opacity-70">${timeStr}</span>
-                            </div>
-                            <p class="text-xs sm:text-sm text-cyan-50/90 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.text)}</p>
-                        </div>
-                    `;
-                }).join('');
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }
-
-            const factsContainer = document.getElementById('factsList');
-            if (savedFacts.length === 0) {
-                factsContainer.innerHTML = `<div class="text-center text-cyan-500/50 text-xs font-mono-tech py-6">Nessun ricordo chiave salvato manualmente.</div>`;
-            } else {
-                factsContainer.innerHTML = savedFacts.map((fact, idx) => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/80 border border-cyan-500/25 text-xs sm:text-sm text-cyan-100">
-                        <span class="flex-1"><i class="fa-solid fa-diamond text-[9px] text-cyan-400 mr-2"></i>${escapeHtml(fact)}</span>
-                        <button type="button" onclick="removeFactFromMemory(${idx})" class="text-red-400/70 hover:text-red-300 p-1 cursor-pointer">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </div>
-                `).join('');
-            }
+        function updateModelBadge() {
+            const activeModel = getResolvedModelName();
+            const badge = document.getElementById('activeModelBadge');
+            if (badge) badge.textContent = activeModel;
         }
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
+        function openSettingsModal() {
+            const savedKey = safeStorageGet(STORAGE_KEYS.API_KEY) || '';
+            const savedModel = getResolvedModelName();
+            const savedPrompt = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
+            const voices = availableVoices.length > 0 ? availableVoices : safeGetVoices();
+            const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
+            const resolvedSpeech = resolveSpeechProfile(voices, savedUri);
+            const savedRate = String(resolvedSpeech.rate);
+            const savedPitch = String(resolvedSpeech.pitch);
+            const shortcutCfg = getShortcutSettings();
+            const gmailCfg = getGmailSettings();
 
-        function syncModelSelectorUI(modelId) {
+            document.getElementById('inputApiKey').value = savedKey;
+
             const selectEl = document.getElementById('selectGeminiModel');
             const customWrapper = document.getElementById('customModelWrapper');
             const customInput = document.getElementById('inputCustomModel');
 
-            if (PRESET_MODELS.includes(modelId)) {
-                selectEl.value = modelId;
+            if (PRESET_MODELS.includes(savedModel)) {
+                selectEl.value = savedModel;
                 customWrapper.classList.add('hidden');
                 customInput.value = '';
             } else {
                 selectEl.value = 'custom';
                 customWrapper.classList.remove('hidden');
-                customInput.value = modelId;
+                customInput.value = savedModel;
             }
-        }
 
-        function openSettingsModal() {
-            document.getElementById('inputApiKey').value = safeStorageGet(STORAGE_KEYS.API_KEY) || '';
-            syncModelSelectorUI(getActiveModel());
-            document.getElementById('inputSystemPrompt').value = safeStorageGet(STORAGE_KEYS.SYSTEM_PROMPT) || DEFAULT_SYSTEM_PROMPT;
+            document.getElementById('inputSystemPrompt').value = savedPrompt;
+            document.getElementById('inputVoiceRate').value = savedRate;
+            document.getElementById('rateVal').textContent = savedRate;
+            document.getElementById('inputVoicePitch').value = savedPitch;
+            document.getElementById('pitchVal').textContent = savedPitch;
 
-            const shortcutCfg = getShortcutSettings();
+            document.getElementById('inputGmailSecretToken').value = gmailCfg.secretToken;
+            document.getElementById('inputNewGmailAccountUrl').value = '';
+            document.getElementById('inputGmailConfirmBeforeDelete').checked = gmailCfg.confirmBeforeDelete;
+            gmailAccountsDraft = gmailCfg.accounts.map(a => ({ ...a }));
+            renderGmailAccountsListUI();
+
             document.getElementById('inputCallShortcutName').value = shortcutCfg.callShortcutName;
             document.getElementById('inputMsgShortcutName').value = shortcutCfg.msgShortcutName;
             document.getElementById('inputAlarmShortcutName').value = shortcutCfg.alarmShortcutName;
@@ -5090,26 +5615,9 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
             document.getElementById('inputIncognitoShortcutName').value = shortcutCfg.incognitoShortcutName;
             document.getElementById('inputSaveAlarmsToMemory').checked = shortcutCfg.saveAlarmsToMemory;
             document.getElementById('inputUseXCallbackUrl').checked = shortcutCfg.useXCallback;
-            renderQuickContactsUI();
+            renderContactsListUI();
 
-            const gmailCfg = getGmailSettings();
-            const gmailUrlEl = document.getElementById('inputGmailWebAppUrl');
-            const gmailTokEl = document.getElementById('inputGmailSecretToken');
-            const gmailConfEl = document.getElementById('inputGmailConfirmBeforeDelete');
-            if (gmailUrlEl) gmailUrlEl.value = gmailCfg.webAppUrl;
-            if (gmailTokEl) gmailTokEl.value = gmailCfg.secretToken;
-            if (gmailConfEl) gmailConfEl.checked = gmailCfg.confirmBeforeDelete;
-
-            const savedUri = safeStorageGet(STORAGE_KEYS.VOICE_URI) || '';
-            const defaultProfile = resolveSpeechProfile(safeGetVoices(), savedUri);
-            const rate = safeStorageGet(STORAGE_KEYS.VOICE_RATE) || String(defaultProfile.rate);
-            const pitch = safeStorageGet(STORAGE_KEYS.VOICE_PITCH) || String(defaultProfile.pitch);
-            document.getElementById('inputVoiceRate').value = rate;
-            document.getElementById('rateVal').textContent = rate;
-            document.getElementById('inputVoicePitch').value = pitch;
-            document.getElementById('pitchVal').textContent = pitch;
-
-            populateItalianVoices();
+            populateVoicesList();
             settingsModal.classList.remove('hidden');
             settingsModal.classList.add('flex');
         }
@@ -5120,6 +5628,7 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function openRingsLegendModal() {
+            playHudTone('tick');
             ringsLegendModal.classList.remove('hidden');
             ringsLegendModal.classList.add('flex');
         }
@@ -5130,512 +5639,620 @@ Hai accesso alla memoria completa di tutto ciò che l'utente ti ha detto in pass
         }
 
         function checkApiKeyStatus() {
-            const hasKey = Boolean(safeStorageGet(STORAGE_KEYS.API_KEY));
+            const key = safeStorageGet(STORAGE_KEYS.API_KEY);
             const banner = document.getElementById('noApiKeyBanner');
-            const dot = document.getElementById('apiWarningDot');
-            if (hasKey) {
-                banner.classList.add('hidden');
-                dot.classList.add('hidden');
-            } else {
+            const warnDot = document.getElementById('apiWarningDot');
+
+            if (!key) {
                 banner.classList.remove('hidden');
-                dot.classList.remove('hidden');
+                warnDot.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+                warnDot.classList.add('hidden');
             }
             updateModelBadge();
         }
 
-        function updateSfxIcon() {
-            const icon = document.getElementById('sfxIcon');
-            icon.className = sfxEnabled ? 'fa-solid fa-volume-high text-xs text-cyan-300' : 'fa-solid fa-volume-xmark text-xs text-cyan-500/50';
-        }
-
-        // --- EVENT LISTENERS UI ---
-        document.getElementById('btnToggleOrbFreeze').addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!isAtMaxGroupPinch()) return;
-            setOrbFrozen(!orbAnimationFrozen);
-        });
-
-        document.getElementById('btnOpenCustomNeurons').addEventListener('click', openCustomNeuronsScreen);
-        document.getElementById('btnDrawerOpenCustomNeurons').addEventListener('click', openCustomNeuronsScreen);
-
-        document.getElementById('neuronColorPicker').addEventListener('input', (e) => {
-            const c = e.target.value;
-            const prev = document.getElementById('neuronModalSwatchPreview');
-            prev.style.backgroundColor = c;
-            prev.style.color = c;
-        });
-
-        document.querySelectorAll('.neuron-swatch').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const c = btn.getAttribute('data-swatch') || '#00f0ff';
-                document.getElementById('neuronColorPicker').value = c;
-                const prev = document.getElementById('neuronModalSwatchPreview');
-                prev.style.backgroundColor = c;
-                prev.style.color = c;
-            });
-        });
-
-        document.getElementById('btnOpenNeuronLinkFromModal').addEventListener('click', () => {
-            const raw = document.getElementById('neuronLinkInput').value;
-            const valid = sanitizeHttpUrl(raw);
-            if (!valid) {
-                showToast('Inserisci un link valido prima di aprirlo.', 'warn');
-                return;
-            }
-            window.open(valid, '_blank', 'noopener,noreferrer');
-        });
-
-        document.getElementById('neuronCustomizeForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            if (editingNeuronIndex === null || editingNeuronIndex < 0) return;
-
-            const color = document.getElementById('neuronColorPicker').value || '#00f0ff';
-            const name = document.getElementById('neuronNameInput').value.trim();
-            const rawLink = document.getElementById('neuronLinkInput').value.trim();
-            const validLink = rawLink ? sanitizeHttpUrl(rawLink) : '';
-
-            if (rawLink && !validLink) {
-                showToast('URL non valido. Usa un formato come https://esempio.it', 'warn');
-                return;
+        // --- COLLEGA TUTTI GLI EVENT LISTENER UI ---
+        function bindAllUIEvents() {
+            const btnToggleOrbFreeze = document.getElementById('btnToggleOrbFreeze');
+            if (btnToggleOrbFreeze) {
+                btnToggleOrbFreeze.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!isAtMaxGroupPinch()) return;
+                    setOrbFrozen(!orbAnimationFrozen);
+                });
             }
 
-            customNeurons[editingNeuronIndex] = {
-                id: editingNeuronIndex,
-                color: color,
-                name: name,
-                link: validLink,
-                updatedAt: Date.now()
-            };
+            const btnBriefingNextStep = document.getElementById('btnBriefingNextStep');
+            if (btnBriefingNextStep) {
+                btnBriefingNextStep.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    advanceBriefingOrDismiss();
+                });
+            }
 
-            saveCustomNeuronsToStorage();
-            playHudTone('activate');
-            showToast(`Neurone ${formatNeuronId(editingNeuronIndex)} salvato.`, 'success');
-            closeNeuronCustomizeModal();
-        });
+            const btnBriefingEnterHud = document.getElementById('btnBriefingEnterHud');
+            if (btnBriefingEnterHud) {
+                btnBriefingEnterHud.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (isSpeaking) stopSpeaking();
+                    setSplashMode(false);
+                });
+            }
 
-        document.getElementById('btnClearNeuronCustom').addEventListener('click', () => {
-            if (editingNeuronIndex === null || editingNeuronIndex < 0) return;
-            const code = formatNeuronId(editingNeuronIndex);
-            delete customNeurons[editingNeuronIndex];
-            saveCustomNeuronsToStorage();
-            playHudTone('deactivate');
-            showToast(`Neurone ${code} ripristinato al valore predefinito.`, 'info');
-            closeNeuronCustomizeModal();
-        });
-
-        document.getElementById('btnHandsFree').addEventListener('click', toggleHandsFree);
-        document.getElementById('btnStopSpeaking').addEventListener('click', stopSpeaking);
-
-        document.getElementById('btnAttachPhoto').addEventListener('click', () => {
-            document.getElementById('photoFileInput').click();
-        });
-        document.getElementById('photoFileInput').addEventListener('change', (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (file) attachImageFile(file);
-        });
-        document.getElementById('btnRemoveAttachedPhoto').addEventListener('click', () => {
-            clearAttachedPhoto();
-            playHudTone('deactivate');
-            showToast('Foto allegata rimossa.', 'info');
-        });
-
-        const btnAttachVideo = document.getElementById('btnAttachVideo');
-        if (btnAttachVideo) {
-            btnAttachVideo.addEventListener('click', () => {
-                const vInput = document.getElementById('videoFileInput');
-                if (vInput) vInput.click();
+            document.getElementById('btnOpenCustomNeurons').addEventListener('click', () => {
+                openCustomNeuronsScreen();
             });
-        }
-        const videoFileInput = document.getElementById('videoFileInput');
-        if (videoFileInput) {
-            videoFileInput.addEventListener('change', (e) => {
+            document.getElementById('btnDrawerOpenCustomNeurons').addEventListener('click', () => {
+                memoryDrawer.classList.add('translate-x-full');
+                openCustomNeuronsScreen();
+            });
+
+            document.getElementById('neuronColorPicker').addEventListener('input', (e) => {
+                setNeuronColorPreview(e.target.value);
+            });
+            document.querySelectorAll('.neuron-swatch').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const col = btn.getAttribute('data-swatch');
+                    if (col) setNeuronColorPreview(col);
+                });
+            });
+            document.getElementById('btnOpenNeuronLinkFromModal').addEventListener('click', () => {
+                const raw = document.getElementById('neuronLinkInput').value;
+                const validUrl = sanitizeHttpUrl(raw);
+                if (!validUrl) {
+                    showToast('Inserisci prima un URL valido (es. https://...).', 'warn');
+                    return;
+                }
+                window.open(validUrl, '_blank', 'noopener,noreferrer');
+            });
+            document.getElementById('btnClearNeuronCustom').addEventListener('click', () => {
+                if (editingNeuronIndex === null) return;
+                deleteCustomNeuron(editingNeuronIndex);
+                closeNeuronCustomizeModal();
+            });
+            document.getElementById('neuronCustomizeForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (editingNeuronIndex === null) return;
+
+                const color = document.getElementById('neuronColorPicker').value || '#00f0ff';
+                const name = document.getElementById('neuronNameInput').value.trim();
+                const rawLink = document.getElementById('neuronLinkInput').value.trim();
+                const cleanLink = rawLink ? sanitizeHttpUrl(rawLink) : '';
+
+                if (rawLink && !cleanLink) {
+                    showToast('Formato URL non valido. Usa un link http:// o https://', 'warn');
+                    return;
+                }
+
+                customNeurons[editingNeuronIndex] = {
+                    id: editingNeuronIndex,
+                    color,
+                    name,
+                    link: cleanLink,
+                    updatedAt: new Date().toISOString()
+                };
+
+                saveMemoryToStorage();
+                renderCustomNeuronsList();
+                renderMemoryUI();
+                playHudTone('reply');
+                showToast(`Neurone ${formatNeuronId(editingNeuronIndex)} salvato!`, 'success');
+                closeNeuronCustomizeModal();
+            });
+
+            document.getElementById('selectGeminiModel').addEventListener('change', (e) => {
+                const customWrapper = document.getElementById('customModelWrapper');
+                if (e.target.value === 'custom') {
+                    customWrapper.classList.remove('hidden');
+                    document.getElementById('inputCustomModel').focus();
+                } else {
+                    customWrapper.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('btnOpenRingsLegend').addEventListener('click', openRingsLegendModal);
+            document.getElementById('btnHandsFree').addEventListener('click', toggleHandsFree);
+            document.getElementById('btnStopSpeaking').addEventListener('click', stopSpeaking);
+
+            document.getElementById('btnRelaunchShortcut').addEventListener('click', () => {
+                if (!lastDispatchedShortcutUrl) return;
+                try {
+                    const a = document.createElement('a');
+                    a.href = lastDispatchedShortcutUrl;
+                    if (/^https?:\/\//i.test(lastDispatchedShortcutUrl)) {
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                    }
+                    document.body.appendChild(a);
+                    a.click();
+                    setTimeout(() => a.remove(), 120);
+                } catch (_) {
+                    try { window.location.href = lastDispatchedShortcutUrl; } catch (__) {}
+                }
+                showToast('Comando Rapido rilanciato.', 'info');
+            });
+
+            document.getElementById('btnCopyShortcutUrl').addEventListener('click', () => {
+                if (!lastDispatchedShortcutUrl) return;
+                const tempInput = document.createElement('textarea');
+                tempInput.value = lastDispatchedShortcutUrl;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try { document.execCommand('copy'); } catch (_) {}
+                tempInput.remove();
+                showToast('URL Comando Rapido copiato negli appunti.', 'success');
+            });
+
+            document.getElementById('btnDismissShortcutBar').addEventListener('click', () => {
+                if (pendingEmailDelete) {
+                    cancelPendingEmailTrash();
+                    return;
+                }
+                updateShortcutDispatchBar(false);
+            });
+
+            // Toggle visibilità SECRET_TOKEN universale
+            const btnToggleGmailTokenVis = document.getElementById('btnToggleGmailTokenVis');
+            if (btnToggleGmailTokenVis) {
+                btnToggleGmailTokenVis.addEventListener('click', () => {
+                    const inp = document.getElementById('inputGmailSecretToken');
+                    const icon = btnToggleGmailTokenVis.querySelector('i');
+                    if (!inp) return;
+                    if (inp.type === 'password') {
+                        inp.type = 'text';
+                        if (icon) icon.className = 'fa-solid fa-eye-slash';
+                    } else {
+                        inp.type = 'password';
+                        if (icon) icon.className = 'fa-solid fa-eye';
+                    }
+                });
+            }
+
+            // Salva in tempo reale il Secret Token universale mentre l'utente lo scrive/incolla
+            const inputGmailSecretTokenEl = document.getElementById('inputGmailSecretToken');
+            if (inputGmailSecretTokenEl) {
+                inputGmailSecretTokenEl.addEventListener('input', () => {
+                    const tok = inputGmailSecretTokenEl.value.trim();
+                    if (tok) {
+                        safeStorageSet(STORAGE_KEYS.GMAIL_SECRET_TOKEN, tok);
+                    }
+                });
+            }
+
+            // Pulsante "+ AGGIUNGI ACCOUNT" accanto all'unico input URL (/exec)
+            const btnAddGmailAccount = document.getElementById('btnAddGmailAccount');
+            if (btnAddGmailAccount) {
+                btnAddGmailAccount.addEventListener('click', async () => {
+                    const secretToken = (document.getElementById('inputGmailSecretToken')?.value || '').trim();
+                    const urlInput = document.getElementById('inputNewGmailAccountUrl');
+                    const rawUrl = (urlInput?.value || '').trim();
+
+                    if (!secretToken) {
+                        showToast('Inserisci prima il SECRET TOKEN universale qui sopra.', 'warn');
+                        document.getElementById('inputGmailSecretToken')?.focus();
+                        return;
+                    }
+                    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+                        showToast('Inserisci un URL Web App valido (https://script.google.com/.../exec).', 'warn');
+                        urlInput?.focus();
+                        return;
+                    }
+
+                    const normalizedUrl = rawUrl.replace(/\s+/g, '');
+                    if (gmailAccountsDraft.some(a => a.url === normalizedUrl)) {
+                        showToast('Questo URL script è già stato collegato.', 'info');
+                        if (urlInput) urlInput.value = '';
+                        return;
+                    }
+
+                    safeStorageSet(STORAGE_KEYS.GMAIL_SECRET_TOKEN, secretToken);
+
+                    const originalBtnHtml = btnAddGmailAccount.innerHTML;
+                    btnAddGmailAccount.disabled = true;
+                    btnAddGmailAccount.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>CONNESSIONE...</span>';
+
+                    const probeRes = await callSingleGmailEndpoint(
+                        { url: normalizedUrl, token: secretToken, label: `Account Google ${gmailAccountsDraft.length + 1}` },
+                        'search',
+                        { query: '', limit: 1 }
+                    );
+
+                    btnAddGmailAccount.disabled = false;
+                    btnAddGmailAccount.innerHTML = originalBtnHtml;
+
+                    if (!probeRes || !probeRes.ok) {
+                        playHudTone('warn');
+                        showToast(`Verifica fallita: ${probeRes?.error || 'controlla URL /exec e Secret Token'}.`, 'error');
+                        return;
+                    }
+
+                    const detectedEmail = extractGoogleEmailFromPayload(probeRes);
+                    const accountNumber = gmailAccountsDraft.length + 1;
+                    const displayLabel = detectedEmail || `Account Google ${accountNumber}`;
+
+                    gmailAccountsDraft.push({
+                        id: `acc_${Date.now()}_${accountNumber}`,
+                        email: detectedEmail,
+                        label: displayLabel,
+                        url: normalizedUrl,
+                        connected: true
+                    });
+
+                    persistGmailAccountsDraft();
+                    renderGmailAccountsListUI();
+                    if (urlInput) urlInput.value = '';
+
+                    playHudTone('reply');
+                    showToast(`Account collegato: ${displayLabel}`, 'success');
+                });
+            }
+
+            // Aggiunta rapida contatto in rubrica
+            document.getElementById('btnAddContact').addEventListener('click', () => {
+                const nameEl = document.getElementById('inputContactName');
+                const phoneEl = document.getElementById('inputContactPhone');
+                const chanEl = document.getElementById('selectContactChannel');
+                const name = nameEl.value.trim();
+                const phone = normalizePhoneNumber(phoneEl.value.trim());
+                if (!name || !phone) {
+                    showToast('Inserisci sia il nome che il numero del contatto.', 'warn');
+                    return;
+                }
+                quickContacts.push({
+                    id: Date.now(),
+                    name,
+                    phone,
+                    channel: chanEl.value || 'whatsapp'
+                });
+                nameEl.value = '';
+                phoneEl.value = '';
+                saveMemoryToStorage();
+                renderContactsListUI();
+                playHudTone('reply');
+                showToast(`Contatto "${name}" aggiunto alla rubrica rapida.`, 'success');
+            });
+
+            // Pulsante Foto + Input file + Drag & Drop + Incolla (Ctrl+V)
+            const photoInput = document.getElementById('photoFileInput');
+            const videoInput = document.getElementById('videoFileInput');
+            const dropOverlay = document.getElementById('dropZoneOverlay');
+
+            document.getElementById('btnAttachPhoto').addEventListener('click', () => {
+                ensureAudioContext();
+                photoInput.click();
+            });
+            photoInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) attachImageFile(file);
+            });
+            document.getElementById('btnRemoveAttachedPhoto').addEventListener('click', () => {
+                clearAttachedPhoto();
+                playHudTone('deactivate');
+                showToast('Foto allegata rimossa.', 'info');
+            });
+
+            document.getElementById('btnAttachVideo').addEventListener('click', () => {
+                ensureAudioContext();
+                videoInput.click();
+            });
+            videoInput.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
                 if (file) attachVideoFile(file);
             });
-        }
-        const btnRemoveAttachedVideo = document.getElementById('btnRemoveAttachedVideo');
-        if (btnRemoveAttachedVideo) {
-            btnRemoveAttachedVideo.addEventListener('click', () => {
+            document.getElementById('btnRemoveAttachedVideo').addEventListener('click', () => {
                 clearAttachedVideo();
                 playHudTone('deactivate');
                 showToast('Video allegato rimosso.', 'info');
             });
-        }
 
-        document.addEventListener('paste', (e) => {
-            const items = e.clipboardData && e.clipboardData.items;
-            if (!items) return;
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].type && items[i].type.startsWith('image/')) {
-                    const file = items[i].getAsFile();
-                    if (file) {
-                        attachImageFile(file);
+            window.addEventListener('paste', (e) => {
+                if (splashScreenActive) return;
+                const items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type && items[i].type.startsWith('image/')) {
+                        const file = items[i].getAsFile();
+                        if (file) {
+                            e.preventDefault();
+                            attachImageFile(file);
+                        }
                         break;
                     }
-                } else if (items[i].type && items[i].type.startsWith('video/')) {
-                    const file = items[i].getAsFile();
-                    if (file) {
-                        attachVideoFile(file);
+                    if (items[i].type && items[i].type.startsWith('video/')) {
+                        const file = items[i].getAsFile();
+                        if (file) {
+                            e.preventDefault();
+                            attachVideoFile(file);
+                        }
                         break;
                     }
                 }
-            }
-        });
+            });
 
-        let dragEnterCounter = 0;
-        const dropOverlay = document.getElementById('dropZoneOverlay');
-        window.addEventListener('dragenter', (e) => {
-            if (splashScreenActive) return;
-            if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
-                dragEnterCounter++;
-                dropOverlay.classList.remove('hidden');
-                dropOverlay.classList.add('flex');
-            }
-        });
-        window.addEventListener('dragover', (e) => {
-            if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+            let dragCounter = 0;
+            window.addEventListener('dragenter', (e) => {
+                if (splashScreenActive) return;
+                if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+                    dragCounter++;
+                    dropOverlay.classList.remove('hidden');
+                    dropOverlay.classList.add('flex');
+                }
+            });
+            window.addEventListener('dragleave', () => {
+                dragCounter = Math.max(0, dragCounter - 1);
+                if (dragCounter === 0) {
+                    dropOverlay.classList.add('hidden');
+                    dropOverlay.classList.remove('flex');
+                }
+            });
+            window.addEventListener('dragover', (e) => {
                 e.preventDefault();
-            }
-        });
-        window.addEventListener('dragleave', () => {
-            dragEnterCounter = Math.max(0, dragEnterCounter - 1);
-            if (dragEnterCounter === 0) {
+            });
+            window.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragCounter = 0;
                 dropOverlay.classList.add('hidden');
                 dropOverlay.classList.remove('flex');
-            }
-        });
-        window.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dragEnterCounter = 0;
-            dropOverlay.classList.add('hidden');
-            dropOverlay.classList.remove('flex');
-            if (splashScreenActive) return;
-            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-            if (file) {
-                if (file.type && file.type.startsWith('video/')) {
-                    attachVideoFile(file);
-                } else {
-                    attachImageFile(file);
-                }
-            }
-        });
-
-        document.getElementById('textCommandForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const input = document.getElementById('textCommandInput');
-            const val = input.value.trim();
-            if (!val && !attachedPhoto && !attachedVideo) return;
-            input.value = '';
-            processUserMessage(val);
-        });
-
-        document.getElementById('btnToggleSfx').addEventListener('click', () => {
-            sfxEnabled = !sfxEnabled;
-            safeStorageSet(STORAGE_KEYS.SFX_ENABLED, String(sfxEnabled));
-            updateSfxIcon();
-            if (sfxEnabled) playHudTone('activate');
-            showToast(sfxEnabled ? 'Effetti sonori HUD attivati.' : 'Effetti sonori HUD disattivati.', 'info');
-        });
-
-        document.getElementById('btnOpenRingsLegend').addEventListener('click', openRingsLegendModal);
-
-        document.getElementById('btnOpenMemory').addEventListener('click', () => {
-            memoryDrawer.classList.remove('translate-x-full');
-            renderMemoryUI();
-        });
-        document.getElementById('btnCloseMemory').addEventListener('click', () => {
-            memoryDrawer.classList.add('translate-x-full');
-        });
-
-        const tabChat = document.getElementById('tabChatLog');
-        const tabFacts = document.getElementById('tabFactsLog');
-        const panelChat = document.getElementById('panelChatLog');
-        const panelFacts = document.getElementById('panelFactsLog');
-
-        tabChat.addEventListener('click', () => {
-            tabChat.className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
-            tabFacts.className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
-            panelChat.classList.remove('hidden');
-            panelFacts.classList.add('hidden');
-        });
-
-        tabFacts.addEventListener('click', () => {
-            tabFacts.className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
-            tabChat.className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
-            panelFacts.classList.remove('hidden');
-            panelChat.classList.add('hidden');
-        });
-
-        document.getElementById('addFactForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const inp = document.getElementById('newFactInput');
-            if (!inp.value.trim()) return;
-            addFactToMemory(inp.value);
-            inp.value = '';
-            showToast('Ricordo salvato nel Memory Core.', 'success');
-        });
-
-        document.getElementById('btnExportMemory').addEventListener('click', () => {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                model: getActiveModel(),
-                facts: savedFacts,
-                customNeurons: Object.values(customNeurons),
-                quickContacts: quickContacts,
-                history: chatHistory
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `jarvis_memory_${new Date().toISOString().slice(0, 10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Backup Memory Core esportato in JSON.', 'success');
-        });
-
-        const confirmModal = document.getElementById('confirmResetModal');
-        document.getElementById('btnClearMemory').addEventListener('click', () => {
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        });
-        document.getElementById('btnCancelReset').addEventListener('click', () => {
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-        });
-        document.getElementById('btnConfirmReset').addEventListener('click', () => {
-            chatHistory = [];
-            savedFacts = [];
-            customNeurons = {};
-            quickContacts = [];
-            saveMemoryToStorage();
-            renderQuickContactsUI();
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            setCaption('J.A.R.V.I.S. // RESET', 'Memory Core formattato, Signore. Tutti i banchi dati e i neuroni sono ora puliti.');
-            showToast('Memory Core completamente resettato.', 'warn');
-        });
-
-        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
-
-        document.getElementById('selectGeminiModel').addEventListener('change', (e) => {
-            const customWrapper = document.getElementById('customModelWrapper');
-            if (e.target.value === 'custom') {
-                customWrapper.classList.remove('hidden');
-                document.getElementById('inputCustomModel').focus();
-            } else {
-                customWrapper.classList.add('hidden');
-            }
-        });
-
-        document.getElementById('btnToggleApiVis').addEventListener('click', () => {
-            const inp = document.getElementById('inputApiKey');
-            const icon = document.querySelector('#btnToggleApiVis i');
-            if (inp.type === 'password') {
-                inp.type = 'text';
-                icon.className = 'fa-solid fa-eye-slash';
-            } else {
-                inp.type = 'password';
-                icon.className = 'fa-solid fa-eye';
-            }
-        });
-
-        document.getElementById('inputVoiceRate').addEventListener('input', (e) => {
-            document.getElementById('rateVal').textContent = e.target.value;
-        });
-        document.getElementById('inputVoicePitch').addEventListener('input', (e) => {
-            document.getElementById('pitchVal').textContent = e.target.value;
-        });
-
-        document.getElementById('btnResetPrompt').addEventListener('click', () => {
-            document.getElementById('inputSystemPrompt').value = DEFAULT_SYSTEM_PROMPT;
-            showToast('Direttive di personalità ripristinate.', 'info');
-        });
-
-        document.getElementById('btnAddContact').addEventListener('click', () => {
-            const nameEl = document.getElementById('inputContactName');
-            const phoneEl = document.getElementById('inputContactPhone');
-            const chanEl = document.getElementById('selectContactChannel');
-
-            const name = nameEl.value.trim();
-            const phone = normalizePhoneNumber(phoneEl.value.trim());
-            const channel = chanEl.value || 'whatsapp';
-
-            if (!name) {
-                showToast('Inserisci almeno il nome del contatto.', 'warn');
-                return;
-            }
-
-            const existingIdx = quickContacts.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
-            const entry = { id: Date.now(), name, phone, channel };
-            if (existingIdx >= 0) quickContacts[existingIdx] = entry;
-            else quickContacts.push(entry);
-
-            saveQuickContactsToStorage();
-            nameEl.value = '';
-            phoneEl.value = '';
-            showToast(`Contatto "${name}" salvato nella rubrica rapida.`, 'success');
-        });
-
-        document.getElementById('btnRelaunchShortcut').addEventListener('click', () => {
-            if (!lastDispatchedShortcutUrl) return;
-            try {
-                const a = document.createElement('a');
-                a.href = lastDispatchedShortcutUrl;
-                document.body.appendChild(a);
-                a.click();
-                setTimeout(() => a.remove(), 120);
-            } catch (_) {
-                try { window.location.href = lastDispatchedShortcutUrl; } catch (__) {}
-            }
-            showToast('Comando Rapido rilanciato.', 'info');
-        });
-
-        document.getElementById('btnCopyShortcutUrl').addEventListener('click', () => {
-            if (!lastDispatchedShortcutUrl) return;
-            const tempInput = document.createElement('textarea');
-            tempInput.value = lastDispatchedShortcutUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            try { document.execCommand('copy'); } catch (_) {}
-            tempInput.remove();
-            showToast('URL Comando Rapido copiato negli appunti.', 'success');
-        });
-
-        document.getElementById('btnDismissShortcutBar').addEventListener('click', () => {
-            if (pendingEmailDelete) {
-                cancelPendingEmailTrash();
-                return;
-            }
-            updateShortcutDispatchBar(false);
-        });
-
-        document.getElementById('btnTestVoice').addEventListener('click', () => {
-            safeStorageSet(STORAGE_KEYS.VOICE_URI, document.getElementById('selectVoice').value);
-            safeStorageSet(STORAGE_KEYS.VOICE_RATE, document.getElementById('inputVoiceRate').value);
-            safeStorageSet(STORAGE_KEYS.VOICE_PITCH, document.getElementById('inputVoicePitch').value);
-            speakResponse('Sistemi vocali calibrati e operativi al cento per cento, Signore.');
-        });
-
-        document.getElementById('settingsForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const key = document.getElementById('inputApiKey').value.trim();
-            const selectVal = document.getElementById('selectGeminiModel').value;
-            const rawChosenModel = selectVal === 'custom'
-                ? document.getElementById('inputCustomModel').value.trim()
-                : selectVal;
-            const model = normalizeModelId(rawChosenModel || DEFAULT_MODEL);
-            const prompt = document.getElementById('inputSystemPrompt').value.trim() || DEFAULT_SYSTEM_PROMPT;
-
-            const callShortcut = document.getElementById('inputCallShortcutName').value.trim() || 'JARVIS Chiama';
-            const msgShortcut = document.getElementById('inputMsgShortcutName').value.trim() || 'JARVIS Messaggio';
-            const alarmShortcut = document.getElementById('inputAlarmShortcutName').value.trim() || 'JARVIS Sveglia';
-            const reminderShortcut = document.getElementById('inputReminderShortcutName').value.trim() || 'JARVIS Promemoria';
-            const incognitoShortcut = document.getElementById('inputIncognitoShortcutName').value.trim() || 'JARVIS Google Incognito';
-            const saveAlarmsMem = document.getElementById('inputSaveAlarmsToMemory').checked;
-            const useXCallback = document.getElementById('inputUseXCallbackUrl').checked;
-
-            const gmailWebAppUrl = (document.getElementById('inputGmailWebAppUrl')?.value || '').trim();
-            const gmailSecretToken = (document.getElementById('inputGmailSecretToken')?.value || '').trim();
-            const gmailConfirmDelete = Boolean(document.getElementById('inputGmailConfirmBeforeDelete')?.checked);
-
-            if (key) safeStorageSet(STORAGE_KEYS.API_KEY, key);
-            else safeStorageRemove(STORAGE_KEYS.API_KEY);
-
-            safeStorageSet(STORAGE_KEYS.MODEL, model);
-            safeStorageSet(STORAGE_KEYS.SYSTEM_PROMPT, prompt);
-            safeStorageSet(STORAGE_KEYS.VOICE_URI, document.getElementById('selectVoice').value);
-            safeStorageSet(STORAGE_KEYS.VOICE_RATE, document.getElementById('inputVoiceRate').value);
-            safeStorageSet(STORAGE_KEYS.VOICE_PITCH, document.getElementById('inputVoicePitch').value);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_CALL, callShortcut);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_MSG, msgShortcut);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_ALARM, alarmShortcut);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_REMINDER, reminderShortcut);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_INCOGNITO, incognitoShortcut);
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, String(saveAlarmsMem));
-            safeStorageSet(STORAGE_KEYS.SHORTCUT_XCALLBACK, String(useXCallback));
-            safeStorageSet(STORAGE_KEYS.GMAIL_WEBAPP_URL, gmailWebAppUrl);
-            safeStorageSet(STORAGE_KEYS.GMAIL_SECRET_TOKEN, gmailSecretToken);
-            safeStorageSet(STORAGE_KEYS.GMAIL_CONFIRM_DELETE, String(gmailConfirmDelete));
-
-            lastApiError = false;
-            closeSettingsModal();
-            checkApiKeyStatus();
-            playHudTone('activate');
-
-            const welcomeMsg = `Configurazione aggiornata con modello ${model}. Tutti i protocolli, Comandi Rapidi Apple e gestione Email sono attivi, Signore.`;
-            setCaption('J.A.R.V.I.S. // SISTEMA INIZIALIZZATO', welcomeMsg);
-            showToast(`Configurazione salvata (${model}).`, 'success');
-            speakResponse(welcomeMsg);
-        });
-
-        // --- TELEMETRIA OROLOGIO LIVE ---
-        setInterval(() => {
-            const now = new Date();
-            const clockEl = document.getElementById('hudClock');
-            if (clockEl) clockEl.textContent = now.toLocaleTimeString('it-IT');
-            const hzEl = document.getElementById('telemetryHz');
-            if (hzEl) {
-                const base = appState === 'thinking' ? 142.0 : (appState === 'speaking' ? 118.5 : 98.4);
-                hzEl.textContent = `${(base + (Math.random() * 1.4 - 0.7)).toFixed(1)} THz`;
-            }
-        }, 1000);
-
-        // --- AVVIO APPLICAZIONE ---
-        window.addEventListener('resize', () => syncViewportLayout());
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', () => syncViewportLayout());
-            window.visualViewport.addEventListener('scroll', () => syncViewportLayout());
-        }
-
-        const btnBriefingNextStep = document.getElementById('btnBriefingNextStep');
-        if (btnBriefingNextStep) {
-            btnBriefingNextStep.addEventListener('click', (e) => {
-                e.stopPropagation();
-                ensureAudioContext();
-                advanceBriefingOrDismiss();
+                if (splashScreenActive) return;
+                const files = Array.from(e.dataTransfer?.files || []);
+                const imageFile = files.find(f => f.type && f.type.startsWith('image/'));
+                const videoFile = files.find(f => f.type && f.type.startsWith('video/'));
+                if (imageFile) attachImageFile(imageFile);
+                if (videoFile) attachVideoFile(videoFile);
             });
-        }
 
-        const btnBriefingEnterHud = document.getElementById('btnBriefingEnterHud');
-        if (btnBriefingEnterHud) {
-            btnBriefingEnterHud.addEventListener('click', (e) => {
-                e.stopPropagation();
-                ensureAudioContext();
-                if (isSpeaking) stopSpeaking();
-                setSplashMode(false);
-            });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (!splashScreenActive) return;
-            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+            // Invio comando testuale
+            document.getElementById('textCommandForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 ensureAudioContext();
-                if (e.key === 'Escape') {
-                    if (isSpeaking) stopSpeaking();
-                    setSplashMode(false);
-                } else {
-                    advanceBriefingOrDismiss();
-                }
-            }
-        });
+                const input = document.getElementById('textCommandInput');
+                const val = input.value;
+                if (!val.trim() && !attachedPhoto && !attachedVideo) return;
+                input.value = '';
+                handleUserCommand(val);
+            });
 
+            // Toggle SFX
+            document.getElementById('btnToggleSfx').addEventListener('click', () => {
+                sfxEnabled = !sfxEnabled;
+                safeStorageSet(STORAGE_KEYS.SFX_ENABLED, sfxEnabled);
+                document.getElementById('sfxIcon').className = sfxEnabled
+                    ? 'fa-solid fa-volume-high text-xs'
+                    : 'fa-solid fa-volume-xmark text-xs text-red-400';
+                if (sfxEnabled) playHudTone('activate');
+                showToast(sfxEnabled ? 'Effetti sonori HUD attivati.' : 'Effetti sonori HUD disattivati.', 'info');
+            });
+
+            // Cassetto Memory Core
+            document.getElementById('btnOpenMemory').addEventListener('click', () => {
+                playHudTone('tick');
+                memoryDrawer.classList.remove('translate-x-full');
+                renderMemoryUI();
+            });
+            document.getElementById('btnCloseMemory').addEventListener('click', () => {
+                memoryDrawer.classList.add('translate-x-full');
+            });
+
+            const tabChat = document.getElementById('tabChatLog');
+            const tabFacts = document.getElementById('tabFactsLog');
+            const panelChat = document.getElementById('panelChatLog');
+            const panelFacts = document.getElementById('panelFactsLog');
+
+            tabChat.addEventListener('click', () => {
+                tabChat.className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
+                tabFacts.className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
+                panelChat.classList.remove('hidden');
+                panelFacts.classList.add('hidden');
+            });
+
+            tabFacts.addEventListener('click', () => {
+                tabFacts.className = 'flex-1 py-3 text-center border-b-2 border-cyan-400 text-cyan-200 bg-cyan-500/10 transition cursor-pointer';
+                tabChat.className = 'flex-1 py-3 text-center border-b-2 border-transparent text-cyan-400/60 hover:text-cyan-200 transition cursor-pointer';
+                panelFacts.classList.remove('hidden');
+                panelChat.classList.add('hidden');
+            });
+
+            document.getElementById('addFactForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const inp = document.getElementById('newFactInput');
+                if (inp.value.trim()) {
+                    addFactToMemory(inp.value);
+                    inp.value = '';
+                }
+            });
+
+            document.getElementById('btnExportMemory').addEventListener('click', () => {
+                const exportObj = {
+                    system: 'J.A.R.V.I.S. Neural Memory Core',
+                    exportedAt: new Date().toISOString(),
+                    savedFacts,
+                    customNeurons,
+                    quickContacts,
+                    chatHistory
+                };
+                const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `jarvis_memory_${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Backup JSON del Memory Core scaricato.', 'success');
+            });
+
+            document.getElementById('btnClearMemory').addEventListener('click', () => {
+                confirmResetModal.classList.remove('hidden');
+                confirmResetModal.classList.add('flex');
+            });
+            document.getElementById('btnCancelReset').addEventListener('click', () => {
+                confirmResetModal.classList.add('hidden');
+                confirmResetModal.classList.remove('flex');
+            });
+            document.getElementById('btnConfirmReset').addEventListener('click', () => {
+                chatHistory = [];
+                savedFacts = [];
+                customNeurons = {};
+                quickContacts = [];
+                saveMemoryToStorage();
+                renderMemoryUI();
+                renderCustomNeuronsList();
+                renderContactsListUI();
+                confirmResetModal.classList.add('hidden');
+                confirmResetModal.classList.remove('flex');
+                showToast('Memory Core, rubrica e neuroni personalizzati azzerati.', 'info');
+            });
+
+            // Impostazioni Sistema & Gemini
+            document.getElementById('btnOpenSettings').addEventListener('click', () => {
+                playHudTone('tick');
+                openSettingsModal();
+            });
+
+            document.getElementById('btnToggleApiVis').addEventListener('click', () => {
+                const inp = document.getElementById('inputApiKey');
+                const icon = document.querySelector('#btnToggleApiVis i');
+                if (inp.type === 'password') {
+                    inp.type = 'text';
+                    icon.className = 'fa-solid fa-eye-slash';
+                } else {
+                    inp.type = 'password';
+                    icon.className = 'fa-solid fa-eye';
+                }
+            });
+
+            document.getElementById('inputVoiceRate').addEventListener('input', (e) => {
+                document.getElementById('rateVal').textContent = e.target.value;
+            });
+            document.getElementById('inputVoicePitch').addEventListener('input', (e) => {
+                document.getElementById('pitchVal').textContent = e.target.value;
+            });
+
+            document.getElementById('btnResetPrompt').addEventListener('click', () => {
+                document.getElementById('inputSystemPrompt').value = DEFAULT_SYSTEM_PROMPT;
+                showToast('Direttive personalità ripristinate al valore predefinito.', 'info');
+            });
+
+            document.getElementById('btnTestVoice').addEventListener('click', () => {
+                ensureAudioContext();
+                const tempUri = document.getElementById('selectVoice').value;
+                const tempRate = document.getElementById('inputVoiceRate').value;
+                const tempPitch = document.getElementById('inputVoicePitch').value;
+                safeStorageSet(STORAGE_KEYS.VOICE_URI, tempUri);
+                safeStorageSet(STORAGE_KEYS.VOICE_RATE, tempRate);
+                safeStorageSet(STORAGE_KEYS.VOICE_PITCH, tempPitch);
+                speakResponse('Sistemi vocali calibrati e operativi al cento per cento, Signore.');
+            });
+
+            document.getElementById('settingsForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const apiKey = document.getElementById('inputApiKey').value.trim();
+                const selectVal = document.getElementById('selectGeminiModel').value;
+                const customVal = document.getElementById('inputCustomModel').value.trim();
+                const model = selectVal === 'custom' ? (customVal || DEFAULT_MODEL) : selectVal;
+                const prompt = document.getElementById('inputSystemPrompt').value.trim() || DEFAULT_SYSTEM_PROMPT;
+                const voiceUri = document.getElementById('selectVoice').value;
+                const voiceRate = document.getElementById('inputVoiceRate').value;
+                const voicePitch = document.getElementById('inputVoicePitch').value;
+
+                const gmailSecretToken = document.getElementById('inputGmailSecretToken').value.trim();
+                const gmailConfirmDel = document.getElementById('inputGmailConfirmBeforeDelete').checked;
+
+                const callShortcut = document.getElementById('inputCallShortcutName').value.trim() || 'JARVIS Chiama';
+                const msgShortcut = document.getElementById('inputMsgShortcutName').value.trim() || 'JARVIS Messaggio';
+                const alarmShortcut = document.getElementById('inputAlarmShortcutName').value.trim() || 'JARVIS Sveglia';
+                const reminderShortcut = document.getElementById('inputReminderShortcutName').value.trim() || 'JARVIS Promemoria';
+                const incognitoShortcut = document.getElementById('inputIncognitoShortcutName').value.trim() || 'JARVIS Google Incognito';
+                const saveAlarmsToMem = document.getElementById('inputSaveAlarmsToMemory').checked;
+                const useXCallback = document.getElementById('inputUseXCallbackUrl').checked;
+
+                if (apiKey) {
+                    safeStorageSet(STORAGE_KEYS.API_KEY, apiKey);
+                } else {
+                    safeStorageRemove(STORAGE_KEYS.API_KEY);
+                }
+                safeStorageSet(STORAGE_KEYS.MODEL, model);
+                safeStorageSet(STORAGE_KEYS.SYSTEM_PROMPT, prompt);
+                safeStorageSet(STORAGE_KEYS.VOICE_URI, voiceUri);
+                safeStorageSet(STORAGE_KEYS.VOICE_RATE, voiceRate);
+                safeStorageSet(STORAGE_KEYS.VOICE_PITCH, voicePitch);
+
+                if (gmailSecretToken) {
+                    safeStorageSet(STORAGE_KEYS.GMAIL_SECRET_TOKEN, gmailSecretToken);
+                } else {
+                    safeStorageRemove(STORAGE_KEYS.GMAIL_SECRET_TOKEN);
+                }
+                persistGmailAccountsDraft();
+                safeStorageSet(STORAGE_KEYS.GMAIL_CONFIRM_DELETE, gmailConfirmDel ? 'true' : 'false');
+
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_CALL, callShortcut);
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_MSG, msgShortcut);
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_ALARM, alarmShortcut);
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_REMINDER, reminderShortcut);
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_INCOGNITO, incognitoShortcut);
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_SAVE_MEMORY, saveAlarmsToMem ? 'true' : 'false');
+                safeStorageSet(STORAGE_KEYS.SHORTCUT_XCALLBACK, useXCallback ? 'true' : 'false');
+
+                lastApiError = false;
+                closeSettingsModal();
+                checkApiKeyStatus();
+                playHudTone('activate');
+
+                const accCount = gmailAccountsDraft.length;
+                const mailBadge = accCount > 0 ? ` • ${accCount} Account Gmail collegati` : '';
+                const statusMsg = apiKey
+                    ? `Nucleo inizializzato con modello ${model}${mailBadge}, Signore.`
+                    : `Configurazione salvata in modalità locale${mailBadge}, Signore.`;
+                setCaption('J.A.R.V.I.S. // SISTEMA', statusMsg);
+                speakResponse(statusMsg);
+            });
+        }
+
+        // --- OROLOGIO & TELEMETRIA DINAMICA ---
+        function startTelemetryLoop() {
+            const clockEl = document.getElementById('hudClock');
+            const hzEl = document.getElementById('telemetryHz');
+
+            setInterval(() => {
+                if (clockEl) {
+                    clockEl.textContent = new Date().toLocaleTimeString('it-IT');
+                }
+                if (hzEl) {
+                    const base = appState === 'thinking' ? 142.0 : (appState === 'listening' ? 114.5 : 98.2);
+                    const jitter = (Math.random() * 0.8 - 0.4).toFixed(1);
+                    hzEl.textContent = `${(base + parseFloat(jitter)).toFixed(1)} THz`;
+                }
+            }, 1000);
+        }
+
+        // --- INIZIALIZZAZIONE APPLICAZIONE ---
         window.addEventListener('DOMContentLoaded', () => {
-            initNeuralNetwork();
+            bindAllUIEvents();
             loadMemoryFromStorage();
-            checkApiKeyStatus();
-            updateSfxIcon();
-            updateAttachedPhotoUI();
-            updateAttachedVideoUI();
-            updateAppState('idle');
-            setSplashMode(true);
+            initNeuralNetwork();
+            syncViewportLayout();
+
+            window.addEventListener('resize', syncViewportLayout);
+            window.addEventListener('orientationchange', () => setTimeout(syncViewportLayout, 100));
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncViewportLayout);
+                window.visualViewport.addEventListener('scroll', syncViewportLayout);
+            }
+
             requestAnimationFrame(renderNeuralOrb);
+            startTelemetryLoop();
+
+            if (!sfxEnabled) {
+                const sfxIcon = document.getElementById('sfxIcon');
+                if (sfxIcon) sfxIcon.className = 'fa-solid fa-volume-xmark text-xs text-red-400';
+            }
+
+            checkApiKeyStatus();
+            setSplashMode(true);
 
             setTimeout(() => {
-                if (splashScreenActive && !splashBriefingSpoken) {
-                    triggerStartupBriefing(false);
-                }
+                triggerStartupBriefing(false);
             }, 350);
         });
     </script>
